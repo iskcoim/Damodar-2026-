@@ -3,6 +3,10 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/hhbvsm",
+      "destination": "/hhbvsm.html"
+    },
+    {
       "source": "/karthikpurnima/thank-you",
       "destination": "/karthikpurnima-thank-you.html"
     },
@@ -55,6 +59,9 @@
       "maxDuration": 30
     },
     "api/karthikpurnima.js": {
+      "maxDuration": 30
+    },
+    "api/hhbvsm.js": {
       "maxDuration": 30
     }
   }

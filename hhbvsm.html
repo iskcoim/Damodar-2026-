@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Festival of Gratitude | ISKCON Coimbatore</title>
+  <meta name="description" content="Celebrate the 69th Appearance Day of His Holiness Bhakti Vinoda Swami Maharaj — Festival of Gratitude at ISKCON Coimbatore, December 2026.">
+  <meta property="og:title" content="Festival of Gratitude — 69th Appearance Day of HHBVSM | ISKCON Coimbatore">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:  #FFF8EE;
+      --cream2: #FDF3E3;
+      --amber:  #C8871A;
+      --amber2: #E8A020;
+      --saffron:#C94400;
+      --dark:   #1C1510;
+      --mid:    #5C3010;
+      --muted:  #8B6040;
+      --border: rgba(200,135,26,0.2);
+      --fh: 'Cormorant Garamond', serif;
+      --fb: 'Lato', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--fb); background: var(--cream); color: var(--dark); line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap    { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .wrap-sm { max-width: 760px;  margin: 0 auto; padding: 0 24px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(255,248,238,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { height: 36px; width: auto; }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 20px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.85rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron), var(--amber2));
+      color: #fff;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh; display: flex; align-items: center;
+      background: linear-gradient(135deg, #FFF8EE 0%, #FDF3E3 50%, #FFF0D6 100%);
+      position: relative; overflow: hidden;
+      padding-top: 70px;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; right: 0; top: 0; width: 55%; height: 100%;
+      background: radial-gradient(ellipse at 70% 40%, rgba(232,160,32,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      width: 100%;
+      padding: 60px 0 80px;
+    }
+    .hero-inner .wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 48px;
+    }
+    @media (max-width: 860px) {
+      .hero-inner .wrap { grid-template-columns: 1fr; }
+      .hero-photo-col { order: -1; }
+    }
+
+    .hero-org {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 24px;
+    }
+    .hero-org span { font-family: var(--fb); font-size: 0.72rem; letter-spacing: 0.38em; text-transform: uppercase; color: var(--saffron); }
+    .hero-org .sep { width: 6px; height: 6px; border-radius: 50%; background: rgba(201,68,0,0.4); }
+
+    h1 {
+      font-family: var(--fh); font-weight: 600; line-height: 0.95;
+      font-size: clamp(3rem, 7vw, 6rem);
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+    }
+    .h1-top { display: block; color: var(--dark); }
+    .h1-grad {
+      display: block;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--amber2) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .hero-rule {
+      display: flex; align-items: center; gap: 10px; margin: 0 0 20px; max-width: 320px;
+    }
+    .hero-rule::before, .hero-rule::after {
+      content: ''; flex: 1; height: 1px; background: rgba(200,135,26,0.4);
+    }
+
+    .hero-name  { font-family: var(--fh); font-size: clamp(1rem, 2.5vw, 1.4rem); font-weight: 500; color: var(--dark); margin-bottom: 4px; }
+    .hero-occ   { font-family: var(--fb); font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--saffron); margin-bottom: 20px; }
+    .hero-quote { font-family: var(--fh); font-style: italic; font-size: clamp(1rem, 2vw, 1.2rem); color: var(--mid); line-height: 1.5; max-width: 400px; margin-bottom: 28px; }
+
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 7px; margin-bottom: 32px;
+      padding: 7px 18px; border-radius: 9999px;
+      border: 1px solid rgba(201,68,0,0.3); color: var(--mid);
+      background: rgba(201,68,0,0.06); font-family: var(--fb); font-size: 0.82rem;
+    }
+    .hero-pill .dot { color: var(--saffron); }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--amber2) 100%);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(201,68,0,0.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(201,68,0,0.55); }
+
+    /* Hero photo */
+    .hero-photo-col { display: flex; justify-content: flex-end; }
+    @media (max-width: 860px) { .hero-photo-col { justify-content: center; } }
+    .hero-photo-wrap { position: relative; }
+    .hero-photo-ring {
+      position: absolute; inset: -12px; border-radius: 28px;
+      background: linear-gradient(135deg, rgba(232,160,32,0.2), rgba(232,160,32,0.05));
+    }
+    .hero-photo-wrap img {
+      position: relative; z-index: 1;
+      width: min(360px, 90vw); border-radius: 24px;
+      border: 1px solid rgba(200,135,26,0.25);
+      box-shadow: 0 24px 64px rgba(100,60,10,0.2), 0 4px 16px rgba(100,60,10,0.1);
+      object-fit: cover; object-position: top;
+    }
+    .hero-caption {
+      position: relative; z-index: 1;
+      margin-top: 14px; text-align: center;
+      padding: 10px 20px; border-radius: 16px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(200,135,26,0.15);
+      backdrop-filter: blur(8px);
+    }
+    .hero-caption .cap1 { font-family: var(--fh); font-size: 0.95rem; font-weight: 600; color: var(--amber); }
+    .hero-caption .cap2 { font-family: var(--fh); font-size: 1.1rem; font-weight: 400; color: var(--dark); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 auto; max-width: 300px; padding: 0 24px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: rgba(200,135,26,0.3);
+    }
+
+    /* ── ABOUT ── */
+    .s-about { background: #FFFFFF; padding: 80px 0; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-photo { border-radius: 20px; overflow: hidden; box-shadow: 0 20px 56px rgba(100,60,10,0.15); }
+    .about-photo img { width: 100%; object-fit: cover; }
+    .s-eye { font-family: var(--fb); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--amber); margin-bottom: 8px; }
+    h2 { font-family: var(--fh); font-weight: 600; font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--dark); line-height: 1.15; margin-bottom: 16px; }
+    .about-lead { font-family: var(--fb); font-size: 1rem; color: var(--muted); line-height: 1.8; margin-bottom: 12px; }
+    .about-quote {
+      margin: 24px 0; padding: 18px 22px;
+      border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0;
+      background: rgba(200,135,26,0.06);
+      font-family: var(--fh); font-size: 1.1rem; font-style: italic;
+      color: rgba(28,21,16,0.8); line-height: 1.6;
+    }
+    .about-quote cite { display: block; margin-top: 8px; font-size: 0.8rem; font-style: normal; font-family: var(--fb); color: var(--amber); letter-spacing: 0.04em; }
+
+    /* ── SEVA / DONATION ── */
+    .s-seva { background: var(--cream); padding: 80px 0; position: relative; }
+    .s-seva::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(200,135,26,0.3), transparent);
+    }
+    .seva-intro { text-align: center; margin-bottom: 48px; }
+    .seva-intro p { font-family: var(--fb); font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
+
+    .seva-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 860px; margin: 0 auto 32px; }
+    @media (max-width: 600px) { .seva-grid { grid-template-columns: 1fr; } }
+
+    .seva-card {
+      display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; cursor: pointer;
+      padding: 20px 18px; border-radius: 20px; border: 1px solid rgba(200,135,26,0.18);
+      background: #FFFFFF; color: inherit; font: inherit;
+      box-shadow: 0 2px 12px rgba(100,60,10,0.06);
+      transition: border-color .2s, box-shadow .2s, transform .2s;
+    }
+    .seva-card:hover { border-color: rgba(200,135,26,0.45); box-shadow: 0 6px 24px rgba(100,60,10,0.12); transform: translateY(-1px); }
+    .seva-icon { flex: none; width: 54px; height: 54px; border-radius: 14px; background: rgba(200,135,26,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .seva-text { flex: 1; min-width: 0; }
+    .seva-name { display: block; font-family: var(--fh); font-weight: 600; font-size: 1.1rem; color: var(--dark); line-height: 1.2; margin-bottom: 3px; }
+    .seva-desc { display: block; font-family: var(--fb); font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin-bottom: 6px; }
+    .seva-from { display: block; font-family: var(--fb); font-weight: 700; font-size: 0.85rem; color: var(--amber); }
+    .seva-go   { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--amber); display: flex; align-items: center; justify-content: center; }
+    .seva-go svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+
+    .trust-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--fb); font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .trust-row svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.7; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 28px 24px; text-align: center;
+      border-top: 1px solid rgba(200,135,26,0.1);
+      font-family: var(--fb); font-size: 0.82rem; color: var(--muted);
+    }
+
+    /* ═══════════════════════════════════
+       DONATION MODAL / SHEET
+    ═══════════════════════════════════ */
+    body.sheet-open { overflow: hidden; }
+    .sheet { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet[hidden] { display: none; }
+    @media (min-width: 560px) { .sheet { align-items: center; } }
+    .sheet-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .sheet-panel {
+      position: relative; display: flex; flex-direction: column;
+      width: min(480px, 100%); max-height: min(90dvh, 760px);
+      background: #1B1B2E; border: 1px solid rgba(200,135,26,0.2);
+      border-radius: 28px 28px 0 0; overflow: hidden;
+      animation: sheet-in .28s ease both;
+    }
+    @media (min-width: 560px) { .sheet-panel { border-radius: 24px; } }
+    @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* Sheet header */
+    .sheet-top {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px 14px;
+      background: #1B1B2E;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .sheet-back {
+      display: flex; align-items: center; gap: 5px;
+      font-family: var(--fb); font-size: 0.85rem;
+      color: rgba(200,135,26,0.7); background: none; border: none; cursor: pointer;
+    }
+    .sheet-back:hover { color: var(--amber); }
+    .sheet-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .sheet-step-label { font-family: var(--fb); font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(200,135,26,0.6); }
+    .sheet-close { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.3); padding: 4px; }
+    .sheet-close:hover { color: var(--amber); }
+    .sheet-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+
+    .sheet-progress { margin: 0 20px 0; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .sheet-bar { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--amber), var(--amber2)); transition: width .4s ease; }
+
+    /* Sheet body */
+    .sheet-body { flex: 1; overflow-y: auto; padding: 20px 20px 32px; overscroll-behavior: contain; }
+    @media (min-width: 560px) { .sheet-body { padding: 24px 28px 32px; } }
+
+    .m-step { display: none; }
+    .m-step.active { display: block; }
+
+    .m-title { font-family: var(--fh); font-size: 1.5rem; font-weight: 600; color: #FFFFFF; margin-bottom: 20px; }
+
+    /* Scheme tabs */
+    .scheme-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+    .scheme-tab {
+      flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 8px 12px; border-radius: 12px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04);
+      font: inherit; color: rgba(255,255,255,0.4); transition: all .2s;
+    }
+    .scheme-tab .tab-icon { font-size: 1.3rem; }
+    .scheme-tab .tab-label { font-family: var(--fb); font-size: 0.65rem; white-space: nowrap; max-width: 56px; text-align: center; line-height: 1.3; }
+    .scheme-tab.active { border-color: rgba(200,135,26,0.5); background: rgba(200,135,26,0.15); color: var(--amber); }
+
+    .scheme-desc { font-family: var(--fh); font-size: 1.3rem; font-weight: 600; color: #FFFFFF; margin-bottom: 4px; }
+    .scheme-sub  { font-family: var(--fb); font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-bottom: 16px; }
+
+    /* Amount list */
+    .amt-list { display: flex; flex-direction: column; gap: 8px; }
+    .amt-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; border-radius: 14px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04);
+      font: inherit; color: inherit; text-align: left; transition: border-color .15s, background .15s;
+    }
+    .amt-row:hover, .amt-row.selected { border-color: var(--amber); background: rgba(200,135,26,0.12); }
+    .amt-row-left .row-name { display: block; font-family: var(--fb); font-weight: 700; font-size: 0.9rem; color: rgba(255,255,255,0.85); }
+    .amt-row-left .row-note { display: block; font-family: var(--fb); font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-top: 2px; }
+    .amt-row.selected .row-name { color: var(--amber2); }
+    .amt-row-right { font-family: var(--fh); font-size: 1.1rem; font-weight: 600; color: rgba(255,255,255,0.6); flex-shrink: 0; }
+    .amt-row.selected .amt-row-right { color: var(--amber2); }
+
+    /* Custom amount */
+    .custom-block { display: grid; gap: 10px; }
+    .custom-label { font-family: var(--fb); font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(200,135,26,0.7); }
+    .custom-input-wrap { position: relative; }
+    .custom-pfx { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-family: var(--fb); font-weight: 700; font-size: 1.1rem; color: var(--amber); }
+    .custom-input {
+      width: 100%; padding: 14px 14px 14px 34px; border-radius: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(200,135,26,0.3);
+      font-family: var(--fb); font-size: 1rem; color: #FFFFFF; outline: none;
+    }
+    .custom-input:focus { border-color: var(--amber); }
+    .custom-input::placeholder { color: rgba(255,255,255,0.2); }
+    .custom-hint { font-family: var(--fb); font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+
+    /* Details step */
+    .ff { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .ff label { font-family: var(--fb); font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(200,135,26,0.7); }
+    .ff input {
+      padding: 11px 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(200,135,26,0.25);
+      font-family: var(--fb); font-size: 0.9rem; color: #FFFFFF; outline: none;
+    }
+    .ff input:focus { border-color: var(--amber); }
+    .ff input::placeholder { color: rgba(255,255,255,0.2); }
+    .ff .hint { font-family: var(--fb); font-size: 0.72rem; color: rgba(255,255,255,0.25); margin-top: 4px; }
+    .ff .err  { font-family: var(--fb); font-size: 0.72rem; color: rgba(239,68,68,0.9); margin-top: 4px; }
+
+    /* Confirm step */
+    .confirm-box {
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      background: rgba(200,135,26,0.08); border: 1px solid rgba(200,135,26,0.2);
+    }
+    .confirm-head { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .confirm-head .icon { font-size: 1.5rem; }
+    .confirm-head .cn { font-family: var(--fb); font-weight: 700; font-size: 0.9rem; color: rgba(255,255,255,0.9); }
+    .confirm-head .cd { font-family: var(--fb); font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+    .conf-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+    .conf-row .ck { font-family: var(--fb); font-size: 0.85rem; color: rgba(255,255,255,0.4); }
+    .conf-row .cv { font-family: var(--fb); font-size: 0.85rem; font-weight: 700; color: rgba(255,255,255,0.85); }
+    .conf-row.highlight .cv { font-family: var(--fh); font-size: 1.15rem; color: var(--amber2); }
+    .conf-row.sep { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; margin-top: 8px; }
+    .secure-note { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); }
+    .secure-note p { font-family: var(--fb); font-size: 0.75rem; color: rgba(255,255,255,0.35); line-height: 1.6; }
+
+    /* CTA button */
+    .m-cta {
+      width: 100%; min-height: 52px; margin-top: 20px; border-radius: 16px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      background: linear-gradient(135deg, var(--amber), var(--amber2)); color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(200,135,26,0.35); transition: box-shadow .2s;
+    }
+    .m-cta:hover:not(:disabled) { box-shadow: 0 10px 32px rgba(200,135,26,0.5); }
+    .m-cta:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Error / success */
+    .form-err { font-family: var(--fb); font-size: 0.8rem; color: rgba(239,68,68,0.9); margin-top: 10px; }
+    .success-screen { text-align: center; padding: 24px 0 8px; }
+    .success-icon { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; background: rgba(200,135,26,0.15); border: 2px solid rgba(200,135,26,0.4); }
+    .success-screen h3 { font-family: var(--fh); font-size: 1.9rem; font-weight: 600; color: var(--amber2); margin-bottom: 6px; }
+    .success-screen p { font-family: var(--fb); font-size: 0.95rem; color: rgba(255,255,255,0.7); }
+    .success-ref { margin: 20px 0; padding: 14px 18px; border-radius: 12px; background: rgba(200,135,26,0.08); border: 1px solid rgba(200,135,26,0.2); }
+    .success-ref .rk { font-family: var(--fb); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
+    .success-ref .rv { font-family: var(--fb); font-weight: 700; font-size: 1rem; color: var(--amber2); }
+    .success-quote { font-family: var(--fh); font-style: italic; font-size: 1.05rem; color: rgba(200,135,26,0.8); line-height: 1.55; margin: 18px 0 6px; }
+    .success-cite  { font-family: var(--fb); font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <img src="/logo.jpg" alt="ISKCON Coimbatore" class="nav-logo">
+    <button class="nav-btn" onclick="openSheet()">🙏 Donate Now</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="wrap">
+        <!-- Left -->
+        <div class="hero-left">
+          <div class="hero-org">
+            <span>ISKCON</span>
+            <span class="sep"></span>
+            <span>Coimbatore</span>
+          </div>
+          <h1>
+            <span class="h1-top">Festival of</span>
+            <span class="h1-grad">Gratitude</span>
+          </h1>
+          <div class="hero-rule">
+            <svg width="14" height="9" viewBox="0 0 16 10" fill="#C8871A" opacity="0.6"><path d="M8 0 C6 4 0 5 0 5 C0 5 6 6 8 10 C10 6 16 5 16 5 C16 5 10 4 8 0Z"/></svg>
+          </div>
+          <p class="hero-name">His Holiness Bhakti Vinoda Swami Maharaj</p>
+          <p class="hero-occ">69th Appearance Day</p>
+          <p class="hero-quote">A celebration of devotion, gratitude, spiritual inspiration, and selfless service.</p>
+          <div class="hero-pill"><span class="dot">◎</span> 69th Appearance Day · December 2026</div>
+          <button class="btn-primary" onclick="openSheet()">🙏 Donate Now</button>
+        </div>
+        <!-- Right -->
+        <div class="hero-photo-col">
+          <div class="hero-photo-wrap">
+            <div class="hero-photo-ring"></div>
+            <img src="/maharaj-hhbvsm.jpg" alt="His Holiness Bhakti Vinoda Swami Maharaj">
+            <div class="hero-caption">
+              <p class="cap1">His Holiness</p>
+              <p class="cap2">Bhakti Vinoda Swami Maharaj</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="s-about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-photo">
+          <img src="/maharaj-hhbvsm-2.jpg" alt="His Holiness Bhakti Vinoda Swami Maharaj speaking">
+        </div>
+        <div>
+          <p class="s-eye">About the Celebration</p>
+          <h2>A Life Dedicated to Devotion</h2>
+          <p class="about-lead">
+            His Holiness Bhakti Vinoda Swami Maharaj has dedicated his life to spreading the
+            teachings of Srila Prabhupada and the Hare Krishna movement throughout Tamil Nadu
+            and beyond. His unwavering service, compassion, and spiritual wisdom have inspired
+            thousands of devotees on the path of bhakti.
+          </p>
+          <p class="about-lead">
+            On the auspicious occasion of his 69th Appearance Day, we gather to celebrate his
+            life and teachings — expressing our deepest gratitude through seva, prasadam, and
+            spiritual programmes.
+          </p>
+          <div class="about-quote">
+            "He who offers to Me with devotion a leaf, a flower, a fruit or even water, I accept that."
+            <cite>— Bhagavad Gita 9.26</cite>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEVA / DONATION -->
+  <section class="s-seva" id="donate">
+    <div class="wrap">
+      <div class="seva-intro">
+        <p class="s-eye">Donate Now</p>
+        <h2>Choose your Festival of <span style="color:var(--amber)">Gratitude</span> Seva</h2>
+        <p>Takes less than a minute · receipt on WhatsApp and email</p>
+      </div>
+
+      <div class="seva-grid">
+        <button class="seva-card" onclick="openSheet('festival')">
+          <div class="seva-icon">🪔</div>
+          <div class="seva-text">
+            <span class="seva-name">Festival Expenses</span>
+            <span class="seva-desc">Support decorations, programs &amp; arrangements for the celebration</span>
+            <span class="seva-from">From ₹1,500</span>
+          </div>
+          <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
+        </button>
+
+        <button class="seva-card" onclick="openSheet('prasadam')">
+          <div class="seva-icon">🍚</div>
+          <div class="seva-text">
+            <span class="seva-name">Prasadam for Devotees</span>
+            <span class="seva-desc">Sponsor sanctified prasadam for the devotees attending</span>
+            <span class="seva-from">From ₹700</span>
+          </div>
+          <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
+        </button>
+
+        <button class="seva-card" onclick="openSheet('books')">
+          <div class="seva-icon">📖</div>
+          <div class="seva-text">
+            <span class="seva-name">Book Distribution</span>
+            <span class="seva-desc">Support Srila Prabhupada's transcendental books distribution</span>
+            <span class="seva-from">From ₹500</span>
+          </div>
+          <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
+        </button>
+
+        <button class="seva-card" onclick="openSheet('custom')">
+          <div class="seva-icon">🙏</div>
+          <div class="seva-text">
+            <span class="seva-name">Custom Donation</span>
+            <span class="seva-desc">Offer any amount from your heart — every contribution is sacred</span>
+            <span class="seva-from">Your choice of amount</span>
+          </div>
+          <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
+        </button>
+      </div>
+
+      <div class="trust-row">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Secure payment by Razorpay · UPI, cards &amp; net banking · receipt on WhatsApp and email
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919791002556">+91 97910 02556</a></p>
+  </footer>
+
+  <!-- ═══════════════════ DONATION SHEET ═══════════════════ -->
+  <div class="sheet" id="donationSheet" hidden>
+    <div class="sheet-backdrop" onclick="closeSheet()"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Donation">
+
+      <!-- Top bar -->
+      <div class="sheet-top">
+        <button class="sheet-back" id="backBtn" onclick="sheetBack()" hidden>
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7" stroke-linejoin="round"/></svg>
+          Back
+        </button>
+        <span class="sheet-step-label" id="stepLabel">Step 1 of 3</span>
+        <button class="sheet-close" onclick="closeSheet()" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-progress"><span class="sheet-bar" id="sheetBar" style="width:33%"></span></div>
+
+      <!-- Body -->
+      <div class="sheet-body" id="sheetBody">
+
+        <!-- STEP 1: Amount -->
+        <div class="m-step active" id="step1">
+          <div class="scheme-tabs" id="schemeTabs">
+            <button class="scheme-tab active" data-scheme="festival" onclick="pickScheme('festival',this)">
+              <span class="tab-icon">🪔</span><span class="tab-label">Festival</span>
+            </button>
+            <button class="scheme-tab" data-scheme="prasadam" onclick="pickScheme('prasadam',this)">
+              <span class="tab-icon">🍚</span><span class="tab-label">Prasadam</span>
+            </button>
+            <button class="scheme-tab" data-scheme="books" onclick="pickScheme('books',this)">
+              <span class="tab-icon">📖</span><span class="tab-label">Books</span>
+            </button>
+            <button class="scheme-tab" data-scheme="custom" onclick="pickScheme('custom',this)">
+              <span class="tab-icon">🙏</span><span class="tab-label">Custom</span>
+            </button>
+          </div>
+
+          <p class="scheme-desc" id="schemeTitle">Festival Expenses</p>
+          <p class="scheme-sub"  id="schemeSubtitle">Decorations, programs &amp; arrangements</p>
+
+          <div class="amt-list" id="amtList"></div>
+
+          <div class="custom-block" id="customBlock" style="display:none">
+            <p class="custom-label">Enter Your Amount</p>
+            <div class="custom-input-wrap">
+              <span class="custom-pfx">₹</span>
+              <input type="number" class="custom-input" id="customAmtInput" placeholder="Enter amount (min. ₹100)" min="100">
+            </div>
+            <p class="custom-hint">🙏 Any amount is accepted with gratitude</p>
+          </div>
+
+          <p class="form-err" id="step1Err" style="display:none"></p>
+          <button class="m-cta" onclick="goStep(2)">Continue →</button>
+        </div>
+
+        <!-- STEP 2: Details -->
+        <div class="m-step" id="step2">
+          <p class="m-title">Your Details</p>
+          <div class="ff">
+            <label>Full Name <span style="color:rgba(239,68,68,0.8)">*</span></label>
+            <input type="text" id="donorName" placeholder="Your full name">
+            <span class="err" id="nameErr" style="display:none"></span>
+          </div>
+          <div class="ff">
+            <label>Mobile Number <span style="color:rgba(239,68,68,0.8)">*</span></label>
+            <input type="tel" id="donorMobile" placeholder="10-digit mobile number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+            <span class="err" id="mobileErr" style="display:none"></span>
+          </div>
+          <div class="ff">
+            <label>Email Address</label>
+            <input type="email" id="donorEmail" placeholder="your@email.com">
+            <span class="hint">Donation receipt will be sent to your email if provided.</span>
+            <span class="err" id="emailErr" style="display:none"></span>
+          </div>
+          <p class="form-err" id="step2Err" style="display:none"></p>
+          <button class="m-cta" onclick="goStep(3)">Continue →</button>
+        </div>
+
+        <!-- STEP 3: Confirm -->
+        <div class="m-step" id="step3">
+          <p class="m-title">Confirm &amp; Pay</p>
+          <div class="confirm-box" id="confirmBox">
+            <div class="confirm-head">
+              <span class="icon" id="cIcon">🪔</span>
+              <div><div class="cn" id="cSevName">Festival Expenses</div><div class="cd" id="cSevDesc">Decorations, programs &amp; arrangements</div></div>
+            </div>
+            <div class="conf-row highlight"><span class="ck">Donation Amount</span><span class="cv" id="cAmt"></span></div>
+            <div class="conf-row sep"><span class="ck">Name</span><span class="cv" id="cName"></span></div>
+            <div class="conf-row"><span class="ck">Mobile</span><span class="cv" id="cMobile"></span></div>
+            <div class="conf-row" id="cEmailRow" style="display:none"><span class="ck">Email</span><span class="cv" id="cEmail"></span></div>
+          </div>
+          <div class="secure-note">
+            <span>🔒</span>
+            <p>Secured by Razorpay. Accepts UPI, debit/credit cards, and net banking. A confirmation will be sent after successful payment.</p>
+          </div>
+          <p class="form-err" id="step3Err" style="display:none"></p>
+          <button class="m-cta" id="payBtn" onclick="submitPayment()">Pay ₹… →</button>
+        </div>
+
+        <!-- SUCCESS (fallback, only when gateway is not configured) -->
+        <div class="m-step" id="stepSuccess">
+          <div class="success-screen">
+            <div class="success-icon">🙏</div>
+            <h3>Hare Krishna!</h3>
+            <p>Thank You, <span id="sName"></span>!</p>
+            <div class="success-ref">
+              <div class="rk">Reference</div>
+              <div class="rv" id="sRef"></div>
+            </div>
+            <p class="success-quote">"He who offers to Me with devotion a leaf, a flower, a fruit or even water, I accept that."</p>
+            <p class="success-cite">— Bhagavad Gita 9.26</p>
+            <button class="m-cta" onclick="closeSheet()" style="margin-top:24px">Close</button>
+          </div>
+        </div>
+
+      </div><!-- /sheet-body -->
+    </div><!-- /sheet-panel -->
+  </div><!-- /sheet -->
+
+  <!-- Hidden honeypot -->
+  <input type="text" name="website" id="hpField" class="hp" tabindex="-1" autocomplete="off">
+
+  <script>
+    // ── DATA ──
+    const SCHEMES = {
+      festival: {
+        label: 'Festival Expenses', icon: '🪔', desc: 'Decorations, programs & arrangements',
+        amounts: [
+          { key: 'festival-1500', label: 'Supporter',  note: 'Contribute to the celebrations',    value: 1500 },
+          { key: 'festival-2500', label: 'Devotee',    note: 'Sponsor a part of the program',      value: 2500 },
+          { key: 'festival-3500', label: 'Patron',     note: 'Generous contribution to the festival', value: 3500 },
+          { key: 'festival-5000', label: 'Mahadan',    note: 'Be a major patron of this event',    value: 5000 },
+        ],
+      },
+      prasadam: {
+        label: 'Prasadam for Devotees', icon: '🍚', desc: 'Sanctified food for attending devotees',
+        amounts: [
+          { key: 'prasadam-700',  label: 'Feed a Group',    note: 'Sponsor prasadam for devotees',       value: 700  },
+          { key: 'prasadam-1500', label: 'Feast Sponsor',   note: 'Nourish a larger group with prasadam', value: 1500 },
+          { key: 'prasadam-3000', label: 'Grand Feast',     note: 'Generous prasadam sponsorship',        value: 3000 },
+          { key: 'prasadam-5000', label: 'Prasadam Patron', note: 'Become a Prasadam Patron',             value: 5000 },
+        ],
+      },
+      books: {
+        label: 'Book Distribution', icon: '📖', desc: "Srila Prabhupada's transcendental books",
+        amounts: [
+          { key: 'books-500',  label: 'Book Sponsor',    note: "Distribute Srila Prabhupada's books",  value: 500  },
+          { key: 'books-1000', label: 'Knowledge Seva',  note: 'Spread the message of Bhagavad Gita',  value: 1000 },
+          { key: 'books-2000', label: 'Gita Patron',     note: 'Sponsor wider book distribution',      value: 2000 },
+          { key: 'books-3000', label: 'Mahadan',         note: 'Be a Book Distribution Patron',        value: 3000 },
+        ],
+      },
+      custom: {
+        label: 'Custom Donation', icon: '🙏', desc: 'Offer any amount from your heart',
+        amounts: null,
+      },
+    };
+
+    // ── STATE ──
+    let curScheme   = 'festival';
+    let curStep     = 1;
+    let selectedKey = null;
+    let selectedAmt = null;
+
+    const fmt = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+    // ── SHEET OPEN / CLOSE ──
+    function openSheet(scheme) {
+      pickScheme(scheme || 'festival', document.querySelector(`.scheme-tab[data-scheme="${scheme || 'festival'}"]`));
+      curStep = 1;
+      renderStep();
+      document.getElementById('donationSheet').removeAttribute('hidden');
+      document.body.classList.add('sheet-open');
+    }
+    function closeSheet() {
+      document.getElementById('donationSheet').setAttribute('hidden', '');
+      document.body.classList.remove('sheet-open');
+      // Reset
+      curStep = 1; selectedKey = null; selectedAmt = null;
+      document.getElementById('donorName').value = '';
+      document.getElementById('donorMobile').value = '';
+      document.getElementById('donorEmail').value = '';
+      ['step1Err','step2Err','step3Err','nameErr','mobileErr','emailErr'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = ''; el.style.display = 'none'; }
+      });
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+    // ── SCHEME ──
+    function pickScheme(id, btn) {
+      curScheme = id; selectedKey = null; selectedAmt = null;
+      document.querySelectorAll('.scheme-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.querySelector(`.scheme-tab[data-scheme="${id}"]`)?.classList.add('active');
+
+      const s = SCHEMES[id];
+      document.getElementById('schemeTitle').textContent   = s.label;
+      document.getElementById('schemeSubtitle').innerHTML  = s.desc;
+
+      const list  = document.getElementById('amtList');
+      const block = document.getElementById('customBlock');
+      if (s.amounts) {
+        list.style.display  = 'flex';
+        block.style.display = 'none';
+        list.innerHTML = s.amounts.map(a => `
+          <button class="amt-row" data-key="${a.key}" data-val="${a.value}" onclick="pickAmt(this)">
+            <div class="amt-row-left">
+              <span class="row-name">${a.label}</span>
+              <span class="row-note">${a.note}</span>
+            </div>
+            <div class="amt-row-right">₹${a.value.toLocaleString('en-IN')}</div>
+          </button>`).join('');
+      } else {
+        list.style.display  = 'none';
+        block.style.display = 'grid';
+        document.getElementById('customAmtInput').value = '';
+      }
+    }
+
+    function pickAmt(btn) {
+      document.querySelectorAll('.amt-row').forEach(r => r.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedKey = btn.dataset.key;
+      selectedAmt = parseInt(btn.dataset.val, 10);
+    }
+
+    // ── NAVIGATION ──
+    function goStep(n) {
+      if (n === 2) {
+        const s = SCHEMES[curScheme];
+        if (s.amounts) {
+          if (!selectedKey) { showErr('step1Err', 'Please select an amount to continue.'); return; }
+        } else {
+          const v = parseInt(document.getElementById('customAmtInput').value, 10);
+          if (!v || v < 100) { showErr('step1Err', 'Minimum donation amount is ₹100.'); return; }
+          selectedKey = 'custom'; selectedAmt = v;
+        }
+        clearErr('step1Err');
+      }
+      if (n === 3) {
+        const name   = document.getElementById('donorName').value.trim();
+        const mobile = document.getElementById('donorMobile').value.trim();
+        const email  = document.getElementById('donorEmail').value.trim();
+        let ok = true;
+        if (!name || name.length < 3) { showErr('nameErr', 'Name is required.'); ok = false; } else clearErr('nameErr');
+        if (!/^[6-9]\d{9}$/.test(mobile)) { showErr('mobileErr', 'Enter a valid 10-digit mobile number.'); ok = false; } else clearErr('mobileErr');
+        if (email && !/\S+@\S+\.\S+/.test(email)) { showErr('emailErr', 'Enter a valid email address.'); ok = false; } else clearErr('emailErr');
+        if (!ok) return;
+        // Populate confirm
+        const sch = SCHEMES[curScheme];
+        document.getElementById('cIcon').textContent    = sch.icon;
+        document.getElementById('cSevName').textContent = sch.label;
+        document.getElementById('cSevDesc').textContent = sch.desc;
+        document.getElementById('cAmt').textContent     = fmt(selectedAmt);
+        document.getElementById('cName').textContent    = name;
+        document.getElementById('cMobile').textContent  = mobile;
+        document.getElementById('payBtn').textContent   = `Pay ${fmt(selectedAmt)} →`;
+        const emailRow = document.getElementById('cEmailRow');
+        if (email) { document.getElementById('cEmail').textContent = email; emailRow.style.display = 'flex'; }
+        else { emailRow.style.display = 'none'; }
+      }
+      curStep = n;
+      renderStep();
+    }
+
+    function sheetBack() {
+      if (curStep > 1) { curStep--; renderStep(); }
+    }
+
+    function renderStep() {
+      document.querySelectorAll('.m-step').forEach(s => s.classList.remove('active'));
+      document.getElementById(`step${curStep}`).classList.add('active');
+      document.getElementById('stepLabel').textContent = `Step ${curStep} of 3`;
+      document.getElementById('sheetBar').style.width  = `${(curStep / 3) * 100}%`;
+      const back = document.getElementById('backBtn');
+      curStep > 1 ? back.removeAttribute('hidden') : back.setAttribute('hidden', '');
+      document.getElementById('sheetBody').scrollTop = 0;
+    }
+
+    function showErr(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.style.display = 'block'; }
+    function clearErr(id) { const el = document.getElementById(id); el.textContent = ''; el.style.display = 'none'; }
+
+    // ── PAYMENT ──
+    function loadRazorpay() {
+      return new Promise((res) => {
+        if (window.Razorpay) return res(true);
+        const s = document.createElement('script');
+        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        s.onload = () => res(true); s.onerror = () => res(false);
+        document.body.appendChild(s);
+      });
+    }
+
+    async function submitPayment() {
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true; btn.textContent = 'Processing…';
+      clearErr('step3Err');
+
+      try {
+        const loaded = await loadRazorpay();
+        if (!loaded) { showErr('step3Err', 'Could not load payment gateway. Please check your internet connection.'); btn.disabled = false; btn.textContent = `Pay ${fmt(selectedAmt)} →`; return; }
+
+        const name   = document.getElementById('donorName').value.trim();
+        const mobile = document.getElementById('donorMobile').value.trim();
+        const email  = document.getElementById('donorEmail').value.trim();
+
+        const res = await fetch('/api/hhbvsm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ seva: selectedKey, amount: selectedAmt, name, phone: mobile, email, website: document.getElementById('hpField').value }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to initiate payment.');
+
+        if (data.checkout && window.Razorpay) {
+          const { key_id, ...rest } = data.checkout;
+          new window.Razorpay({
+            ...rest,
+            key: key_id,
+            theme: { color: '#C8871A' },
+            modal: {
+              ondismiss: () => {
+                btn.disabled = false; btn.textContent = `Pay ${fmt(selectedAmt)} →`;
+                showErr('step3Err', `Your ${data.seva} seva (ref: ${data.reference}) is saved. Tap Pay again to complete, or WhatsApp +91 97910 02556.`);
+              },
+            },
+          }).open();
+        } else {
+          // Fallback: gateway not configured
+          document.getElementById('sName').textContent = name;
+          document.getElementById('sRef').textContent  = data.reference || '';
+          curStep = 'Success';
+          document.querySelectorAll('.m-step').forEach(s => s.classList.remove('active'));
+          document.getElementById('stepSuccess').classList.add('active');
+          document.getElementById('stepLabel').textContent = 'Thank You';
+          document.getElementById('sheetBar').style.width = '100%';
+          document.getElementById('backBtn').setAttribute('hidden', '');
+          btn.disabled = false;
+        }
+      } catch (err) {
+        console.error(err);
+        showErr('step3Err', err.message || 'Payment could not be initiated. Please try again.');
+        btn.disabled = false; btn.textContent = `Pay ${fmt(selectedAmt)} →`;
+      }
+    }
+  </script>
+</body>
+</html>
