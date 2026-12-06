@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Submit Your Offering | Festival of Gratitude — HHBVSM</title>
+  <meta name="description" content="Offer your homage and gratitude to His Holiness Bhakti Vinoda Swami Maharaj on his 69th Appearance Day.">
+  <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:  #FFF8EE;
+      --cream2: #FDF3E3;
+      --amber:  #C8871A;
+      --amber2: #E8A020;
+      --saffron:#C94400;
+      --dark:   #1C1510;
+      --mid:    #5C3010;
+      --muted:  #8B6040;
+      --border: rgba(200,135,26,0.2);
+      --fh: 'Cormorant Garamond', serif;
+      --fb: 'Lato', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--fb); background: var(--cream); color: var(--dark); line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap-sm { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── PAGE HEADER ── */
+    .page-head {
+      background: rgba(255,248,238,0.97);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .page-head-brand { display: flex; align-items: center; gap: 10px; }
+    .page-head-brand img { height: 32px; width: auto; }
+    .page-head-brand span { font-family: var(--fb); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--dark); }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--fb); font-size: 0.82rem; color: var(--saffron); font-weight: 700;
+    }
+    .back-link:hover { color: var(--amber); }
+
+    /* ── OFFERING PAGE ── */
+    .offering-page-band {
+      background: linear-gradient(135deg, #FFF8EE 0%, #FDF3E3 100%);
+      padding: 48px 0 32px;
+      text-align: center;
+      border-bottom: 1px solid rgba(200,135,26,0.12);
+    }
+    .s-eye { font-family: var(--fb); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--amber); margin-bottom: 8px; }
+    h1 { font-family: var(--fh); font-weight: 600; font-size: clamp(2rem, 5vw, 3rem); color: var(--dark); line-height: 1.1; margin-bottom: 10px; }
+    .band-sub { font-family: var(--fb); font-size: 0.9rem; color: var(--muted); margin-top: 4px; max-width: 540px; margin-left: auto; margin-right: auto; }
+
+    /* ── FORM SECTION ── */
+    .s-offering { background: #FFFFFF; padding: 48px 0 72px; }
+
+    .offering-card {
+      background: var(--cream); border-radius: 24px;
+      border: 1px solid rgba(200,135,26,0.18);
+      padding: 36px 40px;
+      box-shadow: 0 4px 24px rgba(100,60,10,0.07);
+    }
+    @media (max-width: 600px) { .offering-card { padding: 24px 20px; } }
+
+    .of-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+    .of-field label { font-family: var(--fb); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(200,135,26,0.8); }
+    .of-field input, .of-field textarea {
+      padding: 12px 16px; border-radius: 12px;
+      background: #FFFFFF; border: 1px solid rgba(200,135,26,0.25);
+      font-family: var(--fb); font-size: 0.95rem; color: var(--dark); outline: none;
+      resize: vertical;
+    }
+    .of-field input:focus, .of-field textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(200,135,26,0.1); }
+    .of-field input::placeholder, .of-field textarea::placeholder { color: var(--muted); opacity: 0.6; }
+    .of-field .of-hint { font-family: var(--fb); font-size: 0.72rem; color: var(--muted); text-align: right; }
+    .of-field .of-err { font-family: var(--fb); font-size: 0.75rem; color: rgba(220,38,38,0.9); display: none; }
+
+    .of-upload-box {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 20px; border-radius: 14px; cursor: pointer;
+      border: 2px dashed rgba(200,135,26,0.3); background: rgba(200,135,26,0.04);
+      transition: border-color .2s, background .2s;
+    }
+    .of-upload-box:hover { border-color: rgba(200,135,26,0.6); background: rgba(200,135,26,0.08); }
+    .of-upload-box svg { width: 24px; height: 24px; flex: none; stroke: var(--amber); fill: none; stroke-width: 1.5; }
+    .of-upload-box span { font-family: var(--fb); font-size: 0.85rem; color: var(--mid); }
+    .of-upload-box small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .of-preview-wrap { display: none; align-items: center; gap: 12px; margin-top: 10px; }
+    .of-preview-wrap img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(200,135,26,0.2); }
+    .of-preview-wrap span { flex: 1; font-family: var(--fb); font-size: 0.82rem; color: var(--mid); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .of-remove { font-family: var(--fb); font-size: 0.75rem; color: var(--saffron); background: none; border: none; cursor: pointer; white-space: nowrap; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--amber2) 100%);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(201,68,0,0.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(201,68,0,0.55); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .form-err { font-family: var(--fb); font-size: 0.8rem; color: rgba(239,68,68,0.9); margin-top: 10px; display: none; }
+
+    .offering-success { text-align: center; padding: 60px 20px; display: none; }
+    .of-suc-icon { font-size: 3rem; margin-bottom: 14px; }
+    .offering-success h2 { font-family: var(--fh); font-size: 2.4rem; color: var(--amber); margin-bottom: 8px; }
+    .offering-success p { font-family: var(--fb); font-size: 0.95rem; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    footer { padding: 28px 24px; text-align: center; border-top: 1px solid rgba(200,135,26,0.1); font-family: var(--fb); font-size: 0.82rem; color: var(--muted); }
+
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE HEADER -->
+  <header class="page-head">
+    <a class="back-link" href="/hhbvsm">← Festival page</a>
+    <div class="page-head-brand">
+      <img src="/logo.jpg" alt="ISKCON Coimbatore">
+      <span>ISKCON Coimbatore</span>
+    </div>
+    <div style="width:100px"></div>
+  </header>
+
+  <!-- PAGE TITLE BAND -->
+  <div class="offering-page-band">
+    <div class="wrap-sm" style="text-align:center">
+      <p class="s-eye">69th Appearance Day · December 12, 2026</p>
+      <h1>Offer Your Gratitude to Maharaj</h1>
+      <p class="band-sub">Share a few heartfelt words — in English, Tamil, or any language. You may also attach a photo of your written offering or a hand-drawn card.</p>
+    </div>
+  </div>
+
+  <!-- OFFERING FORM -->
+  <section class="s-offering">
+    <div class="wrap-sm">
+
+      <div class="offering-card" id="offeringForm">
+        <div class="of-field">
+          <label>Your Name <span style="color:rgba(220,38,38,0.8)">*</span></label>
+          <input type="text" id="ofName" placeholder="Your full name" maxlength="120">
+          <span class="of-err" id="ofNameErr"></span>
+        </div>
+        <div class="of-field">
+          <label>Mobile Number <span style="color:rgba(220,38,38,0.8)">*</span></label>
+          <input type="tel" id="ofPhone" placeholder="10-digit mobile number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+          <span class="of-err" id="ofPhoneErr"></span>
+        </div>
+        <div class="of-field">
+          <label>City <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(optional)</span></label>
+          <input type="text" id="ofCity" placeholder="Your city" maxlength="80">
+        </div>
+        <div class="of-field">
+          <label>Your Offering <span style="color:rgba(220,38,38,0.8)">*</span></label>
+          <textarea id="ofText" rows="7" maxlength="3000" placeholder="Dear Maharaj, please accept my humble obeisances…" oninput="document.getElementById('ofCharCount').textContent=this.value.length"></textarea>
+          <span class="of-hint"><span id="ofCharCount">0</span> / 3,000</span>
+          <span class="of-err" id="ofTextErr"></span>
+        </div>
+        <div class="of-field">
+          <label>Attach a Photo <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(optional)</span></label>
+          <label class="of-upload-box" for="ofPhoto">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+            <div>
+              <span>Tap to choose a photo</span>
+              <small>JPG or PNG · up to 2 MB</small>
+            </div>
+          </label>
+          <input type="file" id="ofPhoto" accept="image/*" style="display:none" onchange="handleOfPhoto(this)">
+          <div class="of-preview-wrap" id="ofPreviewWrap">
+            <img id="ofPreviewImg" alt="Preview">
+            <span id="ofPreviewName"></span>
+            <button class="of-remove" type="button" onclick="clearOfPhoto()">Remove</button>
+          </div>
+        </div>
+        <input type="text" name="website" id="ofHp" class="hp" tabindex="-1" autocomplete="off">
+        <p class="form-err" id="ofErr"></p>
+        <button class="btn-primary" id="ofSubmitBtn" onclick="submitOffering()" style="width:100%;justify-content:center;margin-top:4px">Submit Offering</button>
+      </div>
+
+      <div class="offering-success" id="offeringSuccess">
+        <div class="of-suc-icon">🙏</div>
+        <h2>Hare Krishna!</h2>
+        <p>Your offering has been received. May Maharaj bless you and your family.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919791002556">+91 97910 02556</a></p>
+  </footer>
+
+  <script>
+    let ofPhotoBase64 = null;
+
+    function handleOfPhoto(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        const errEl = document.getElementById('ofErr');
+        errEl.style.display = 'block'; errEl.textContent = 'Photo must be under 2 MB.';
+        input.value = ''; return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        ofPhotoBase64 = e.target.result;
+        document.getElementById('ofPreviewImg').src = ofPhotoBase64;
+        document.getElementById('ofPreviewName').textContent = file.name;
+        document.getElementById('ofPreviewWrap').style.display = 'flex';
+        document.getElementById('ofErr').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearOfPhoto() {
+      ofPhotoBase64 = null;
+      document.getElementById('ofPhoto').value = '';
+      document.getElementById('ofPreviewWrap').style.display = 'none';
+    }
+
+    async function submitOffering() {
+      if (document.getElementById('ofHp').value) return;
+
+      const name  = document.getElementById('ofName').value.trim();
+      const phone = document.getElementById('ofPhone').value.trim();
+      const city  = document.getElementById('ofCity').value.trim();
+      const text  = document.getElementById('ofText').value.trim();
+
+      ['ofNameErr','ofPhoneErr','ofTextErr'].forEach(id => {
+        const e = document.getElementById(id); e.textContent = ''; e.style.display = 'none';
+      });
+      document.getElementById('ofErr').style.display = 'none';
+
+      let ok = true;
+      if (name.length < 2) { const e = document.getElementById('ofNameErr'); e.textContent = 'Please enter your name.'; e.style.display = 'block'; ok = false; }
+      if (!/^[6-9]\d{9}$/.test(phone)) { const e = document.getElementById('ofPhoneErr'); e.textContent = 'Please enter a valid 10-digit mobile number.'; e.style.display = 'block'; ok = false; }
+      if (text.length < 10) { const e = document.getElementById('ofTextErr'); e.textContent = 'Please write at least a few words for your offering.'; e.style.display = 'block'; ok = false; }
+      if (!ok) return;
+
+      const btn = document.getElementById('ofSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Submitting…';
+
+      try {
+        const res = await fetch('/api/hhbvsm-offering', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, city, offering_text: text, photo_base64: ofPhotoBase64, website: '' }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Submission failed.');
+        document.getElementById('offeringForm').style.display = 'none';
+        document.getElementById('offeringSuccess').style.display = 'block';
+      } catch (err) {
+        const errEl = document.getElementById('ofErr');
+        errEl.style.display = 'block'; errEl.textContent = err.message || 'Something went wrong. Please try again.';
+        btn.disabled = false; btn.textContent = 'Submit Offering';
+      }
+    }
+  </script>
+</body>
+</html>

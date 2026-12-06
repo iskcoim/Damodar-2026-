@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Festival of Gratitude — Admin | ISKCON Coimbatore</title>
+  <style>
+    :root { --primary: #6B2300; --gold: #C8871A; --text: #0F172A; --muted: #64748B; --border: #E2E8F0; --green: #16A34A; --red: #DC2626; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #F8FAFC; color: var(--text); line-height: 1.5; }
+    main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 1.3rem; color: var(--primary); }
+    h2 { margin: 36px 0 10px; font-size: 1.05rem; color: var(--primary); }
+    form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    input[type="password"] { flex: 1; min-width: 200px; max-width: 320px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: 600 0.9rem inherit; cursor: pointer; }
+    button:hover { opacity: 0.88; }
+    .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .error { margin-top: 12px; color: var(--red); font-weight: 600; }
+    .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 0.86rem; text-align: left; }
+    th, td { padding: 9px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #F8FAFC; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    .text { min-width: 280px; max-width: 400px; white-space: pre-wrap; word-break: break-word; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; }
+    .pill-paid { background: #DCFCE7; color: var(--green); }
+    .pill-created { background: #FEF9C3; color: #A16207; }
+    .pill-failed { background: #FEE2E2; color: var(--red); }
+    .photo-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); }
+    .meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    [hidden] { display: none !important; }
+
+    /* Photo lightbox */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; display: flex; align-items: center; justify-content: center; }
+    .lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 10px; }
+    .lightbox-close { position: absolute; top: 16px; right: 20px; color: #fff; font-size: 2rem; cursor: pointer; background: none; border: none; line-height: 1; }
+
+    .summary-bar { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0 4px; }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 20px; min-width: 140px; }
+    .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Festival of Gratitude — 69th Appearance Day</h1>
+    <p class="meta" style="margin-top:4px">His Holiness Bhakti Vinoda Swami Maharaj · December 12, 2026 · ISKCON Coimbatore</p>
+
+    <form id="login">
+      <input type="password" id="key" placeholder="Staff key" required autocomplete="current-password" aria-label="Staff key">
+      <button type="submit">Open records</button>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+
+    <div id="records" hidden>
+
+      <div class="summary-bar" id="summaryBar"></div>
+
+      <div class="head">
+        <h2 id="offeringsTitle">Offerings</h2>
+        <button type="button" id="exportOfferings">Download CSV</button>
+      </div>
+      <p class="meta" style="margin-bottom:10px">Homages submitted via the offering form. Photos stored as images — click to enlarge.</p>
+      <div class="scroll"><table id="offerings"></table></div>
+
+      <div class="head">
+        <h2 id="donationsTitle">Donations</h2>
+        <button type="button" id="exportDonations">Download CSV</button>
+      </div>
+      <p class="meta" style="margin-bottom:10px">A donation is complete only when status is <strong>paid</strong> and it has a receipt. "created" means payment was started but not finished.</p>
+      <div class="scroll"><table id="donations"></table></div>
+    </div>
+  </main>
+
+  <!-- Photo lightbox -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+    <img id="lightboxImg" alt="Offering photo">
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const when = (d) => d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+      const OFFERING_COLUMNS = [
+        ['Reference',     (r) => r.reference],
+        ['Name',          (r) => r.name],
+        ['Mobile',        (r) => r.phone],
+        ['City',          (r) => r.city],
+        ['Offering',      (r) => r.offering_text, 'text'],
+        ['Photo',         (r) => r.photo_base64, 'photo'],
+        ['Received',      (r) => when(r.created_at)],
+      ];
+
+      const DONATION_COLUMNS = [
+        ['Reference',   (r) => r.reference],
+        ['Seva',        (r) => r.seva],
+        ['Name',        (r) => r.name],
+        ['Mobile',      (r) => r.phone],
+        ['Email',       (r) => r.email],
+        ['Amount (₹)',  (r) => r.amount],
+        ['Status',      (r) => r.status || 'created', 'status'],
+        ['Receipt',     (r) => r.receipt_id],
+        ['Problem',     (r) => r.failure_reason],
+        ['Received',    (r) => when(r.created_at)],
+      ];
+
+      // textContent throughout — visitor-supplied values, never treated as HTML
+      function render(table, columns, rows) {
+        const head = table.createTHead().insertRow();
+        columns.forEach(([title]) => { const th = document.createElement('th'); th.textContent = title; head.append(th); });
+        const body = table.createTBody();
+        rows.forEach((r) => {
+          const tr = body.insertRow();
+          columns.forEach(([, get, cls]) => {
+            const td = tr.insertCell();
+            const value = get(r) ?? '';
+            if (cls === 'photo') {
+              if (value && value.startsWith('data:image')) {
+                const img = document.createElement('img');
+                img.className = 'photo-thumb';
+                img.src = value;
+                img.alt = 'Offering photo';
+                img.onclick = () => openLightbox(value);
+                td.append(img);
+              } else {
+                td.textContent = '—';
+              }
+              return;
+            }
+            if (cls === 'status') {
+              const span = document.createElement('span');
+              span.textContent = value;
+              span.className = 'pill pill-' + (value === 'paid' ? 'paid' : value === 'created' ? 'created' : 'failed');
+              td.append(span);
+              return;
+            }
+            td.textContent = value;
+            if (cls) td.className = cls;
+          });
+        });
+      }
+
+      function download(name, columns, rows) {
+        const cell = (v) => {
+          let s = String(v ?? '');
+          // Strip base64 photos from CSV — they are huge and unusable in a spreadsheet
+          if (s.startsWith('data:image')) s = '[photo]';
+          if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        };
+        const lines = [columns.map(([t]) => cell(t)).join(','), ...rows.map((r) => columns.map(([, get]) => cell(get(r))).join(','))];
+        const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function openLightbox(src) {
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightbox').hidden = false;
+        document.addEventListener('keydown', closeLightboxOnEsc);
+      }
+      function closeLightbox() {
+        document.getElementById('lightbox').hidden = true;
+        document.getElementById('lightboxImg').src = '';
+        document.removeEventListener('keydown', closeLightboxOnEsc);
+      }
+      function closeLightboxOnEsc(e) { if (e.key === 'Escape') closeLightbox(); }
+      document.getElementById('lightboxClose').onclick = closeLightbox;
+      document.getElementById('lightbox').addEventListener('click', function(e) { if (e.target === this) closeLightbox(); });
+
+      function buildSummary(offerings, donations) {
+        const bar = document.getElementById('summaryBar');
+        const paidDonations = donations.filter(d => d.status === 'paid');
+        const totalPaid = paidDonations.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        const stats = [
+          { val: offerings.length, lbl: 'Offerings received' },
+          { val: offerings.filter(o => o.photo_base64).length, lbl: 'With photos' },
+          { val: paidDonations.length, lbl: 'Paid donations' },
+          { val: '₹' + totalPaid.toLocaleString('en-IN'), lbl: 'Total collected' },
+        ];
+        stats.forEach(({ val, lbl }) => {
+          const div = document.createElement('div');
+          div.className = 'stat';
+          div.innerHTML = '<div class="stat-val">' + val + '</div><div class="stat-lbl">' + lbl + '</div>';
+          bar.append(div);
+        });
+      }
+
+      document.getElementById('login').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const error = document.getElementById('error');
+        error.textContent = '';
+        try {
+          const res = await fetch('/api/hhbvsm-admin', { headers: { 'x-admin-key': document.getElementById('key').value } });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          document.getElementById('login').hidden = true;
+          document.getElementById('records').hidden = false;
+
+          buildSummary(data.offerings, data.donations);
+
+          document.getElementById('offeringsTitle').textContent = 'Offerings (' + data.offerings.length + ')';
+          document.getElementById('donationsTitle').textContent = 'Donations (' + data.donations.length + ')';
+          render(document.getElementById('offerings'), OFFERING_COLUMNS, data.offerings);
+          render(document.getElementById('donations'), DONATION_COLUMNS, data.donations);
+
+          document.getElementById('exportOfferings').onclick = () => download('hhbvsm-offerings.csv', OFFERING_COLUMNS, data.offerings);
+          document.getElementById('exportDonations').onclick = () => download('hhbvsm-donations.csv', DONATION_COLUMNS, data.donations);
+        } catch (err) {
+          error.textContent = err.message || 'Could not load the records.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

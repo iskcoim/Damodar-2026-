@@ -20,6 +20,9 @@ const SEVAS = {
   'books-1000':    { title: 'Book Distribution — Knowledge Seva',    price: 1000 },
   'books-2000':    { title: 'Book Distribution — Gita Patron',       price: 2000 },
   'books-3000':    { title: 'Book Distribution — Mahadan',           price: 3000 },
+  'maharaj-care-2000': { title: 'Maharaj Care — Sponsor', price: 2000 },
+  'maharaj-care-5000': { title: 'Maharaj Care — Patron', price: 5000 },
+  'maharaj-care-10000': { title: 'Maharaj Care — Mahadan', price: 10000 },
   'custom':        { title: 'Custom Donation',                       price: null },
 };
 

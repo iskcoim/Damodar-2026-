@@ -114,7 +114,7 @@ if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
   process.env.KCM_PAYMENT_GATEWAY_SECRET = 'local-test';
   process.env.KCM_PAYMENT_GATEWAY_URL = `http://localhost:${PORT}/local-kcm`;
   // As on the live gateway, Book Distribution (3-75) takes an amount
-  const CATALOG = { '3-72': 25001, '3-73': 5001, '3-74': 1501, '3-75': 0, '3-76': 0, '2-52': 0 };
+  const CATALOG = { '3-72': 25001, '3-73': 5001, '3-74': 1501, '3-75': 0, '3-76': 0, '2-52': 0, '2-43': 0 };
   const sessions = new Map();
   // Sample donors: 9876543210 has one name on record, 9876500000 a family of two, others none
   const KNOWN = { '9876543210': [['Radha', 'Devi Dasi']], '9876500000': [['Krishna', 'Das'], ['Lalita', 'Devi']] };
@@ -200,6 +200,22 @@ app.get('/karthikpurnima', (req, res) => {
 });
 
 app.all('/api/karthikpurnima', require('./api/karthikpurnima'));
+
+app.get('/hhbvsm', (req, res) => {
+  res.sendFile(path.join(__dirname, 'hhbvsm.html'));
+});
+app.get('/hhbvsm/offering', (req, res) => {
+  res.sendFile(path.join(__dirname, 'hhbvsm-offering.html'));
+});
+app.get('/hhbvsm/donate', (req, res) => {
+  res.sendFile(path.join(__dirname, 'hhbvsm-donate.html'));
+});
+app.all('/api/hhbvsm', require('./api/hhbvsm'));
+app.all('/api/hhbvsm-offering', require('./api/hhbvsm-offering'));
+app.get('/api/hhbvsm-admin', require('./api/hhbvsm-admin'));
+app.get('/hhbvsm-admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'hhbvsm-admin.html'));
+});
 
 // Serve /admin console
 app.get('/admin', (req, res) => {
