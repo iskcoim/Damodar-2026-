@@ -660,6 +660,8 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to initiate payment.');
         if (data.checkout && window.Razorpay) {
+          // The thank-you address carries nothing, so remember the reference for that page
+          try { localStorage.setItem('fgPending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
           const { key_id, ...rest } = data.checkout;
           new window.Razorpay({
             ...rest, key: key_id,

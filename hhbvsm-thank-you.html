@@ -187,7 +187,15 @@
       };
 
       const $ = (id) => document.getElementById(id);
-      const ref = new URLSearchParams(location.search).get('ref') || '';
+      // The gateway returns donors to the bare address, so use its session id if it adds one, else the
+      // reference this browser remembered when the payment started (kept for a day)
+      const q = new URLSearchParams(location.search);
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('fgPending') || 'null'); } catch (_) {}
+      if (saved && Date.now() - saved.t > 86400000) saved = null;
+      const session = q.get('session') || q.get('session_id') || '';
+      const ref = q.get('ref') || (saved && saved.ref) || '';
+      const lookup = ref ? 'ref=' + encodeURIComponent(ref) : session ? 'session=' + encodeURIComponent(session) : '';
       const started = Date.now();
 
       function showResult(copy, data) {
@@ -208,12 +216,12 @@
       }
 
       async function check() {
-        if (!ref) {
+        if (!lookup) {
           showResult(['⚠️', 'No reference found', 'Please contact the temple with your mobile number.'], null);
           return;
         }
         try {
-          const res = await fetch('/api/hhbvsm?ref=' + encodeURIComponent(ref));
+          const res = await fetch('/api/hhbvsm?' + lookup);
           if (res.status === 404) {
             showResult(['⚠️', 'Seva not found', 'If you were charged, please call or WhatsApp the temple with your mobile number.'], null);
             return;
@@ -222,6 +230,7 @@
           if (!res.ok) throw new Error(d.error);
           const copy = COPY[d.status] || COPY.created;
           showResult(copy, d);
+          if (d.status !== 'created') { try { localStorage.removeItem('fgPending'); } catch (_) {} }
           if (d.status === 'created' && Date.now() - started < 120000) {
             setTimeout(check, 4000);
           } else if (d.status === 'created') {
