@@ -246,10 +246,15 @@
     .trust-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--fb); font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
     .trust-row svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.7; }
 
-    /* Mobile alignment */
+    /* Mobile: the hero is centred, top to bottom */
     @media (max-width: 600px) {
-      .hero-left, .hero-left * { text-align: left; }
-      .hero-btns { justify-content: flex-start; }
+      .hero-left { display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .hero-org { justify-content: center; }
+      .hero-rule { margin-left: auto; margin-right: auto; width: 100%; }
+      .hero-quote { margin-left: auto; margin-right: auto; }
+      .hero-pill { justify-content: center; text-align: center; }
+      .hero-btns { justify-content: center; width: 100%; }
+      .hero-btns .btn-primary, .hero-btns .btn-outline { flex: 1 1 140px; justify-content: center; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
     }
 
     /* ── OFFERING ── */
