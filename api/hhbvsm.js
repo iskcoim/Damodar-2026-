@@ -46,17 +46,18 @@ const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) 
 const memory = [];
 
 // Creates the table, or adds the payment columns, the first time it is needed
+// (Neon runs one statement per request, so these go separately.)
 let ready = null;
-const ensureTable = () => ready || (ready = sql.query(
-  `create table if not exists ${TABLE} (
+const ensureTable = () => ready || (ready = (async () => {
+  await sql.query(`create table if not exists ${TABLE} (
      id bigint generated always as identity primary key,
      festival text not null, seva text not null, scheme_id text, name text not null, phone text not null,
      email text, amount integer not null, reference text not null unique, status text not null default 'created',
-     created_at timestamptz not null default now());
-   alter table ${TABLE} add column if not exists session_id text, add column if not exists contact_id text,
+     created_at timestamptz not null default now())`);
+  await sql.query(`alter table ${TABLE} add column if not exists session_id text, add column if not exists contact_id text,
      add column if not exists receipt_id text, add column if not exists payment_id text,
-     add column if not exists paid_at timestamptz, add column if not exists failure_reason text;`,
-).catch((err) => { ready = null; throw err; }));
+     add column if not exists paid_at timestamptz, add column if not exists failure_reason text`);
+})().catch((err) => { ready = null; throw err; }));
 
 async function insert(row) {
   if (!sql) { memory.unshift({ ...row, created_at: new Date().toISOString() }); return; }
@@ -156,7 +157,7 @@ async function startPayment(row, seva) {
     else throw err;
   }
   const charged = Math.round(session.order.amount / 100);
-  await updateDonation(row.reference, { session_id: session.session_id, contact_id: contact.contact_id });
+  await updateDonation(row.reference, { session_id: session.session_id, contact_id: contact.contact_id }).catch((err) => console.error('FG save session:', err.message));
   if (charged !== row.amount) throw new Error(`price mismatch: form ${row.amount}, gateway ${charged}`);
   return session.checkout;
 }
@@ -215,13 +216,13 @@ module.exports = async function handler(req, res) {
     if (!Number.isFinite(amount) || amount < 100 || amount > 10000000) return res.status(400).json({ error: 'Please enter a valid amount (minimum ₹100).' });
 
     const mobile = phone.replace(/\D/g, '').slice(-10);
-    if ((await recentAttempts(mobile)) >= MAX_ATTEMPTS_PER_HOUR) {
+    if ((await recentAttempts(mobile).catch(() => 0)) >= MAX_ATTEMPTS_PER_HOUR) {
       return res.status(429).json({ error: 'Too many attempts from this number. Please try again in an hour.' });
     }
 
     const reference = `FG-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
     const row = { festival: FESTIVAL, seva: seva.title, scheme_id: SCHEME, name, phone: mobile, email: email || null, amount, reference, status: 'created' };
-    await insert(row);
+    await insert(row).catch((err) => console.error(`FG ${reference} could not be saved:`, err.message));
 
     // The pledge is saved either way, so a gateway problem never loses a donor
     let checkout = null;
