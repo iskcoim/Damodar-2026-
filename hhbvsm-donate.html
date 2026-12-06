@@ -270,17 +270,17 @@
   <section class="s-seva">
     <div class="wrap">
       <div class="seva-grid">
-        <button class="seva-card" onclick="openSheet('festival')">
+        <button class="seva-card" onclick="openSheet('festival')" style="grid-column:1/-1">
           <div class="seva-left">
             <div class="seva-icon">🪔</div>
             <div class="seva-text">
-              <span class="seva-name">Festival Expenses</span>
+              <span class="seva-name">Festival Arrangements</span>
               <span class="seva-desc">Decorations, programs &amp; arrangements for the celebration</span>
             </div>
           </div>
           <div class="seva-right">
             <span class="seva-from-label">From</span>
-            <span class="seva-from">₹1,500</span>
+            <span class="seva-from">₹1,000</span>
             <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
           </div>
         </button>
@@ -289,13 +289,13 @@
           <div class="seva-left">
             <div class="seva-icon">🍚</div>
             <div class="seva-text">
-              <span class="seva-name">Prasadam for Devotees</span>
+              <span class="seva-name">Feast Sponsor</span>
               <span class="seva-desc">Sponsor sanctified prasadam for the attending devotees</span>
             </div>
           </div>
           <div class="seva-right">
             <span class="seva-from-label">From</span>
-            <span class="seva-from">₹700</span>
+            <span class="seva-from">₹1,000</span>
             <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
           </div>
         </button>
@@ -310,7 +310,22 @@
           </div>
           <div class="seva-right">
             <span class="seva-from-label">From</span>
-            <span class="seva-from">₹500</span>
+            <span class="seva-from">₹1,000</span>
+            <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
+          </div>
+        </button>
+
+        <button class="seva-card" onclick="openSheet('maharaj-care')">
+          <div class="seva-left">
+            <div class="seva-icon">🌸</div>
+            <div class="seva-text">
+              <span class="seva-name">Maharaj Care</span>
+              <span class="seva-desc">Support the health and personal care of His Holiness Bhakti Vinoda Swami Maharaj</span>
+            </div>
+          </div>
+          <div class="seva-right">
+            <span class="seva-from-label">From</span>
+            <span class="seva-from">₹1,000</span>
             <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
           </div>
         </button>
@@ -326,21 +341,6 @@
           <div class="seva-right">
             <span class="seva-from-label">Your</span>
             <span class="seva-from" style="font-size:1.1rem;line-height:1.3">Choice</span>
-            <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
-          </div>
-        </button>
-
-        <button class="seva-card" onclick="openSheet('maharaj-care')" style="grid-column:1/-1">
-          <div class="seva-left">
-            <div class="seva-icon">🌸</div>
-            <div class="seva-text">
-              <span class="seva-name">Maharaj Care</span>
-              <span class="seva-desc">Support the health and personal care of His Holiness Bhakti Vinoda Swami Maharaj</span>
-            </div>
-          </div>
-          <div class="seva-right">
-            <span class="seva-from-label">From</span>
-            <span class="seva-from">₹2,000</span>
             <div class="seva-go"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-linejoin="round"/></svg></div>
           </div>
         </button>
@@ -383,7 +383,7 @@
               <span class="tab-icon">🪔</span><span class="tab-label">Festival</span>
             </button>
             <button class="scheme-tab" data-scheme="prasadam" onclick="pickScheme('prasadam',this)">
-              <span class="tab-icon">🍚</span><span class="tab-label">Prasadam</span>
+              <span class="tab-icon">🍚</span><span class="tab-label">Feast</span>
             </button>
             <button class="scheme-tab" data-scheme="books" onclick="pickScheme('books',this)">
               <span class="tab-icon">📖</span><span class="tab-label">Books</span>
@@ -396,8 +396,8 @@
             </button>
           </div>
 
-          <p class="scheme-desc" id="schemeTitle">Festival Expenses</p>
-          <p class="scheme-sub"  id="schemeSubtitle">Decorations, programs &amp; arrangements</p>
+          <p class="scheme-desc" id="schemeTitle">Festival Arrangements</p>
+          <p class="scheme-sub" id="schemeSubtitle" style="display:none"></p>
 
           <div class="amt-list" id="amtList"></div>
 
@@ -483,38 +483,43 @@
   <script>
     const SCHEMES = {
       festival: {
-        label: 'Festival Expenses', icon: '🪔', desc: 'Decorations, programs & arrangements',
+        label: 'Festival Arrangements', icon: '🪔', desc: 'Decorations, programs & arrangements',
         amounts: [
-          { key: 'festival-1500', label: 'Supporter',  note: 'Contribute to the celebrations',         value: 1500 },
-          { key: 'festival-2500', label: 'Devotee',    note: 'Sponsor a part of the program',           value: 2500 },
-          { key: 'festival-3500', label: 'Patron',     note: 'Generous contribution to the festival',   value: 3500 },
-          { key: 'festival-5000', label: 'Mahadan',    note: 'Be a major patron of this event',         value: 5000 },
+          { key: 'festival-1000', value: 1000 },
+          { key: 'festival-2000', value: 2000 },
+          { key: 'festival-3000', value: 3000 },
+          { key: 'festival-4000', value: 4000 },
+          { key: 'festival-5000', value: 5000 },
         ],
       },
       prasadam: {
-        label: 'Prasadam for Devotees', icon: '🍚', desc: 'Sanctified food for attending devotees',
+        label: 'Feast Sponsor', icon: '🍚', desc: 'Sponsor sanctified prasadam for devotees',
         amounts: [
-          { key: 'prasadam-700',  label: 'Feed a Group',    note: 'Sponsor prasadam for devotees',        value: 700  },
-          { key: 'prasadam-1500', label: 'Feast Sponsor',   note: 'Nourish a larger group with prasadam', value: 1500 },
-          { key: 'prasadam-3000', label: 'Grand Feast',     note: 'Generous prasadam sponsorship',        value: 3000 },
-          { key: 'prasadam-5000', label: 'Prasadam Patron', note: 'Become a Prasadam Patron',             value: 5000 },
+          { key: 'prasadam-1000', value: 1000 },
+          { key: 'prasadam-2000', value: 2000 },
+          { key: 'prasadam-3000', value: 3000 },
+          { key: 'prasadam-4000', value: 4000 },
+          { key: 'prasadam-5000', value: 5000 },
         ],
       },
       books: {
         label: 'Book Distribution', icon: '📖', desc: "Srila Prabhupada's transcendental books",
         amounts: [
-          { key: 'books-500',  label: 'Book Sponsor',    note: "Distribute Srila Prabhupada's books", value: 500  },
-          { key: 'books-1000', label: 'Knowledge Seva',  note: 'Spread the message of Bhagavad Gita', value: 1000 },
-          { key: 'books-2000', label: 'Gita Patron',     note: 'Sponsor wider book distribution',     value: 2000 },
-          { key: 'books-3000', label: 'Mahadan',         note: 'Be a Book Distribution Patron',       value: 3000 },
+          { key: 'books-1000', value: 1000 },
+          { key: 'books-2000', value: 2000 },
+          { key: 'books-3000', value: 3000 },
+          { key: 'books-4000', value: 4000 },
+          { key: 'books-5000', value: 5000 },
         ],
       },
       'maharaj-care': {
         label: 'Maharaj Care', icon: '🌸', desc: 'Health & personal care for His Holiness',
         amounts: [
-          { key: 'maharaj-care-2000',  label: 'Sponsor', note: "Support Maharaj's care",    value: 2000  },
-          { key: 'maharaj-care-5000',  label: 'Patron',  note: 'Generous care contribution', value: 5000  },
-          { key: 'maharaj-care-10000', label: 'Mahadan', note: 'Be a Maharaj Care Mahadan',  value: 10000 },
+          { key: 'maharaj-care-1000', value: 1000 },
+          { key: 'maharaj-care-2000', value: 2000 },
+          { key: 'maharaj-care-3000', value: 3000 },
+          { key: 'maharaj-care-4000', value: 4000 },
+          { key: 'maharaj-care-5000', value: 5000 },
         ],
       },
       custom: {
@@ -552,20 +557,15 @@
       if (btn) btn.classList.add('active');
       else document.querySelector(`.scheme-tab[data-scheme="${id}"]`)?.classList.add('active');
       const s = SCHEMES[id];
-      document.getElementById('schemeTitle').textContent   = s.label;
-      document.getElementById('schemeSubtitle').innerHTML  = s.desc;
+      document.getElementById('schemeTitle').textContent = s.label;
       const list  = document.getElementById('amtList');
       const block = document.getElementById('customBlock');
       if (s.amounts) {
         list.style.display  = 'flex';
         block.style.display = 'none';
         list.innerHTML = s.amounts.map(a => `
-          <button class="amt-row" data-key="${a.key}" data-val="${a.value}" onclick="pickAmt(this)">
-            <div class="amt-row-left">
-              <span class="row-name">${a.label}</span>
-              <span class="row-note">${a.note}</span>
-            </div>
-            <div class="amt-row-right">₹${a.value.toLocaleString('en-IN')}</div>
+          <button class="amt-row amt-simple" data-key="${a.key}" data-val="${a.value}" onclick="pickAmt(this)">
+            <div class="amt-row-right" style="font-size:1.25rem;font-weight:700;width:100%;text-align:center;padding:4px 0">₹${a.value.toLocaleString('en-IN')}</div>
           </button>`).join('');
       } else {
         list.style.display  = 'none';
