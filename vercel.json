@@ -15,6 +15,10 @@
       "destination": "/hhbvsm-donate.html"
     },
     {
+      "source": "/hhbvsm/thankyou",
+      "destination": "/hhbvsm-thank-you.html"
+    },
+    {
       "source": "/karthikpurnima/thank-you",
       "destination": "/karthikpurnima-thank-you.html"
     },

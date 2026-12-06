@@ -210,6 +210,9 @@ app.get('/hhbvsm/offering', (req, res) => {
 app.get('/hhbvsm/donate', (req, res) => {
   res.sendFile(path.join(__dirname, 'hhbvsm-donate.html'));
 });
+app.get('/hhbvsm/thankyou', (req, res) => {
+  res.sendFile(path.join(__dirname, 'hhbvsm-thank-you.html'));
+});
 app.all('/api/hhbvsm', require('./api/hhbvsm'));
 app.all('/api/hhbvsm-offering', require('./api/hhbvsm-offering'));
 app.get('/api/hhbvsm-admin', require('./api/hhbvsm-admin'));

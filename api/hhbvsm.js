@@ -96,7 +96,7 @@ async function startPayment(row, seva) {
     mobileNo,
     first_Name: row.name,
     email: row.email || '',
-    return_url: `${siteUrl()}/hhbvsm`,
+    return_url: `${siteUrl()}/hhbvsm/thankyou?ref=${row.reference}`,
     items: [{ scheme_id: SCHEME, quantity: 1, amount_rupees: row.amount }],
     remarks: `${row.reference} | ${FESTIVAL} | ${seva.title}`,
   }, `fg-checkout-${row.reference}`);
@@ -112,8 +112,38 @@ const isEmail  = (v) => /^\S+@\S+\.\S+$/.test(v);
 const hasLink  = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
 const validIN  = (p) => /^[6-9]\d{9}$/.test(p.replace(/\D/g, '').slice(-10));
 
+async function getDonation(reference) {
+  const sql = getSql();
+  if (!sql) return null;
+  const rows = await sql`select * from festival_gratitude_donations where reference = ${reference} limit 1`;
+  return rows[0] || null;
+}
+
+async function syncStatus(d) {
+  if (d.status === 'paid' || !d.session_id || !process.env.KCM_PAYMENT_GATEWAY_SECRET) return d;
+  try {
+    const res = await fetch(`${GATEWAY_URL}/checkout/sessions/${encodeURIComponent(d.session_id)}`, {
+      headers: { Authorization: `Bearer ${process.env.KCM_PAYMENT_GATEWAY_SECRET}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return d;
+    const json = await res.json();
+    return { ...d, status: json.status || d.status, receipt_id: json.receipt_id || d.receipt_id };
+  } catch { return d; }
+}
+
 module.exports = async function handler(req, res) {
   try {
+    // GET ?ref=FG-... → status check for thank-you page
+    if (req.method === 'GET') {
+      const ref = String(req.query?.ref || '').trim().slice(0, 30);
+      if (!ref) return res.status(400).json({ error: 'Missing ref.' });
+      const row = await getDonation(ref);
+      if (!row) return res.status(404).json({ error: 'Not found.' });
+      const synced = await syncStatus(row);
+      return res.status(200).json({ seva: synced.seva, amount: synced.amount, reference: synced.reference, status: synced.status || 'created', receipt_id: synced.receipt_id || null });
+    }
+
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
 
     const body = req.body && typeof req.body === 'object' ? req.body : {};

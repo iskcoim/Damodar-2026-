@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Thank You | Festival of Gratitude — HHBVSM</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:  #FFF8EE;
+      --cream2: #FDF3E3;
+      --amber:  #C8871A;
+      --amber2: #E8A020;
+      --saffron:#C94400;
+      --dark:   #1C1510;
+      --mid:    #5C3010;
+      --muted:  #8B6040;
+      --border: rgba(200,135,26,0.2);
+      --fh: 'Cormorant Garamond', serif;
+      --fb: 'Lato', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--fb); background: var(--cream); color: var(--dark); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+
+    /* PAGE HEADER */
+    .page-head {
+      background: rgba(255,248,238,0.97);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .page-head-brand { display: flex; align-items: center; gap: 10px; }
+    .page-head-brand img { height: 32px; width: auto; }
+    .page-head-brand span { font-family: var(--fb); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--dark); }
+    .back-link { font-family: var(--fb); font-size: 0.82rem; color: var(--saffron); font-weight: 700; }
+    .back-link:hover { color: var(--amber); }
+
+    /* MAIN CARD */
+    main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 20px; }
+    .card {
+      background: #fff;
+      border: 1px solid rgba(200,135,26,0.18);
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(100,60,10,0.09);
+      padding: 48px 40px;
+      max-width: 520px; width: 100%;
+      text-align: center;
+    }
+    @media (max-width: 540px) { .card { padding: 36px 24px; } }
+
+    .status-mark {
+      font-size: 3.5rem;
+      line-height: 1;
+      margin-bottom: 20px;
+      display: block;
+    }
+    h1 {
+      font-family: var(--fh);
+      font-weight: 600;
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      color: var(--dark);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .status-msg {
+      font-family: var(--fb);
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    /* Details rows */
+    .detail-rows {
+      background: var(--cream);
+      border: 1px solid rgba(200,135,26,0.15);
+      border-radius: 14px;
+      padding: 20px 24px;
+      text-align: left;
+      margin-bottom: 28px;
+    }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(200,135,26,0.1); }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row dt { font-family: var(--fb); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; }
+    .detail-row dd { font-family: var(--fb); font-size: 0.9rem; color: var(--dark); text-align: right; word-break: break-all; }
+    .receipt-val { color: var(--amber); font-weight: 700; }
+
+    /* Spinner */
+    .spinner {
+      width: 40px; height: 40px; margin: 0 auto 20px;
+      border: 3px solid rgba(200,135,26,0.2);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Buttons */
+    .actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 28px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--amber2) 100%);
+      color: #fff; box-shadow: 0 6px 20px rgba(201,68,0,0.35);
+      transition: transform .2s, box-shadow .2s; text-decoration: none;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(201,68,0,0.5); }
+    .btn-outline {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 13px 28px; border-radius: 9999px;
+      border: 1.5px solid rgba(200,135,26,0.4);
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700;
+      color: var(--mid); background: transparent;
+      transition: border-color .2s, color .2s; text-decoration: none;
+    }
+    .btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+    [hidden] { display: none !important; }
+
+    footer { padding: 24px; text-align: center; font-family: var(--fb); font-size: 0.82rem; color: var(--muted); border-top: 1px solid rgba(200,135,26,0.1); }
+  </style>
+</head>
+<body>
+
+  <header class="page-head">
+    <a class="back-link" href="/hhbvsm">← Festival page</a>
+    <div class="page-head-brand">
+      <img src="/logo.jpg" alt="ISKCON Coimbatore">
+      <span>ISKCON Coimbatore</span>
+    </div>
+    <div style="width:100px"></div>
+  </header>
+
+  <main>
+    <div class="card">
+
+      <!-- Loading state -->
+      <div id="stateLoading">
+        <div class="spinner"></div>
+        <h1>Confirming your payment…</h1>
+        <p class="status-msg">This takes a few seconds. The page updates by itself.</p>
+      </div>
+
+      <!-- Result state -->
+      <div id="stateResult" hidden>
+        <span class="status-mark" id="mark"></span>
+        <h1 id="title"></h1>
+        <p class="status-msg" id="message"></p>
+
+        <dl class="detail-rows" id="rows" hidden>
+          <div class="detail-row"><dt>Seva</dt><dd id="seva"></dd></div>
+          <div class="detail-row"><dt>Amount</dt><dd id="amount"></dd></div>
+          <div class="detail-row"><dt>Reference</dt><dd id="reference"></dd></div>
+          <div class="detail-row" id="receiptRow" hidden><dt>Receipt no.</dt><dd id="receipt" class="receipt-val"></dd></div>
+        </dl>
+
+        <div class="actions">
+          <a class="btn-primary" href="/hhbvsm/offering">Submit Your Offering</a>
+          <a class="btn-outline" id="tryAgain" href="/hhbvsm/donate" hidden>Try again</a>
+          <a class="btn-outline" href="/hhbvsm">Back to Festival page</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919791002556">+91 97910 02556</a></p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      const COPY = {
+        paid:    ['🙏', 'Hare Krishna! Seva received.', 'Thank you for honouring His Holiness Bhakti Vinoda Swami Maharaj. Your receipt has been sent on WhatsApp and email.'],
+        created: ['⏳', 'Confirming your payment…',    'This takes a few seconds. The page updates by itself.'],
+        failed:  ['⚠️', 'Payment did not go through',  'No money was taken. Please try again or contact the temple.'],
+        expired: ['⚠️', 'Payment time ran out',         'Please start the seva again.'],
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const ref = new URLSearchParams(location.search).get('ref') || '';
+      const started = Date.now();
+
+      function showResult(copy, data) {
+        $('stateLoading').hidden = true;
+        $('stateResult').hidden = false;
+        $('mark').textContent    = copy[0];
+        $('title').textContent   = copy[1];
+        $('message').textContent = copy[2];
+        if (data) {
+          $('rows').hidden = false;
+          $('seva').textContent      = data.seva || '';
+          $('amount').textContent    = '₹' + Number(data.amount).toLocaleString('en-IN');
+          $('reference').textContent = data.reference || ref;
+          $('receiptRow').hidden     = !data.receipt_id;
+          $('receipt').textContent   = data.receipt_id || '';
+          $('tryAgain').hidden       = data.status !== 'failed' && data.status !== 'expired';
+        }
+      }
+
+      async function check() {
+        if (!ref) {
+          showResult(['⚠️', 'No reference found', 'Please contact the temple with your mobile number.'], null);
+          return;
+        }
+        try {
+          const res = await fetch('/api/hhbvsm?ref=' + encodeURIComponent(ref));
+          if (res.status === 404) {
+            showResult(['⚠️', 'Seva not found', 'If you were charged, please call or WhatsApp the temple with your mobile number.'], null);
+            return;
+          }
+          const d = await res.json();
+          if (!res.ok) throw new Error(d.error);
+          const copy = COPY[d.status] || COPY.created;
+          showResult(copy, d);
+          if (d.status === 'created' && Date.now() - started < 120000) {
+            setTimeout(check, 4000);
+          } else if (d.status === 'created') {
+            showResult(['⏳', "We'll confirm shortly", 'Your payment is still being confirmed. If you paid, your receipt will reach you on WhatsApp and email. Keep your reference number safe.'], d);
+          }
+        } catch {
+          if (Date.now() - started < 120000) setTimeout(check, 5000);
+        }
+      }
+
+      check();
+    })();
+  </script>
+</body>
+</html>
