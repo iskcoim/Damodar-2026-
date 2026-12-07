@@ -418,14 +418,16 @@
         <div class="m-step" id="step2">
           <p class="m-title">Your Details</p>
           <div class="ff">
-            <label>Full Name <span style="color:rgba(239,68,68,0.8)">*</span></label>
-            <input type="text" id="donorName" placeholder="Your full name">
-            <span class="err" id="nameErr" style="display:none"></span>
-          </div>
-          <div class="ff">
             <label>Mobile Number <span style="color:rgba(239,68,68,0.8)">*</span></label>
             <input type="tel" id="donorMobile" placeholder="10-digit mobile number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
             <span class="err" id="mobileErr" style="display:none"></span>
+            <span id="lookupState" style="display:none;font-size:0.82rem;margin-top:4px"></span>
+          </div>
+          <div class="ff" id="nameBox">
+            <label>Full Name <span style="color:rgba(239,68,68,0.8)">*</span></label>
+            <input type="text" id="donorName" placeholder="Your full name">
+            <div id="whoChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+            <span class="err" id="nameErr" style="display:none"></span>
           </div>
           <div class="ff">
             <label>Email Address</label>
@@ -544,6 +546,8 @@
       document.getElementById('donorName').value = '';
       document.getElementById('donorMobile').value = '';
       document.getElementById('donorEmail').value = '';
+      const ls = document.getElementById('lookupState'); if (ls) { ls.textContent = ''; ls.style.display = 'none'; }
+      const wc = document.getElementById('whoChips');    if (wc) wc.innerHTML = '';
       ['step1Err','step2Err','step3Err','nameErr','mobileErr','emailErr'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.textContent = ''; el.style.display = 'none'; }
@@ -696,6 +700,70 @@
     if (urlScheme && SCHEMES[urlScheme]) {
       window.addEventListener('DOMContentLoaded', () => openSheet(urlScheme));
     }
+
+    // ── Contact name lookup: auto-fill name when mobile is typed ──
+    (function () {
+      'use strict';
+      const mobileInput = document.getElementById('donorMobile');
+      const nameInput   = document.getElementById('donorName');
+      const stateEl     = document.getElementById('lookupState');
+      const chipsEl     = document.getElementById('whoChips');
+      let lookedUp = '', autofilled = false, lookupTimer = null;
+
+      function digits() { return (mobileInput.value || '').replace(/\D/g, '').slice(-10); }
+      function valid()  { return /^[6-9]\d{9}$/.test(digits()); }
+
+      async function lookup() {
+        const mobile = digits();
+        if (!valid() || mobile === lookedUp) return;
+        lookedUp = mobile;
+        stateEl.style.display = 'block';
+        stateEl.style.color = 'var(--muted)';
+        stateEl.textContent = 'Checking our records…';
+        chipsEl.innerHTML = '';
+        let names = [];
+        try {
+          const r = await fetch('/api/hhbvsm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'lookup', phone: mobile }) });
+          names = (await r.json()).names || [];
+        } catch {}
+        if (digits() !== mobile) return;
+        if (autofilled) nameInput.value = '';
+        autofilled = names.length > 0;
+        if (names.length === 1) {
+          nameInput.value = names[0];
+          stateEl.style.color = 'var(--saffron)';
+          stateEl.textContent = 'Hare Krishna, ' + names[0].split(' ')[0] + '! Welcome back 🙏';
+        } else if (names.length > 1) {
+          stateEl.style.color = 'var(--saffron)';
+          stateEl.textContent = 'Hare Krishna! We found your family on our records.';
+          names.concat(['Someone else']).forEach((n, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.style.cssText = 'padding:5px 13px;border-radius:999px;border:1.5px solid rgba(200,135,26,0.4);background:#fff;font-size:0.82rem;cursor:pointer;font-family:var(--fb);transition:background .15s';
+            b.textContent = n;
+            b.addEventListener('click', () => {
+              chipsEl.querySelectorAll('button').forEach(c => c.style.background = '#fff');
+              b.style.background = 'rgba(200,135,26,0.12)';
+              nameInput.value = i < names.length ? n : '';
+              if (i === names.length) nameInput.focus();
+            });
+            chipsEl.append(b);
+          });
+          chipsEl.firstElementChild?.click();
+        } else {
+          stateEl.style.display = 'none';
+          if (!nameInput.value) setTimeout(() => nameInput.focus(), 60);
+        }
+      }
+
+      nameInput.addEventListener('input', () => { autofilled = false; });
+      mobileInput.addEventListener('input', () => {
+        clearTimeout(lookupTimer);
+        if (digits() !== lookedUp) { lookedUp = ''; stateEl.style.display = 'none'; chipsEl.innerHTML = ''; }
+        if (valid()) lookupTimer = setTimeout(lookup, 300);
+      });
+      mobileInput.addEventListener('blur', lookup);
+    })();
   </script>
 </body>
 </html>

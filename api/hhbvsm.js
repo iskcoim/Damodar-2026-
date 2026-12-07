@@ -162,6 +162,20 @@ async function startPayment(row, seva) {
   return session.checkout;
 }
 
+/** Names already on the temple's records for this mobile, so the donor need not type theirs. */
+async function lookupNames(mobile) {
+  const mobileNo = mobile.replace(/\D/g, '').slice(-10);
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    const res = await gateway('POST', '/contacts/resolve', { mobileNo }, `fglookup-${mobileNo}-${day}`);
+    const names = (res.contacts || []).map((c) => `${c.first_Name || ''} ${c.last_Name || ''}`.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    return [...new Set(names)].slice(0, 6);
+  } catch (err) {
+    if (/contact_name_required|422/.test(err.message)) return [];
+    throw err;
+  }
+}
+
 /** Asks the gateway about a donation still awaiting payment, and saves what it says. */
 async function syncDonation(row) {
   if (row.status !== 'created' || !row.session_id || !process.env.KCM_PAYMENT_GATEWAY_SECRET) return row;
@@ -200,6 +214,19 @@ module.exports = async function handler(req, res) {
 
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     if (clean(body.website, 200)) return res.status(200).json({ ok: true }); // bots fill the hidden field
+
+    // Contact name lookup — pre-fills donor name on the donate form
+    if (body.kind === 'lookup') {
+      const phone = clean(body.phone, 20);
+      if (!/^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10))) return res.status(400).json({ error: 'Invalid phone.' });
+      if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) return res.status(200).json({ names: [] });
+      try {
+        return res.status(200).json({ names: await lookupNames(phone) });
+      } catch (err) {
+        console.error('FG name lookup failed:', err.message);
+        return res.status(200).json({ names: [] });
+      }
+    }
 
     const name = clean(body.name, 120);
     const phone = clean(body.phone, 20);
