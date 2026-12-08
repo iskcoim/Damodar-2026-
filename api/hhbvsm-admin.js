@@ -20,7 +20,12 @@ function keyMatches(k) {
 async function list(table) {
   const sql = getSql();
   if (!sql) return [];
-  return sql`select * from ${sql(table)} order by id desc limit 500`;
+  try {
+    return await sql`select * from ${sql(table)} order by id desc limit 500`;
+  } catch (err) {
+    if (/relation.*does not exist|undefined_table/i.test(err.message)) return [];
+    throw err;
+  }
 }
 
 async function syncDonation(d) {
@@ -41,15 +46,16 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed.' });
   if (!keyMatches(req.headers['x-admin-key'])) return res.status(401).json({ error: 'Incorrect staff key.' });
 
+  const hasDb = Boolean(process.env.NEON_DATABASE_URL);
   try {
     const [offerings, donations] = await Promise.all([
       list('hhbvsm_offerings'),
       list('festival_gratitude_donations'),
     ]);
     const synced = await Promise.all(donations.map((d, i) => (i < 30 ? syncDonation(d) : d)));
-    return res.status(200).json({ offerings, donations: synced });
+    return res.status(200).json({ offerings, donations: synced, hasDb });
   } catch (err) {
     console.error('hhbvsm-admin error:', err.message);
-    return res.status(500).json({ error: 'Could not load records.' });
+    return res.status(500).json({ error: 'Could not load records: ' + err.message });
   }
 };
