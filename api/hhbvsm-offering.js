@@ -6,12 +6,28 @@ const getSql = () => process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATAB
 const clean = (v, max) => String(v ?? '').trim().slice(0, max);
 const hasLink = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
 
+let tableReady = null;
+const ensureTable = (sql) => tableReady || (tableReady = sql.query(`
+  create table if not exists hhbvsm_offerings (
+    id bigint generated always as identity primary key,
+    reference text not null unique,
+    name text not null,
+    phone text,
+    city text,
+    offering_text text not null,
+    photo_base64 text,
+    created_at timestamptz not null default now()
+  )`).catch((err) => { tableReady = null; throw err; }));
+
 async function insertOffering(row) {
   const sql = getSql();
   if (!sql) { console.log('No DB. Offering row:', JSON.stringify({ ...row, photo_base64: row.photo_base64 ? '[photo]' : null })); return; }
-  await sql`insert into hhbvsm_offerings
-    (reference, name, phone, city, offering_text, photo_base64, created_at)
-    values (${row.reference}, ${row.name}, ${row.phone ?? null}, ${row.city ?? null}, ${row.offering_text}, ${row.photo_base64 ?? null}, now())`;
+  await ensureTable(sql);
+  await sql.query(
+    `insert into hhbvsm_offerings (reference, name, phone, city, offering_text, photo_base64, created_at)
+     values ($1, $2, $3, $4, $5, $6, now())`,
+    [row.reference, row.name, row.phone ?? null, row.city ?? null, row.offering_text, row.photo_base64 ?? null],
+  );
 }
 
 module.exports = async function handler(req, res) {
@@ -36,9 +52,7 @@ module.exports = async function handler(req, res) {
 
     const reference = `OF-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
-    await insertOffering({ reference, name, phone: phone || null, city: city || null, offering_text, photo_base64 }).catch(
-      (err) => console.error('DB insert offering:', err.message)
-    );
+    await insertOffering({ reference, name, phone: phone || null, city: city || null, offering_text, photo_base64 });
 
     return res.status(200).json({ ok: true, reference });
   } catch (err) {
