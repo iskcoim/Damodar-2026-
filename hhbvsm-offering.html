@@ -83,22 +83,6 @@
     .of-field .of-hint { font-family: var(--fb); font-size: 0.72rem; color: var(--muted); text-align: right; }
     .of-field .of-err { font-family: var(--fb); font-size: 0.75rem; color: rgba(220,38,38,0.9); display: none; }
 
-    .of-upload-box {
-      display: flex; align-items: center; gap: 14px;
-      padding: 16px 20px; border-radius: 14px; cursor: pointer;
-      border: 2px dashed rgba(200,135,26,0.3); background: rgba(200,135,26,0.04);
-      transition: border-color .2s, background .2s;
-    }
-    .of-upload-box:hover { border-color: rgba(200,135,26,0.6); background: rgba(200,135,26,0.08); }
-    .of-upload-box svg { width: 24px; height: 24px; flex: none; stroke: var(--amber); fill: none; stroke-width: 1.5; }
-    .of-upload-box span { font-family: var(--fb); font-size: 0.85rem; color: var(--mid); }
-    .of-upload-box small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-
-    .of-preview-wrap { display: none; align-items: center; gap: 12px; margin-top: 10px; }
-    .of-preview-wrap img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(200,135,26,0.2); }
-    .of-preview-wrap span { flex: 1; font-family: var(--fb); font-size: 0.82rem; color: var(--mid); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .of-remove { font-family: var(--fb); font-size: 0.75rem; color: var(--saffron); background: none; border: none; cursor: pointer; white-space: nowrap; }
-
     .btn-primary {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 14px 32px; border-radius: 9999px; border: none; cursor: pointer;
@@ -141,7 +125,7 @@
     <div class="wrap-sm" style="text-align:center">
       <p class="s-eye">69th Appearance Day · December 12, 2026</p>
       <h1>Offer Your Gratitude to Maharaj</h1>
-      <p class="band-sub">Share a few heartfelt words — in English, Tamil, or any language. You may also attach a photo of your written offering or a hand-drawn card.</p>
+      <p class="band-sub">Share a few heartfelt words — in English, Tamil, or any language.</p>
     </div>
   </div>
 
@@ -170,22 +154,6 @@
           <span class="of-hint"><span id="ofCharCount">0</span> / 3,000</span>
           <span class="of-err" id="ofTextErr"></span>
         </div>
-        <div class="of-field">
-          <label>Attach a Photo <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(optional)</span></label>
-          <label class="of-upload-box" for="ofPhoto">
-            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
-            <div>
-              <span>Tap to choose a photo</span>
-              <small>JPG or PNG · up to 2 MB</small>
-            </div>
-          </label>
-          <input type="file" id="ofPhoto" accept="image/*" style="display:none" onchange="handleOfPhoto(this)">
-          <div class="of-preview-wrap" id="ofPreviewWrap">
-            <img id="ofPreviewImg" alt="Preview">
-            <span id="ofPreviewName"></span>
-            <button class="of-remove" type="button" onclick="clearOfPhoto()">Remove</button>
-          </div>
-        </div>
         <input type="text" name="website" id="ofHp" class="hp" tabindex="-1" autocomplete="off">
         <p class="form-err" id="ofErr"></p>
         <button class="btn-primary" id="ofSubmitBtn" onclick="submitOffering()" style="width:100%;justify-content:center;margin-top:4px">Submit Offering</button>
@@ -205,33 +173,6 @@
   </footer>
 
   <script>
-    let ofPhotoBase64 = null;
-
-    function handleOfPhoto(input) {
-      const file = input.files[0];
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        const errEl = document.getElementById('ofErr');
-        errEl.style.display = 'block'; errEl.textContent = 'Photo must be under 2 MB.';
-        input.value = ''; return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        ofPhotoBase64 = e.target.result;
-        document.getElementById('ofPreviewImg').src = ofPhotoBase64;
-        document.getElementById('ofPreviewName').textContent = file.name;
-        document.getElementById('ofPreviewWrap').style.display = 'flex';
-        document.getElementById('ofErr').style.display = 'none';
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearOfPhoto() {
-      ofPhotoBase64 = null;
-      document.getElementById('ofPhoto').value = '';
-      document.getElementById('ofPreviewWrap').style.display = 'none';
-    }
-
     async function submitOffering() {
       if (document.getElementById('ofHp').value) return;
 
@@ -258,7 +199,7 @@
         const res = await fetch('/api/hhbvsm-offering', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, phone, city, offering_text: text, photo_base64: ofPhotoBase64, website: '' }),
+          body: JSON.stringify({ name, phone, city, offering_text: text, website: '' }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'Submission failed.');
