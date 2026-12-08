@@ -21,7 +21,7 @@ async function list(table) {
   const sql = getSql();
   if (!sql) return [];
   try {
-    return await sql`select * from ${sql(table)} order by id desc limit 500`;
+    return await sql.query(`select * from ${table} order by id desc limit 500`);
   } catch (err) {
     if (/relation.*does not exist|undefined_table/i.test(err.message)) return [];
     throw err;
