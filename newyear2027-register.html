@@ -230,6 +230,7 @@
     .reg-note ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
     .reg-note li { font-size: 0.82rem; line-height: 1.45; color: var(--dark); }
     @media (max-width: 480px) { .to-points li { font-size: 0.72rem; } .reg-note li { font-size: 0.78rem; } }
+    .tap-hint { color: var(--saffron); font-weight: 700; }
     [hidden] { display: none !important; }
     @media (max-width: 480px) { .to-name { font-size: 0.95rem; } .to-price { font-size: 1.5rem; } .step-title { font-size: 1.45rem; } }
   </style>
@@ -257,7 +258,7 @@
       <!-- STEP 1: PASS -->
       <div class="step" id="step1">
         <h2 class="step-title">Choose your pass</h2>
-        <p class="step-sub">Per person. Everyone aged 5 and above needs a pass.</p>
+        <p class="step-sub">Per person. Everyone aged 5 and above needs a pass. <strong class="tap-hint">Tap a pass to continue.</strong></p>
         <div class="ticket-picker">
           <label class="ticket-opt">
             <input type="radio" name="ticket" value="nyc" id="ticketNyc">
@@ -291,8 +292,6 @@
           <li>Participants must present their registration confirmation / QR ticket at the entry point.</li>
           </ul>
         </div>
-        <p class="form-err" id="ticketErr"></p>
-        <button class="btn-primary" type="button" id="toStep2">Continue</button>
       </div>
 
       <!-- STEP 2: DETAILS AND PARTICIPANTS -->
@@ -408,12 +407,8 @@
       // Step 1
       const fromUrl = new URLSearchParams(location.search).get('ticket');
       if (PASSES[fromUrl]) document.querySelector('input[value="' + fromUrl + '"]').checked = true;
-      $('toStep2').addEventListener('click', () => {
-        if (!pass()) { $('ticketErr').textContent = 'Please choose a pass.'; $('ticketErr').style.display = 'block'; return; }
-        $('ticketErr').style.display = 'none';
-        show(2);
-      });
-      document.querySelectorAll('input[name="ticket"]').forEach((r) => r.addEventListener('change', () => { $('ticketErr').style.display = 'none'; }));
+      // Tapping a pass goes straight to the details step (a short pause shows the tick first)
+      document.querySelectorAll('input[name="ticket"]').forEach((r) => r.addEventListener('click', () => setTimeout(() => show(2), 220)));
       $('changePass').addEventListener('click', () => show(1));
       $('changeEmail').addEventListener('click', () => clearSavedEmail(true));
 
