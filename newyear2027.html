@@ -88,9 +88,9 @@
     }
     .hero-inner {
       position: relative; z-index: 1;
-      display: flex; align-items: center; justify-content: space-between; gap: 40px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0;
     }
-    .hero-text { flex: 1; max-width: 560px; }
+    .hero-text { width: 100%; max-width: 720px; }
     .hero-eyebrow {
       display: inline-block;
       font-family: var(--fb); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase;
@@ -102,9 +102,9 @@
     }
     .hero-title {
       font-family: var(--fh); font-weight: 600;
-      font-size: clamp(2.8rem, 7vw, 5.2rem);
+      font-size: clamp(2.8rem, 8vw, 6.5rem);
       line-height: 1.0; color: var(--white);
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
     .hero-title span {
       display: block;
@@ -112,11 +112,11 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
     .hero-sub {
-      font-family: var(--fb); font-size: 1rem; color: var(--muted);
-      line-height: 1.65; margin-bottom: 32px; max-width: 460px;
+      font-family: var(--fb); font-size: 1.05rem; color: var(--muted);
+      line-height: 1.65; margin-bottom: 32px; max-width: 540px; margin-left: auto; margin-right: auto;
     }
     .hero-meta {
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
       margin-bottom: 36px;
     }
     .hero-meta-row {
@@ -124,7 +124,7 @@
       font-family: var(--fb); font-size: 0.88rem; color: rgba(255,255,255,0.8);
     }
     .hero-meta-icon { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 2; flex: none; }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
     .btn-gold {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 15px 32px; border-radius: 9999px; border: none; cursor: pointer;
