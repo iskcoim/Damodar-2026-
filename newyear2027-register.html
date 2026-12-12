@@ -220,6 +220,16 @@
     #lookupState.busy { color: var(--muted); }
     #lookupState.found { color: #15803D; font-weight: 700; }
     .form-err { margin: 0 0 14px; }
+    .to-points { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; display: grid; gap: 4px; }
+    .to-points li { display: flex; gap: 6px; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+    .to-points li::before { flex: none; font-weight: 800; }
+    .to-points li.yes::before { content: '✓'; color: #15803D; }
+    .to-points li.no::before { content: '✕'; color: #DC2626; }
+    .reg-note { background: #FFF8E7; border: 1px solid rgba(200,135,26,0.45); border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
+    .reg-note-title { font-weight: 700; color: var(--dark); margin: 0 0 8px; font-size: 0.95rem; }
+    .reg-note ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+    .reg-note li { font-size: 0.82rem; line-height: 1.45; color: var(--dark); }
+    @media (max-width: 480px) { .to-points li { font-size: 0.72rem; } .reg-note li { font-size: 0.78rem; } }
     [hidden] { display: none !important; }
     @media (max-width: 480px) { .to-name { font-size: 0.95rem; } .to-price { font-size: 1.5rem; } .step-title { font-size: 1.45rem; } }
   </style>
@@ -253,8 +263,9 @@
             <input type="radio" name="ticket" value="nyc" id="ticketNyc">
             <div class="ticket-opt-label">
               <div class="to-emoji">🎟️</div>
-              <div class="to-name">Event Entry Pass</div>
+              <div class="to-name">Event Entry Only</div>
               <div class="to-price">₹199</div>
+              <ul class="to-points"><li class="yes">Entry to the celebration</li><li class="no">Dinner prasadam not included</li></ul>
             </div>
             <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
@@ -262,11 +273,23 @@
             <input type="radio" name="ticket" value="nyd" id="ticketNyd">
             <div class="ticket-opt-label">
               <div class="to-emoji">🍽️</div>
-              <div class="to-name">Entry Pass + Dinner Coupon</div>
+              <div class="to-name">Event Entry + Dinner Prasadam</div>
               <div class="to-price">₹499</div>
+              <ul class="to-points"><li class="yes">Entry to the celebration</li><li class="yes">One dinner prasadam coupon per participant</li></ul>
             </div>
             <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
+        </div>
+        <div class="reg-note">
+          <p class="reg-note-title">Important Registration Information</p>
+          <ul>
+          <li>Registration is required for every participant aged 5 years and above.</li>
+          <li>Registration fees are applicable per person.</li>
+          <li>Dinner prasadam is included only with the ₹499 pass.</li>
+          <li>The ₹199 pass does not include dinner prasadam.</li>
+          <li>Registration is confirmed only after successful payment.</li>
+          <li>Participants must present their registration confirmation / QR ticket at the entry point.</li>
+          </ul>
         </div>
         <p class="form-err" id="ticketErr"></p>
         <button class="btn-primary" type="button" id="toStep2">Continue</button>
@@ -340,7 +363,7 @@
   <script>
     (function () {
       'use strict';
-      const PASSES = { nyc: { name: 'Event Entry Pass', price: 199 }, nyd: { name: 'Entry Pass + Dinner Coupon', price: 499 } };
+      const PASSES = { nyc: { name: 'Event Entry Only', price: 199 }, nyd: { name: 'Event Entry + Dinner Prasadam', price: 499 } };
       const $ = (id) => document.getElementById(id);
       const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
       let seats = 1;

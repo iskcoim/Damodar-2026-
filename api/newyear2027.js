@@ -11,8 +11,8 @@ const SESSION = /^kpg_[A-Za-z0-9_-]{16,}$/;
 
 // Scheme 2-53: Entry only (₹199) | Scheme 2-54: Entry + Dinner (₹499)
 const TICKETS = {
-  nyc: { title: 'New Year Celebration — Entry Pass',          scheme_id: '2-53', price: 199 },
-  nyd: { title: 'New Year Celebration — Entry + Dinner',      scheme_id: '2-54', price: 499 },
+  nyc: { title: 'New Year Celebration — Event Entry Only',    scheme_id: '2-53', price: 199 },
+  nyd: { title: 'New Year Celebration — Entry + Dinner Prasadam',scheme_id: '2-54', price: 499 },
 };
 
 const MAX_ATTEMPTS_PER_HOUR = 20;

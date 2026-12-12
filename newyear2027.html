@@ -401,6 +401,19 @@
     .s-tickets .ticket-card { background: rgba(20,8,48,0.78); backdrop-filter: blur(10px); }
     @media (max-width: 600px) { .full-house { font-size: 0.8rem; padding: 7px 14px; } }
 
+    /* ── PASS DETAILS + REGISTRATION NOTE ── */
+    .pass-points { list-style: none; margin: 0; padding: 0; text-align: left; display: grid; gap: 6px; }
+    .pass-points li { display: flex; gap: 8px; font-size: 0.82rem; line-height: 1.45; color: rgba(255,255,255,0.88); }
+    .pass-points li::before { flex: none; font-weight: 800; }
+    .pass-points li.yes::before { content: '✓'; color: #4ADE80; }
+    .pass-points li.no::before { content: '✕'; color: #F87171; }
+    .reg-note { max-width: 640px; margin: 22px auto 0; text-align: left; padding: 18px 22px; border-radius: 18px;
+      background: rgba(12,5,30,0.82); border: 1px solid rgba(255,215,0,0.45); backdrop-filter: blur(10px); }
+    .reg-note-title { font-weight: 700; color: #FFD966; margin: 0 0 10px; font-size: 1rem; }
+    .reg-note ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+    .reg-note li { font-size: 0.86rem; line-height: 1.5; color: rgba(255,255,255,0.92); }
+    @media (max-width: 600px) { .pass-points li { font-size: 0.74rem; } .reg-note { padding: 16px 16px; } .reg-note li { font-size: 0.8rem; } }
+
     /* ── LAST YEAR ── */
     .s-lastyear { padding: 72px 0; text-align: center; background:
         radial-gradient(circle at 20% 30%, rgba(255,138,31,0.26), transparent 42%),
@@ -538,17 +551,36 @@
         <!-- Entry Pass -->
         <div class="ticket-card">
           <div class="ticket-emoji">🎟️</div>
-          <div class="ticket-name">Event Entry Pass</div>
+          <div class="ticket-name">Event Entry Only</div>
           <div class="ticket-price-row"><span class="ticket-price">₹199</span></div>
+          <ul class="pass-points">
+            <li class="yes">Entry to the New Year celebration</li>
+            <li class="no">Dinner prasadam is not included</li>
+          </ul>
         </div>
 
         <!-- Entry + Dinner -->
         <div class="ticket-card featured">
           <div class="ticket-emoji">🍽️</div>
-          <div class="ticket-name">Entry Pass + Dinner Coupon</div>
+          <div class="ticket-name">Event Entry + Dinner Prasadam</div>
           <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
+          <ul class="pass-points">
+            <li class="yes">Entry to the New Year celebration</li>
+            <li class="yes">One dinner prasadam coupon per registered participant</li>
+          </ul>
         </div>
 
+      </div>
+      <div class="reg-note">
+        <p class="reg-note-title">Important Registration Information</p>
+        <ul>
+          <li>Registration is required for every participant aged 5 years and above.</li>
+          <li>Registration fees are applicable per person.</li>
+          <li>Dinner prasadam is included only with the ₹499 pass.</li>
+          <li>The ₹199 pass does not include dinner prasadam.</li>
+          <li>Registration is confirmed only after successful payment.</li>
+          <li>Participants must present their registration confirmation / QR ticket at the entry point.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -628,7 +660,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div class="detail-val">Required for all aged 5 &amp; above<br>₹199 · Entry Pass &nbsp;|&nbsp; ₹499 · Entry + Dinner Coupon</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>₹199 · Event Entry Only &nbsp;|&nbsp; ₹499 · Event Entry + Dinner Prasadam</div>
             </div>
           </div>
           <div class="detail-item">
