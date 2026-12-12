@@ -388,6 +388,19 @@
     .hero { padding-top: 150px; }
     @media (max-width: 600px) { .hero .hero-logo { top: 66px; width: 138px; } .hero { padding-top: 132px; } }
 
+    /* ── PASSES OVER THE FULL-HOUSE PHOTO ── */
+    section.s-tickets { background:
+        linear-gradient(180deg, rgba(26,11,61,0.88) 0%, rgba(26,11,61,0.30) 28%, rgba(26,11,61,0.30) 62%, rgba(36,16,79,0.95) 100%),
+        url(/newyear/full-house.webp) center 72% / cover no-repeat; }
+    @media (min-width: 900px) and (hover: hover) { section.s-tickets { background-attachment: scroll, fixed; } }
+    .s-tickets .section-title, .s-tickets .section-sub { text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
+    .s-tickets .section-sub { color: rgba(255,255,255,0.92); }
+    .full-house { display: inline-block; margin: 4px auto 0; padding: 8px 18px; border-radius: 9999px; font-weight: 600; font-size: 0.9rem;
+      color: #FFE08A; background: rgba(10,4,26,0.65); border: 1px solid rgba(255,215,0,0.45); backdrop-filter: blur(6px); }
+    .s-tickets .wrap { text-align: center; }
+    .s-tickets .ticket-card { background: rgba(20,8,48,0.78); backdrop-filter: blur(10px); }
+    @media (max-width: 600px) { .full-house { font-size: 0.8rem; padding: 7px 14px; } }
+
     /* ── LAST YEAR ── */
     .s-lastyear { padding: 72px 0; text-align: center; background:
         radial-gradient(circle at 20% 30%, rgba(255,138,31,0.26), transparent 42%),
@@ -519,6 +532,7 @@
       <p class="section-eye">Choose Your Pass</p>
       <h2 class="section-title">Register for the Evening</h2>
       <p class="section-sub">Per person. Everyone aged 5 and above needs a pass.</p>
+      <p class="full-house">A full house at Janmashtami 2026. Book your seat early!</p>
       <div class="ticket-grid">
 
         <!-- Entry Pass -->
