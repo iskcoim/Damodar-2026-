@@ -154,8 +154,8 @@ async function syncRow(row) {
   if (row.status !== 'created' || !row.session_id || !process.env.KCM_PAYMENT_GATEWAY_SECRET) return row;
   try {
     const s = await gateway('GET', `/checkout/sessions/${encodeURIComponent(row.session_id)}`);
-    const status = s.status === 'paid' && !s.receipt_id ? 'created' : s.status;
-    if (status === row.status && !s.payment_id) return row;
+    const status = s.status;
+    if (status === row.status && !s.payment_id && !s.receipt_id) return row;
     const fields = { status, receipt_id: s.receipt_id || null, payment_id: s.payment_id || null, paid_at: s.paid_at || null, failure_reason: s.failure_reason || null };
     await updateRow(row.reference, fields);
     return { ...row, ...fields };
