@@ -114,7 +114,7 @@ if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
   process.env.KCM_PAYMENT_GATEWAY_SECRET = 'local-test';
   process.env.KCM_PAYMENT_GATEWAY_URL = `http://localhost:${PORT}/local-kcm`;
   // As on the live gateway, Book Distribution (3-75) takes an amount
-  const CATALOG = { '3-72': 25001, '3-73': 5001, '3-74': 1501, '3-75': 0, '3-76': 0, '2-52': 0, '2-43': 0, '2-53': 0, '2-54': 0 };
+  const CATALOG = { '3-72': 25001, '3-73': 5001, '3-74': 1501, '3-75': 0, '3-76': 0, '2-52': 0, '2-43': 0, '2-53': 199, '2-54': 499 };
   const sessions = new Map();
   // Sample donors: 9876543210 has one name on record, 9876500000 a family of two, others none
   const KNOWN = { '9876543210': [['Radha', 'Devi Dasi']], '9876500000': [['Krishna', 'Das'], ['Lalita', 'Devi']] };
@@ -128,9 +128,9 @@ if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
     const [item] = req.body.items;
     const unit = CATALOG[item.scheme_id];
     if (unit === undefined) return res.status(422).json({ success: false, error: 'unknown_scheme' });
-    if (unit > 0 && item.amount_rupees) return res.status(422).json({ success: false, error: 'amount_forbidden' });
+    if (unit > 0 && item.amount_rupees) return res.status(422).json({ success: false, error: 'invalid_schemes', message: `amount_rupees is not allowed for fixed-price scheme ${item.scheme_id}` });
     if (unit === 0 && !item.amount_rupees) return res.status(422).json({ success: false, error: 'invalid_schemes', message: `amount_rupees is required for open-amount scheme ${item.scheme_id}` });
-    const rupees = process.env.LOCAL_KCM_PRICE_OFF ? unit + 1 : unit || item.amount_rupees;
+    const rupees = (process.env.LOCAL_KCM_PRICE_OFF ? unit + 1 : unit || item.amount_rupees) * (item.quantity || 1);
     const id = `kpg_local${Date.now()}`;
     sessions.set(id, { status: 'created', amount: rupees });
     res.json({ success: true, session_id: id, order: { id: `order_${id}`, amount: rupees * 100 }, checkout: { key_id: 'rzp_test_local', amount: rupees * 100, currency: 'INR', order_id: `order_${id}`, callback_url: req.body.return_url } });

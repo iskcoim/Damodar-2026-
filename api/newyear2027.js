@@ -113,55 +113,51 @@ async function lookupNames(mobile) {
   }
 }
 
+/**
+ * Opens a checkout session. Same logic as api/hhbvsm.js: contact first, exact approved return address,
+ * fixed-or-open-amount handling, and a price check so nobody is charged anything but the shown total.
+ * 2-53 (₹199) and 2-54 (₹499) are fixed-price on the gateway, so they go without an amount first.
+ */
 async function startPayment(row, ticket) {
   const mobileNo = row.phone.replace(/\D/g, '').slice(-10);
-
-  // Resolve contact — non-fatal: proceed without contact_id if it fails
-  let contactId = null;
-  try {
-    const res = await gateway('POST', '/contacts/resolve', { mobileNo, first_Name: row.name, email: row.email || '' }, `ny27-contact-${row.reference}`);
-    const contacts = res.contacts || (res.contact ? [res.contact] : []);
-    const contact = contacts.length ? pickContact(contacts, row.name) : null;
-    contactId = contact ? contact.contact_id : null;
-  } catch (err) {
-    console.error(`NY27 contact resolve failed for ${row.reference}:`, err.message);
-  }
-
-  const returnUrl = process.env.NY2027_RETURN_URL || `${siteUrl()}/newyear2027/thankyou`;
-  const base = { mobileNo, first_Name: row.name, email: row.email || '', return_url: returnUrl,
-    remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title}` };
-  if (contactId) base.contact_id = contactId;
-
+  const { contacts } = await gateway('POST', '/contacts/resolve', { mobileNo, first_Name: row.name, email: row.email || '' }, `ny27-contact-${row.reference}`);
+  if (!contacts || !contacts.length) throw new Error('contact_not_resolved');
+  const contact = pickContact(contacts, row.name);
   const qty = row.seats || 1;
-  const perSeat = ticket.price;
+  const fixed = { scheme_id: ticket.scheme_id, quantity: qty };
+  const open = { scheme_id: ticket.scheme_id, quantity: qty, amount_rupees: ticket.price };
+  const request = (item, key) => gateway('POST', '/checkout/sessions', {
+    contact_id: contact.contact_id,
+    mobileNo,
+    first_Name: row.name,
+    email: row.email || '',
+    // Exactly the thank-you address, with nothing added: the gateway only accepts addresses ISKCON IT
+    // has approved, character for character. The page finds the registration itself.
+    return_url: process.env.NY2027_RETURN_URL || `${siteUrl()}/newyear2027/thankyou`,
+    items: [item],
+    remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title} x ${qty}`,
+  }, key);
+  // If the gateway says the scheme is the other kind, it creates nothing, and we ask once more that way
   let session;
   try {
-    session = await gateway('POST', '/checkout/sessions',
-      { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: qty, amount_rupees: perSeat }] },
-      `ny27-checkout-${row.reference}`);
+    session = await request(fixed, `ny27-checkout-${row.reference}`);
   } catch (err) {
-    // Retry without amount if the scheme is configured as fixed-price on the gateway side
-    if (/amount_rupees|amount|forbidden|not allowed|must not/i.test(err.message)) {
-      console.error(`NY27 retrying without amount for ${row.reference}:`, err.message);
-      session = await gateway('POST', '/checkout/sessions',
-        { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: qty }] },
-        `ny27-checkout-${row.reference}-fixed`);
-    } else {
-      throw err;
-    }
+    if (/amount_rupees is required/i.test(err.message)) session = await request(open, `ny27-checkout-${row.reference}-open`);
+    else throw err;
   }
   const charged = Math.round(session.order.amount / 100);
-  await updateRow(row.reference, { session_id: session.session_id, contact_id: contactId }).catch((e) => console.error('NY27 save session:', e.message));
+  await updateRow(row.reference, { session_id: session.session_id, contact_id: contact.contact_id }).catch((e) => console.error('NY27 save session:', e.message));
   if (charged !== row.amount) throw new Error(`price mismatch: form ${row.amount}, gateway ${charged}`);
   return session.checkout;
 }
 
+/** Asks the gateway about a registration still awaiting payment, and saves what it says. */
 async function syncRow(row) {
   if (row.status !== 'created' || !row.session_id || !process.env.KCM_PAYMENT_GATEWAY_SECRET) return row;
   try {
     const s = await gateway('GET', `/checkout/sessions/${encodeURIComponent(row.session_id)}`);
-    const status = s.status;
-    if (status === row.status && !s.payment_id && !s.receipt_id) return row;
+    const status = s.status === 'paid' && !s.receipt_id ? 'created' : s.status; // paid only once the receipt exists
+    if (status === row.status && !s.payment_id) return row;
     const fields = { status, receipt_id: s.receipt_id || null, payment_id: s.payment_id || null, paid_at: s.paid_at || null, failure_reason: s.failure_reason || null };
     await updateRow(row.reference, fields);
     return { ...row, ...fields };
