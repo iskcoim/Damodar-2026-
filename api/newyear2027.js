@@ -100,17 +100,47 @@ function pickContact(contacts, name) {
     || contacts[0];
 }
 
-async function lookupNames(mobile) {
-  const mobileNo = mobile.replace(/\D/g, '').slice(-10);
-  const day = new Date().toISOString().slice(0, 10);
-  try {
-    const res = await gateway('POST', '/contacts/resolve', { mobileNo }, `ny27lookup-${mobileNo}-${day}`);
-    const names = (res.contacts || []).map((c) => `${c.first_Name || ''} ${c.last_Name || ''}`.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    return [...new Set(names)].slice(0, 6);
-  } catch (err) {
-    if (/contact_name_required|422/.test(err.message)) return [];
-    throw err;
+const maskEmail = (e) => { const [u, d] = e.split('@'); return `${u.slice(0, u.length > 3 ? 2 : 1)}•••@${d}`; };
+const contactEmail = (c) => String(c.email || c.emailId || c.email_id || c.Email || '').trim().toLowerCase();
+
+/** Emails from this number's earlier bookings, newest first, keyed by lower-case name. */
+async function savedEmails(mobile) {
+  let rows;
+  if (!sql) rows = memory.filter((r) => r.phone === mobile && r.email);
+  else {
+    await ensureTable();
+    rows = await sql.query(`select name, email from ${TABLE} where phone = $1 and email is not null and email <> '' order by created_at desc limit 20`, [mobile]);
   }
+  const out = {};
+  rows.forEach((r) => {
+    const key = String(r.name || '').trim().toLowerCase();
+    if (key && !out[key]) out[key] = { name: String(r.name).trim(), email: String(r.email).toLowerCase() };
+  });
+  return out;
+}
+
+/** People known for a mobile number: names from KCM, emails from KCM or from earlier bookings. Server-side only. */
+async function lookupPeople(mobile) {
+  const mobileNo = mobile.replace(/\D/g, '').slice(-10);
+  const people = [];
+  if (process.env.KCM_PAYMENT_GATEWAY_SECRET) {
+    const day = new Date().toISOString().slice(0, 10);
+    try {
+      const res = await gateway('POST', '/contacts/resolve', { mobileNo }, `ny27lookup-${mobileNo}-${day}`);
+      (res.contacts || []).forEach((c) => {
+        const name = `${c.first_Name || ''} ${c.last_Name || ''}`.replace(/\s+/g, ' ').trim();
+        if (name) people.push({ name, email: isEmail(contactEmail(c)) ? contactEmail(c) : '' });
+      });
+    } catch (err) {
+      if (!/contact_name_required|422/.test(err.message)) console.error('NY27 KCM lookup failed:', err.message);
+    }
+  }
+  const saved = await savedEmails(mobileNo).catch((err) => { console.error('NY27 saved email lookup failed:', err.message); return {}; });
+  if (!people.length) Object.values(saved).forEach((p) => people.push({ name: p.name, email: p.email }));
+  const seen = new Set();
+  return people.filter((p) => { const k = p.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+    .map((p) => ({ name: p.name, email: p.email || (saved[p.name.toLowerCase()] || {}).email || '' }))
+    .slice(0, 6);
 }
 
 /**
@@ -195,18 +225,25 @@ module.exports = async function handler(req, res) {
     if (body.kind === 'lookup') {
       const phone = clean(body.phone, 20);
       if (!/^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10))) return res.status(400).json({ error: 'Invalid phone.' });
-      if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) return res.status(200).json({ names: [] });
       try {
-        return res.status(200).json({ names: await lookupNames(phone) });
+        const people = await lookupPeople(phone);
+        // Emails go out masked: anyone can type a number, so the full address never leaves the server
+        return res.status(200).json({ names: people.map((p) => p.name), emails: people.map((p) => (p.email ? maskEmail(p.email) : '')) });
       } catch (err) {
         console.error('NY27 name lookup failed:', err.message);
-        return res.status(200).json({ names: [] });
+        return res.status(200).json({ names: [], emails: [] });
       }
     }
 
     const name  = clean(body.name, 120);
     const phone = clean(body.phone, 20);
-    const email = clean(body.email, 200).toLowerCase();
+    let email = clean(body.email, 200).toLowerCase();
+    // "Use my saved email": look it up again here rather than trusting the browser
+    if (!email && body.useSavedEmail === true && validIndian(phone)) {
+      const people = await lookupPeople(phone).catch(() => []);
+      const match = people.find((p) => p.name.toLowerCase() === name.toLowerCase()) || (people.length === 1 ? people[0] : null);
+      email = (match && match.email) || '';
+    }
     if (name.length < 2)             return res.status(400).json({ error: 'Please enter your full name.' });
     if (hasLink(name))               return res.status(400).json({ error: 'Please check your name.' });
     if (!isMobile(phone) || !validIndian(phone)) return res.status(400).json({ error: 'Please enter a valid Indian mobile number.' });

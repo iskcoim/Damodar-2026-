@@ -215,6 +215,8 @@
     .counter-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .people { display: grid; gap: 0; }
     .person span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(200,135,26,0.85); }
+    .saved-email { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #F0FDF4; border: 1px solid rgba(21,128,61,0.3); font-size: 0.92rem; color: var(--dark); }
+    .saved-email small { color: var(--muted); }
     #lookupState.busy { color: var(--muted); }
     #lookupState.found { color: #15803D; font-weight: 700; }
     .form-err { margin: 0 0 14px; }
@@ -292,6 +294,10 @@
           <div class="ff">
             <label for="regEmail">Email <span class="req">*</span></label>
             <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com" required>
+            <div class="saved-email" id="savedEmail" hidden>
+              <span>✉️ <b id="savedEmailText"></b> <small>(from our records)</small></span>
+              <button type="button" class="link-btn" id="changeEmail">Change</button>
+            </div>
             <span class="err" id="emailErr"></span>
           </div>
 
@@ -338,6 +344,28 @@
       const $ = (id) => document.getElementById(id);
       const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
       let seats = 1;
+      let useSavedEmail = false;
+      const known = {};   // name -> masked email from the temple's records
+
+      function showSavedEmail(nm) {
+        const masked = known[nm];
+        const input = $('regEmail');
+        if (masked && (!input.value || useSavedEmail)) {
+          useSavedEmail = true;
+          input.value = ''; input.hidden = true;
+          $('savedEmailText').textContent = masked;
+          $('savedEmail').hidden = false;
+          $('emailErr').style.display = 'none';
+        } else if (!masked && useSavedEmail) {
+          clearSavedEmail(false);
+        }
+      }
+      function clearSavedEmail(focus) {
+        useSavedEmail = false;
+        $('savedEmail').hidden = true;
+        $('regEmail').hidden = false;
+        if (focus) $('regEmail').focus();
+      }
       let extraNames = [];
 
       const pass = () => { const t = document.querySelector('input[name="ticket"]:checked'); return t ? t.value : ''; };
@@ -364,6 +392,7 @@
       });
       document.querySelectorAll('input[name="ticket"]').forEach((r) => r.addEventListener('change', () => { $('ticketErr').style.display = 'none'; }));
       $('changePass').addEventListener('click', () => show(1));
+      $('changeEmail').addEventListener('click', () => clearSavedEmail(true));
 
       // People counter: the booker is person 1; each extra person gets a name box
       function renderPeople() {
@@ -403,30 +432,37 @@
       (function () {
         const mobile = $('regMobile'); const state = $('lookupState'); const chips = $('whoChips'); const name = $('regName');
         let last = '', timer = null, autofilled = false;
-        name.addEventListener('input', () => { autofilled = false; });
+        name.addEventListener('input', () => {
+          autofilled = false;
+          const typed = name.value.trim();
+          if (known[typed]) showSavedEmail(typed); else if (useSavedEmail) clearSavedEmail(false);
+        });
         async function lookup(phone) {
           if (phone === last) return;
           last = phone;
           state.style.display = 'block'; state.className = 'busy'; state.textContent = 'Checking our records…';
           chips.replaceChildren();
-          let names = [];
+          let names = [], emails = [];
           try {
             const r = await fetch('/api/newyear2027', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'lookup', phone }) });
-            names = (await r.json()).names || [];
+            const d = await r.json();
+            names = d.names || []; emails = d.emails || [];
           } catch (_) {}
           if (mobile.value !== phone) return;
           if (autofilled) name.value = '';
+          Object.keys(known).forEach((k) => delete known[k]);
+          names.forEach((n, i) => { if (emails[i]) known[n] = emails[i]; });
           autofilled = names.length > 0;
           if (names.length === 1) {
-            name.value = names[0];
+            name.value = names[0]; showSavedEmail(names[0]);
             state.className = 'found'; state.textContent = 'Hare Krishna, ' + names[0].split(' ')[0] + '! Welcome back.';
           } else if (names.length > 1) {
-            name.value = names[0];
+            name.value = names[0]; showSavedEmail(names[0]);
             state.className = 'found'; state.textContent = 'Who is booking?';
             names.forEach((n) => {
               const b = document.createElement('button');
               b.type = 'button'; b.className = 'chip'; b.textContent = n;
-              b.addEventListener('click', () => { name.value = n; });
+              b.addEventListener('click', () => { name.value = n; showSavedEmail(n); });
               chips.append(b);
             });
           } else {
@@ -437,6 +473,7 @@
         mobile.addEventListener('input', () => {
           mobile.value = mobile.value.replace(/\D/g, '').slice(0, 10);
           clearTimeout(timer); $('mobileErr').style.display = 'none';
+          if (useSavedEmail) clearSavedEmail(false);
           if (/^[6-9]\d{9}$/.test(mobile.value)) timer = setTimeout(() => lookup(mobile.value), 300);
         });
       })();
@@ -462,7 +499,7 @@
         let ok = true;
         if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
         if (name.length < 2) { err('nameErr', 'Please enter your full name.'); ok = false; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
+        if (!useSavedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
         if (!ok) return;
         const participants = [name, ...extraNames.slice(0, seats - 1).map((n) => (n || '').trim())];
 
@@ -473,7 +510,7 @@
           const res = await fetch('/api/newyear2027', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ticket: pass(), name, phone: mobile, email, seats, participants, website: '' }),
+            body: JSON.stringify({ ticket: pass(), name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, website: '' }),
           });
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
@@ -499,6 +536,7 @@
             window.location.href = '/newyear2027/thankyou';
           }
         } catch (e) {
+          if (useSavedEmail && /email/i.test(e.message || '')) { clearSavedEmail(true); err('emailErr', 'Please enter your email address.'); }
           err('regErr', e.message || 'Something went wrong. Please try again.');
           btn.disabled = false; updateTotal();
         }
