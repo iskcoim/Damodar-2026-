@@ -6,7 +6,7 @@
   <title>Welcome 2027 with Krishna | ISKCON Coimbatore</title>
   <meta name="description" content="A Grand Spiritual New Year Celebration — 31 December 2026 at Kovai Chandra Open Ground, ISKCON Coimbatore.">
   <meta property="og:title" content="Welcome 2027 with Krishna | ISKCON Coimbatore">
-  <meta property="og:description" content="An Evening of Devotion, Culture, Inspiration and Togetherness. 31 December 2026 · 8:00 PM – 12:30 AM · Kovai Chandra Open Ground.">
+  <meta property="og:description" content="Kirtan, spiritual talks, campfire, games, cultural performances &amp; dinner. 31 December 2026 · 8:00 PM – 12:30 AM · Kovai Chandra Open Ground.">
   <meta property="og:image" content="https://events.iskconcoimbatore.com/logo.jpg">
   <meta property="og:url" content="https://events.iskconcoimbatore.com/newyear2027">
   <meta property="og:type" content="website">
@@ -147,29 +147,25 @@
 
 @media (max-width: 480px) { .hero-title { font-size: 2.6rem; } }
 
-    /* ── FEATURES STRIP ── */
-    .s-features {
-      background: linear-gradient(90deg, #0A0D28 0%, #1A0840 50%, #0A0D28 100%);
-      border-top: 1px solid rgba(255,215,0,0.15);
-      border-bottom: 1px solid rgba(34,211,238,0.12);
-      padding: 36px 0;
+    /* ── WHAT AWAITS YOU ── */
+    .s-included { padding: 80px 0 70px; background: linear-gradient(180deg, #060A1E 0%, #12082E 100%); text-align: center; }
+    .inc-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 36px; }
+    .inc-grid .inc { flex: 0 1 calc(25% - 11px); }
+    .inc { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,215,0,0.18); border-radius: 18px; padding: 22px 14px 18px; transition: transform .2s, border-color .2s; }
+    .inc:hover { transform: translateY(-3px); border-color: rgba(255,215,0,0.5); }
+    .inc span { font-size: 2rem; display: block; margin-bottom: 8px; }
+    .inc h3 { font-family: var(--fb); font-size: 1rem; font-weight: 700; color: #FFC233; margin-bottom: 4px; }
+    .inc p { font-family: var(--fb); font-size: 0.8rem; color: rgba(255,255,255,0.72); line-height: 1.5; }
+    @media (max-width: 960px) { .inc-grid .inc { flex-basis: calc(33.333% - 10px); } }
+    @media (max-width: 600px) {
+      .s-included { padding: 60px 0 50px; }
+      .inc-grid { gap: 10px; margin-top: 26px; }
+      .inc-grid .inc { flex-basis: calc(50% - 5px); }
+      .inc { padding: 16px 10px 14px; border-radius: 14px; }
+      .inc span { font-size: 1.6rem; }
+      .inc h3 { font-size: 0.9rem; }
+      .inc p { font-size: 0.74rem; }
     }
-    .features-grid {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0;
-    }
-    .feat {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 20px;
-      font-family: var(--fb); font-size: 0.84rem; font-weight: 700;
-      color: rgba(255,255,255,0.85);
-    }
-    .feat:nth-child(1)::before { content: '✦'; color: var(--gold); font-size: 0.6rem; }
-    .feat:nth-child(2)::before { content: '✦'; color: var(--cyan); font-size: 0.6rem; }
-    .feat:nth-child(3)::before { content: '✦'; color: var(--magenta); font-size: 0.6rem; }
-    .feat:nth-child(4)::before { content: '✦'; color: var(--saffron); font-size: 0.6rem; }
-    .feat:nth-child(5)::before { content: '✦'; color: var(--gold2); font-size: 0.6rem; }
-    .feat:nth-child(6)::before { content: '✦'; color: var(--cyan); font-size: 0.6rem; }
-    @media (max-width: 600px) { .feat { font-size: 0.8rem; padding: 8px 14px; } }
 
     /* ── TICKETS SECTION ── */
     .s-tickets {
@@ -401,7 +397,7 @@
           Welcome 2027<br>
           <span>with Krishna</span>
         </h1>
-        <p class="hero-sub">A Grand Spiritual New Year Celebration — an evening of devotion, culture, inspiration and togetherness for the whole community.</p>
+        <p class="hero-sub">A Grand Spiritual New Year Celebration with kirtan, spiritual talks, a campfire, games, cultural performances and dinner, for the whole family.</p>
         <div class="hero-meta">
           <div class="hero-meta-row">
             <svg class="hero-meta-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -419,16 +415,20 @@
     </div>
   </section>
 
-  <!-- FEATURES STRIP -->
-  <section class="s-features">
+  <!-- WHAT'S IN THE EVENING -->
+  <section class="s-included">
     <div class="wrap">
-      <div class="features-grid">
-        <div class="feat">Soulful Kirtan</div>
-        <div class="feat">Devotional Performances</div>
-        <div class="feat">Family & Children's Activities</div>
-        <div class="feat">Inspiring Discourse</div>
-        <div class="feat">Special Prasadam</div>
-        <div class="feat">New Year Countdown</div>
+      <p class="section-eye">All in One Evening</p>
+      <h2 class="section-title">What Awaits You</h2>
+      <p class="section-sub">Four and a half hours of devotion and joy, from 8 PM until we welcome 2027 together.</p>
+      <div class="inc-grid">
+        <div class="inc"><span>🎶</span><h3>Kirtan</h3><p>Sing, chant and dance to live music</p></div>
+        <div class="inc"><span>🎤</span><h3>Spiritual Talks</h3><p>Inspiring wisdom to start the year right</p></div>
+        <div class="inc"><span>🔥</span><h3>Campfire</h3><p>Songs and stories around the fire</p></div>
+        <div class="inc"><span>🎯</span><h3>Games</h3><p>Fun for children, youth and families</p></div>
+        <div class="inc"><span>💃</span><h3>Cultural Performances</h3><p>Dance, drama and devotional shows</p></div>
+        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>A full prasadam dinner with the ₹499 pass</p></div>
+        <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
       </div>
     </div>
   </section>
@@ -463,13 +463,13 @@
   <section class="s-gallery">
     <div class="wrap">
       <p class="section-eye">A Glimpse of the Evening</p>
-      <h2 class="section-title">Bhajan Jamming Under the Stars</h2>
-      <p class="section-sub">Moments from our bhajan jamming nights at ISKCON Coimbatore.</p>
+      <h2 class="section-title">Kirtan, Music &amp; Joy Under the Stars</h2>
+      <p class="section-sub">Moments from our open-air kirtan evenings at ISKCON Coimbatore.</p>
       <div class="gallery">
         <figure class="big"><img src="/newyear/bhajan-stage.webp" alt="Devotees singing bhajans on stage with harmonium and mridanga" loading="lazy"><figcaption>Live bhajans on stage</figcaption></figure>
         <figure><img src="/newyear/bhajan-kirtan-lead.webp" alt="A monk leading kirtan on stage" loading="lazy"><figcaption>Kirtan</figcaption></figure>
         <figure><img src="/newyear/bhajan-dancing.webp" alt="Devotees dancing in kirtan under festive lights" loading="lazy"><figcaption>Dancing in kirtan</figcaption></figure>
-        <figure class="wide"><img src="/newyear/bhajan-aerial.webp" alt="Aerial view of the lit-up open-air bhajan venue at night" loading="lazy"><figcaption>The open-air venue at night</figcaption></figure>
+        <figure class="wide"><img src="/newyear/bhajan-aerial.webp" alt="Aerial view of the lit-up open-air venue at night" loading="lazy"><figcaption>The open-air venue at night</figcaption></figure>
         <figure class="wide"><img src="/newyear/bhajan-celebration.webp" alt="A crowd celebrating together under purple lights" loading="lazy"><figcaption>Celebrating together</figcaption></figure>
       </div>
     </div>
@@ -499,7 +499,7 @@
           <img class="about-photo" src="/newyear/temple-golden-hour.webp" alt="The ISKCON Coimbatore campus at golden hour" loading="lazy">
           <p class="label">About the Event</p>
           <h2>Welcome the New Year with Devotion</h2>
-          <p>Join the ISKCON Coimbatore family for a beautiful evening of Hare Krishna kirtan, cultural performances, an inspiring spiritual discourse, and joyful togetherness as we welcome 2027 in Krishna consciousness.</p>
+          <p>Join the ISKCON Coimbatore family for a beautiful evening of Hare Krishna kirtan, spiritual talks, a campfire, games and cultural performances, with dinner for ₹499 pass holders, as we welcome 2027 in Krishna consciousness.</p>
           <p>Come, let us welcome the New Year together with devotion, joy and a renewed commitment to a Krishna-conscious life.</p>
         </div>
         <div class="detail-box">
