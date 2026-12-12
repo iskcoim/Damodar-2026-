@@ -210,7 +210,8 @@ module.exports = async function handler(req, res) {
     if (name.length < 2)             return res.status(400).json({ error: 'Please enter your full name.' });
     if (hasLink(name))               return res.status(400).json({ error: 'Please check your name.' });
     if (!isMobile(phone) || !validIndian(phone)) return res.status(400).json({ error: 'Please enter a valid Indian mobile number.' });
-    if (email && !isEmail(email))    return res.status(400).json({ error: 'Please check your email.' });
+    if (!email)                      return res.status(400).json({ error: 'Please enter your email address.' });
+    if (!isEmail(email))             return res.status(400).json({ error: 'Please check your email.' });
 
     const ticketKey = String(body.ticket || '').trim().toLowerCase();
     const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;

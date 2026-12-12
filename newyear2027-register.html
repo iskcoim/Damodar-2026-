@@ -290,8 +290,9 @@
             <span class="err" id="nameErr"></span>
           </div>
           <div class="ff">
-            <label for="regEmail">Email <span class="opt">(optional)</span></label>
-            <input type="email" id="regEmail" autocomplete="email" placeholder="your@email.com">
+            <label for="regEmail">Email <span class="req">*</span></label>
+            <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com" required>
+            <span class="err" id="emailErr"></span>
           </div>
 
           <div class="ff">
@@ -457,10 +458,11 @@
         const mobile = $('regMobile').value.trim();
         const name = $('regName').value.trim();
         const email = $('regEmail').value.trim();
-        ['mobileErr', 'nameErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
+        ['mobileErr', 'nameErr', 'emailErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
         let ok = true;
         if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
         if (name.length < 2) { err('nameErr', 'Please enter your full name.'); ok = false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
         if (!ok) return;
         const participants = [name, ...extraNames.slice(0, seats - 1).map((n) => (n || '').trim())];
 
