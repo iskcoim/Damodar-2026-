@@ -71,6 +71,10 @@
       "destination": "/hhbvsm-admin.html"
     },
     {
+      "source": "/newyear2027-admin",
+      "destination": "/newyear2027-admin.html"
+    },
+    {
       "source": "/api/registrations",
       "destination": "/api/register"
     },
@@ -100,6 +104,9 @@
     },
     "api/newyear2027.js": {
       "maxDuration": 30
+    },
+    "api/newyear2027-admin.js": {
+      "maxDuration": 15
     }
   }
 }

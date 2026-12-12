@@ -114,38 +114,41 @@ async function lookupNames(mobile) {
 
 async function startPayment(row, ticket) {
   const mobileNo = row.phone.replace(/\D/g, '').slice(-10);
-  const { contacts } = await gateway('POST', '/contacts/resolve', { mobileNo, first_Name: row.name, email: row.email || '' }, `ny27-contact-${row.reference}`);
-  const contact = pickContact(contacts, row.name);
-  const item = { scheme_id: ticket.scheme_id, quantity: 1, amount_rupees: row.amount };
+
+  // Resolve contact — non-fatal: proceed without contact_id if it fails
+  let contactId = null;
+  try {
+    const res = await gateway('POST', '/contacts/resolve', { mobileNo, first_Name: row.name, email: row.email || '' }, `ny27-contact-${row.reference}`);
+    const contacts = res.contacts || (res.contact ? [res.contact] : []);
+    const contact = contacts.length ? pickContact(contacts, row.name) : null;
+    contactId = contact ? contact.contact_id : null;
+  } catch (err) {
+    console.error(`NY27 contact resolve failed for ${row.reference}:`, err.message);
+  }
+
+  const returnUrl = process.env.NY2027_RETURN_URL || `${siteUrl()}/newyear2027/thankyou`;
+  const base = { mobileNo, first_Name: row.name, email: row.email || '', return_url: returnUrl,
+    remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title}` };
+  if (contactId) base.contact_id = contactId;
+
   let session;
   try {
-    session = await gateway('POST', '/checkout/sessions', {
-      contact_id: contact.contact_id,
-      mobileNo,
-      first_Name: row.name,
-      email: row.email || '',
-      return_url: process.env.NY2027_RETURN_URL || `${siteUrl()}/newyear2027/thankyou`,
-      items: [item],
-      remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title}`,
-    }, `ny27-checkout-${row.reference}`);
+    session = await gateway('POST', '/checkout/sessions',
+      { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: 1, amount_rupees: row.amount }] },
+      `ny27-checkout-${row.reference}`);
   } catch (err) {
-    // If gateway rejects amount on this scheme, try without amount
-    if (/amount_rupees.*(forbidden|not allowed|must not)/i.test(err.message)) {
-      session = await gateway('POST', '/checkout/sessions', {
-        contact_id: contact.contact_id,
-        mobileNo,
-        first_Name: row.name,
-        email: row.email || '',
-        return_url: process.env.NY2027_RETURN_URL || `${siteUrl()}/newyear2027/thankyou`,
-        items: [{ scheme_id: ticket.scheme_id, quantity: 1 }],
-        remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title}`,
-      }, `ny27-checkout-${row.reference}-fixed`);
+    // Retry without amount if the scheme is configured as fixed-price on the gateway side
+    if (/amount_rupees|amount|forbidden|not allowed|must not/i.test(err.message)) {
+      console.error(`NY27 retrying without amount for ${row.reference}:`, err.message);
+      session = await gateway('POST', '/checkout/sessions',
+        { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: 1 }] },
+        `ny27-checkout-${row.reference}-fixed`);
     } else {
       throw err;
     }
   }
   const charged = Math.round(session.order.amount / 100);
-  await updateRow(row.reference, { session_id: session.session_id, contact_id: contact.contact_id }).catch((e) => console.error('NY27 save session:', e.message));
+  await updateRow(row.reference, { session_id: session.session_id, contact_id: contactId }).catch((e) => console.error('NY27 save session:', e.message));
   if (charged !== row.amount) throw new Error(`price mismatch: form ${row.amount}, gateway ${charged}`);
   return session.checkout;
 }
@@ -181,7 +184,7 @@ module.exports = async function handler(req, res) {
         : SESSION.test(session) ? await findRow(session, 'session_id') : null;
       if (!found) return res.status(404).json({ error: 'Registration not found.' });
       const row = await syncRow(found);
-      return res.status(200).json({ reference: row.reference, status: row.status || 'created', amount: row.amount, seva: row.ticket, receipt_id: row.receipt_id || null, online: Boolean(row.session_id) });
+      return res.status(200).json({ reference: row.reference, status: row.status || 'created', amount: row.amount, seva: row.ticket, receipt_id: row.receipt_id || null, online: Boolean(row.session_id), failure_reason: row.failure_reason || null });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });

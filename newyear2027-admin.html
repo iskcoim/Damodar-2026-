@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>New Year 2027 — Admin | ISKCON Coimbatore</title>
+  <style>
+    :root { --primary: #1A0840; --gold: #FFD700; --saffron: #FF6B00; --text: #0F172A; --muted: #64748B; --border: #E2E8F0; --green: #16A34A; --yellow: #A16207; --red: #DC2626; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #F8FAFC; color: var(--text); line-height: 1.5; }
+    main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 1.3rem; color: var(--primary); }
+    .meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    input[type="password"] { flex: 1; min-width: 200px; max-width: 320px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: 600 0.9rem inherit; cursor: pointer; }
+    button:hover { opacity: 0.88; }
+    .btn-csv { background: linear-gradient(135deg, var(--saffron), var(--gold)); color: #0F172A; }
+    .error { margin-top: 12px; color: var(--red); font-weight: 600; }
+    [hidden] { display: none !important; }
+
+    /* Summary cards */
+    .summary-bar { display: flex; gap: 14px; flex-wrap: wrap; margin: 24px 0 20px; }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 22px; min-width: 140px; }
+    .stat-val { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+    .stat-val.green { color: var(--green); }
+    .stat-val.saffron { color: var(--saffron); }
+
+    /* Table */
+    .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 0 10px; }
+    .head h2 { font-size: 1rem; color: var(--primary); }
+    .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    table { width: 100%; min-width: 800px; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    th, td { padding: 9px 13px; border-bottom: 1px solid var(--border); vertical-align: top; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    th { background: #F8FAFC; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    td.wrap { white-space: normal; min-width: 160px; }
+
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .pill-paid    { background: #DCFCE7; color: var(--green); }
+    .pill-created { background: #FEF9C3; color: var(--yellow); }
+    .pill-failed  { background: #FEE2E2; color: var(--red); }
+    .pill-expired { background: #F1F5F9; color: var(--muted); }
+
+    .ticket-nyc { background: #EFF6FF; color: #1D4ED8; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .ticket-nyd { background: #FFF7ED; color: var(--saffron); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+
+    .search-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .search-bar input { flex: 1; min-width: 200px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.88rem; }
+    .search-bar select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.88rem; background: #fff; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Welcome 2027 with Krishna — Registrations</h1>
+  <p class="meta">31 December 2026 · Kovai Chandra Open Ground, ISKCON Coimbatore</p>
+
+  <form id="login">
+    <input type="password" id="key" placeholder="Staff key" required autocomplete="current-password" aria-label="Staff key">
+    <button type="submit">Open records</button>
+  </form>
+  <p class="error" id="error" role="alert"></p>
+
+  <div id="records" hidden>
+    <div class="summary-bar" id="summaryBar"></div>
+
+    <div class="search-bar">
+      <input type="search" id="search" placeholder="Search name, phone, reference…">
+      <select id="filterStatus">
+        <option value="">All Statuses</option>
+        <option value="paid">Paid</option>
+        <option value="created">Pending</option>
+        <option value="failed">Failed</option>
+        <option value="expired">Expired</option>
+      </select>
+      <select id="filterTicket">
+        <option value="">All Tickets</option>
+        <option value="nyc">Entry Pass (₹199)</option>
+        <option value="nyd">Entry + Dinner (₹499)</option>
+      </select>
+    </div>
+
+    <div class="head">
+      <h2 id="tableTitle">Registrations</h2>
+      <button class="btn-csv" type="button" id="exportCSV">Download CSV</button>
+    </div>
+    <div class="scroll"><table id="regTable"></table></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  let ALL = [];
+  let adminKey = '';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  const pill = (s) => `<span class="pill pill-${s || 'created'}">${(s || 'created').toUpperCase()}</span>`;
+  const ticketBadge = (title) => {
+    const isNYD = /dinner/i.test(title);
+    return `<span class="${isNYD ? 'ticket-nyd' : 'ticket-nyc'}">${isNYD ? 'Entry + Dinner' : 'Entry Pass'}</span>`;
+  };
+
+  $('login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    adminKey = $('key').value.trim();
+    $('error').textContent = '';
+    try {
+      const res = await fetch('/api/newyear2027-admin', { headers: { 'x-admin-key': adminKey } });
+      const data = await res.json();
+      if (!res.ok) { $('error').textContent = data.error || 'Failed to load.'; return; }
+      ALL = data.registrations || [];
+      $('records').hidden = false;
+      render();
+    } catch {
+      $('error').textContent = 'Network error. Please try again.';
+    }
+  });
+
+  function filtered() {
+    const q = $('search').value.trim().toLowerCase();
+    const st = $('filterStatus').value;
+    const tk = $('filterTicket').value;
+    return ALL.filter((r) => {
+      if (st && r.status !== st) return false;
+      if (tk) {
+        if (tk === 'nyc' && /dinner/i.test(r.ticket)) return false;
+        if (tk === 'nyd' && !/dinner/i.test(r.ticket)) return false;
+      }
+      if (q && ![r.name, r.phone, r.reference, r.email].some((v) => String(v || '').toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const rows = filtered();
+
+    // Summary
+    const paid   = ALL.filter((r) => r.status === 'paid');
+    const nyc    = paid.filter((r) => !/dinner/i.test(r.ticket));
+    const nyd    = paid.filter((r) => /dinner/i.test(r.ticket));
+    const total  = paid.reduce((s, r) => s + (r.amount || 0), 0);
+
+    $('summaryBar').innerHTML = `
+      <div class="stat"><div class="stat-val">${ALL.length}</div><div class="stat-lbl">Total Registrations</div></div>
+      <div class="stat"><div class="stat-val green">${paid.length}</div><div class="stat-lbl">Paid</div></div>
+      <div class="stat"><div class="stat-val">${nyc.length}</div><div class="stat-lbl">Entry Pass (₹199)</div></div>
+      <div class="stat"><div class="stat-val saffron">${nyd.length}</div><div class="stat-lbl">Entry + Dinner (₹499)</div></div>
+      <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total Collected</div></div>
+    `;
+
+    $('tableTitle').textContent = `Registrations (${rows.length})`;
+
+    // Table
+    const thead = `<thead><tr>
+      <th>#</th><th>Reference</th><th>Name</th><th>Phone</th><th>Email</th>
+      <th>Ticket</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Registered</th>
+    </tr></thead>`;
+
+    const tbody = rows.length === 0
+      ? `<tbody><tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">No records found.</td></tr></tbody>`
+      : `<tbody>${rows.map((r, i) => `<tr>
+          <td>${rows.length - i}</td>
+          <td><code style="font-size:0.8rem">${esc(r.reference)}</code></td>
+          <td class="wrap">${esc(r.name)}</td>
+          <td>${esc(r.phone)}</td>
+          <td class="wrap">${esc(r.email || '—')}</td>
+          <td>${ticketBadge(r.ticket)}</td>
+          <td>₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
+          <td>${pill(r.status)}</td>
+          <td style="font-size:0.8rem;color:var(--green)">${esc(r.receipt_id || '—')}</td>
+          <td style="font-size:0.8rem;color:var(--muted)">${fmt(r.created_at)}</td>
+        </tr>`).join('')}</tbody>`;
+
+    $('regTable').innerHTML = thead + tbody;
+  }
+
+  ['search', 'filterStatus', 'filterTicket'].forEach((id) => {
+    $(id).addEventListener('input', render);
+  });
+
+  $('exportCSV').addEventListener('click', () => {
+    const rows = filtered();
+    const header = ['#', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'Amount', 'Status', 'Receipt', 'Registered (IST)'];
+    const csvRows = rows.map((r, i) => [
+      rows.length - i,
+      r.reference,
+      r.name,
+      r.phone,
+      r.email || '',
+      /dinner/i.test(r.ticket) ? 'Entry + Dinner' : 'Entry Pass',
+      r.amount,
+      r.status,
+      r.receipt_id || '',
+      fmt(r.created_at),
+    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+    const csv = [header.join(','), ...csvRows].join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `ny2027-registrations-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body>
+</html>
