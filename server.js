@@ -114,7 +114,7 @@ if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
   process.env.KCM_PAYMENT_GATEWAY_SECRET = 'local-test';
   process.env.KCM_PAYMENT_GATEWAY_URL = `http://localhost:${PORT}/local-kcm`;
   // As on the live gateway, Book Distribution (3-75) takes an amount
-  const CATALOG = { '3-72': 25001, '3-73': 5001, '3-74': 1501, '3-75': 0, '3-76': 0, '2-52': 0, '2-43': 0 };
+  const CATALOG = { '3-72': 25001, '3-73': 5001, '3-74': 1501, '3-75': 0, '3-76': 0, '2-52': 0, '2-43': 0, '2-53': 0, '2-54': 0 };
   const sessions = new Map();
   // Sample donors: 9876543210 has one name on record, 9876500000 a family of two, others none
   const KNOWN = { '9876543210': [['Radha', 'Devi Dasi']], '9876500000': [['Krishna', 'Das'], ['Lalita', 'Devi']] };
@@ -219,6 +219,17 @@ app.get('/api/hhbvsm-admin', require('./api/hhbvsm-admin'));
 app.get('/hhbvsm-admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'hhbvsm-admin.html'));
 });
+
+app.get('/newyear2027', (req, res) => {
+  res.sendFile(path.join(__dirname, 'newyear2027.html'));
+});
+app.get('/newyear2027/register', (req, res) => {
+  res.sendFile(path.join(__dirname, 'newyear2027-register.html'));
+});
+app.get('/newyear2027/thankyou', (req, res) => {
+  res.sendFile(path.join(__dirname, 'newyear2027-thank-you.html'));
+});
+app.all('/api/newyear2027', require('./api/newyear2027'));
 
 // Serve /admin console
 app.get('/admin', (req, res) => {

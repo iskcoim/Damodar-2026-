@@ -3,6 +3,18 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/newyear2027",
+      "destination": "/newyear2027.html"
+    },
+    {
+      "source": "/newyear2027/register",
+      "destination": "/newyear2027-register.html"
+    },
+    {
+      "source": "/newyear2027/thankyou",
+      "destination": "/newyear2027-thank-you.html"
+    },
+    {
       "source": "/hhbvsm",
       "destination": "/hhbvsm.html"
     },
@@ -85,6 +97,9 @@
     },
     "api/hhbvsm-admin.js": {
       "maxDuration": 15
+    },
+    "api/newyear2027.js": {
+      "maxDuration": 30
     }
   }
 }

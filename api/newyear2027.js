@@ -1,0 +1,240 @@
+// Welcome 2027 with Krishna — New Year Celebration registrations.
+// Same payment pattern as api/hhbvsm.js: fixed-price tickets, KCM gateway, Neon DB.
+// POST saves the registration and opens checkout; GET ?ref=NY-… or ?session=kpg_… is the status page.
+const crypto = require('crypto');
+const { neon } = require('@neondatabase/serverless');
+
+const FESTIVAL = 'Welcome 2027 with Krishna — New Year Celebration';
+const TABLE = 'newyear2027_registrations';
+const REF = /^NY-[A-F0-9]{10}$/;
+const SESSION = /^kpg_[A-Za-z0-9_-]{16,}$/;
+
+// Scheme 2-53: Entry only (₹199) | Scheme 2-54: Entry + Dinner (₹499)
+const TICKETS = {
+  nyc: { title: 'New Year Celebration — Entry Pass',          scheme_id: '2-53', price: 199 },
+  nyd: { title: 'New Year Celebration — Entry + Dinner',      scheme_id: '2-54', price: 499 },
+};
+
+const MAX_ATTEMPTS_PER_HOUR = 20;
+const GATEWAY_URL = (process.env.KCM_PAYMENT_GATEWAY_URL || 'https://iskconcoimbatore.com/api/kcm-payment-gateway').replace(/\/$/, '');
+const siteUrl = () => (process.env.SITE_URL || 'https://events.iskconcoimbatore.com').replace(/\/$/, '');
+
+const getSql = () => process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
+const sql = getSql();
+const memory = [];
+
+let ready = null;
+const ensureTable = () => ready || (ready = (async () => {
+  await sql.query(`create table if not exists ${TABLE} (
+     id bigint generated always as identity primary key,
+     festival text not null, ticket text not null, scheme_id text, name text not null, phone text not null,
+     email text, amount integer not null, reference text not null unique, status text not null default 'created',
+     created_at timestamptz not null default now())`);
+  await sql.query(`alter table ${TABLE} add column if not exists session_id text, add column if not exists contact_id text,
+     add column if not exists receipt_id text, add column if not exists payment_id text,
+     add column if not exists paid_at timestamptz, add column if not exists failure_reason text`);
+})().catch((err) => { ready = null; throw err; }));
+
+async function insert(row) {
+  if (!sql) { memory.unshift({ ...row, created_at: new Date().toISOString() }); return; }
+  await ensureTable();
+  await sql.query(
+    `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, reference, status)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [row.festival, row.ticket, row.scheme_id, row.name, row.phone, row.email, row.amount, row.reference, row.status],
+  );
+}
+
+const COLUMNS = ['session_id', 'contact_id', 'status', 'receipt_id', 'payment_id', 'paid_at', 'failure_reason'];
+async function updateRow(reference, fields) {
+  const keys = Object.keys(fields).filter((k) => COLUMNS.includes(k));
+  if (!keys.length) return;
+  if (!sql) { Object.assign(memory.find((d) => d.reference === reference) || {}, fields); return; }
+  await ensureTable();
+  await sql.query(
+    `update ${TABLE} set ${keys.map((k, i) => `${k} = $${i + 1}`).join(', ')} where reference = $${keys.length + 1}`,
+    [...keys.map((k) => fields[k]), reference],
+  );
+}
+
+async function findRow(value, column = 'reference') {
+  const col = column === 'session_id' ? 'session_id' : 'reference';
+  if (!sql) return memory.find((d) => d[col] === value) || null;
+  await ensureTable();
+  const rows = await sql.query(`select * from ${TABLE} where ${col} = $1 limit 1`, [value]);
+  return rows[0] || null;
+}
+
+async function recentAttempts(phone) {
+  const since = new Date(Date.now() - 3600000).toISOString();
+  if (!sql) return memory.filter((d) => d.phone === phone && d.created_at >= since).length;
+  await ensureTable();
+  const rows = await sql.query(`select count(*)::int as n from ${TABLE} where phone = $1 and created_at >= $2`, [phone, since]);
+  return rows[0].n;
+}
+
+async function gateway(method, route, body, idempotencyKey) {
+  const send = () => fetch(`${GATEWAY_URL}${route}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${process.env.KCM_PAYMENT_GATEWAY_SECRET}`,
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(12000),
+  });
+  let res;
+  try { res = await send(); } catch { res = await send(); }
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.success === false) throw new Error(`${res.status} ${json.error || 'gateway_error'}: ${json.message || ''}`);
+  return json;
+}
+
+function pickContact(contacts, name) {
+  const n = name.trim().toLowerCase();
+  const full = (c) => `${c.first_Name} ${c.last_Name || ''}`.trim().toLowerCase();
+  return contacts.find((c) => full(c) === n)
+    || contacts.find((c) => c.first_Name.trim().toLowerCase() === n.split(/\s+/)[0])
+    || contacts[0];
+}
+
+async function lookupNames(mobile) {
+  const mobileNo = mobile.replace(/\D/g, '').slice(-10);
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    const res = await gateway('POST', '/contacts/resolve', { mobileNo }, `ny27lookup-${mobileNo}-${day}`);
+    const names = (res.contacts || []).map((c) => `${c.first_Name || ''} ${c.last_Name || ''}`.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    return [...new Set(names)].slice(0, 6);
+  } catch (err) {
+    if (/contact_name_required|422/.test(err.message)) return [];
+    throw err;
+  }
+}
+
+async function startPayment(row, ticket) {
+  const mobileNo = row.phone.replace(/\D/g, '').slice(-10);
+  const { contacts } = await gateway('POST', '/contacts/resolve', { mobileNo, first_Name: row.name, email: row.email || '' }, `ny27-contact-${row.reference}`);
+  const contact = pickContact(contacts, row.name);
+  const item = { scheme_id: ticket.scheme_id, quantity: 1, amount_rupees: row.amount };
+  let session;
+  try {
+    session = await gateway('POST', '/checkout/sessions', {
+      contact_id: contact.contact_id,
+      mobileNo,
+      first_Name: row.name,
+      email: row.email || '',
+      return_url: process.env.NY2027_RETURN_URL || `${siteUrl()}/newyear2027/thankyou`,
+      items: [item],
+      remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title}`,
+    }, `ny27-checkout-${row.reference}`);
+  } catch (err) {
+    // If gateway rejects amount on this scheme, try without amount
+    if (/amount_rupees.*(forbidden|not allowed|must not)/i.test(err.message)) {
+      session = await gateway('POST', '/checkout/sessions', {
+        contact_id: contact.contact_id,
+        mobileNo,
+        first_Name: row.name,
+        email: row.email || '',
+        return_url: process.env.NY2027_RETURN_URL || `${siteUrl()}/newyear2027/thankyou`,
+        items: [{ scheme_id: ticket.scheme_id, quantity: 1 }],
+        remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title}`,
+      }, `ny27-checkout-${row.reference}-fixed`);
+    } else {
+      throw err;
+    }
+  }
+  const charged = Math.round(session.order.amount / 100);
+  await updateRow(row.reference, { session_id: session.session_id, contact_id: contact.contact_id }).catch((e) => console.error('NY27 save session:', e.message));
+  if (charged !== row.amount) throw new Error(`price mismatch: form ${row.amount}, gateway ${charged}`);
+  return session.checkout;
+}
+
+async function syncRow(row) {
+  if (row.status !== 'created' || !row.session_id || !process.env.KCM_PAYMENT_GATEWAY_SECRET) return row;
+  try {
+    const s = await gateway('GET', `/checkout/sessions/${encodeURIComponent(row.session_id)}`);
+    const status = s.status === 'paid' && !s.receipt_id ? 'created' : s.status;
+    if (status === row.status && !s.payment_id) return row;
+    const fields = { status, receipt_id: s.receipt_id || null, payment_id: s.payment_id || null, paid_at: s.paid_at || null, failure_reason: s.failure_reason || null };
+    await updateRow(row.reference, fields);
+    return { ...row, ...fields };
+  } catch (err) {
+    console.error(`NY27 status check for ${row.reference} failed:`, err.message);
+    return row;
+  }
+}
+
+const clean = (v, max) => String(v ?? '').trim().slice(0, max);
+const isMobile = (v) => /^[0-9+\-\s]{10,15}$/.test(v);
+const isEmail  = (v) => /^\S+@\S+\.\S+$/.test(v);
+const hasLink  = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
+const validIndian = (p) => /^[6-9]\d{9}$/.test(p.replace(/\D/g, '').slice(-10));
+
+module.exports = async function handler(req, res) {
+  try {
+    if (req.method === 'GET') {
+      const q = req.query || {};
+      const ref = String(q.ref || '').trim();
+      const session = String(q.session || '').trim();
+      const found = REF.test(ref) ? await findRow(ref)
+        : SESSION.test(session) ? await findRow(session, 'session_id') : null;
+      if (!found) return res.status(404).json({ error: 'Registration not found.' });
+      const row = await syncRow(found);
+      return res.status(200).json({ reference: row.reference, status: row.status || 'created', amount: row.amount, seva: row.ticket, receipt_id: row.receipt_id || null, online: Boolean(row.session_id) });
+    }
+
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
+
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    if (clean(body.website, 200)) return res.status(200).json({ ok: true });
+
+    // Name lookup for pre-filling the form
+    if (body.kind === 'lookup') {
+      const phone = clean(body.phone, 20);
+      if (!/^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10))) return res.status(400).json({ error: 'Invalid phone.' });
+      if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) return res.status(200).json({ names: [] });
+      try {
+        return res.status(200).json({ names: await lookupNames(phone) });
+      } catch (err) {
+        console.error('NY27 name lookup failed:', err.message);
+        return res.status(200).json({ names: [] });
+      }
+    }
+
+    const name  = clean(body.name, 120);
+    const phone = clean(body.phone, 20);
+    const email = clean(body.email, 200).toLowerCase();
+    if (name.length < 2)             return res.status(400).json({ error: 'Please enter your full name.' });
+    if (hasLink(name))               return res.status(400).json({ error: 'Please check your name.' });
+    if (!isMobile(phone) || !validIndian(phone)) return res.status(400).json({ error: 'Please enter a valid Indian mobile number.' });
+    if (email && !isEmail(email))    return res.status(400).json({ error: 'Please check your email.' });
+
+    const ticketKey = String(body.ticket || '').trim().toLowerCase();
+    const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;
+    if (!ticket) return res.status(400).json({ error: 'Please choose a pass.' });
+
+    const mobile = phone.replace(/\D/g, '').slice(-10);
+    if ((await recentAttempts(mobile).catch(() => 0)) >= MAX_ATTEMPTS_PER_HOUR) {
+      return res.status(429).json({ error: 'Too many attempts from this number. Please try again in an hour.' });
+    }
+
+    const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+    const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount: ticket.price, reference, status: 'created' };
+    await insert(row).catch((err) => console.error(`NY27 ${reference} could not be saved:`, err.message));
+
+    let checkout = null;
+    if (process.env.KCM_PAYMENT_GATEWAY_SECRET) {
+      try {
+        checkout = await startPayment(row, ticket);
+      } catch (err) {
+        console.error(`NY27 gateway ${reference} could not start payment:`, err.message);
+        await updateRow(reference, { failure_reason: String(err.message).slice(0, 300) }).catch(() => {});
+      }
+    }
+    return res.status(200).json({ ok: true, reference, amount: ticket.price, seva: ticket.title, checkout });
+  } catch (err) {
+    console.error('NY27 handler error:', err.message);
+    return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
+  }
+};

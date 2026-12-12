@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Welcome 2027 with Krishna | ISKCON Coimbatore</title>
+  <meta name="description" content="A Grand Spiritual New Year Celebration — 31 December 2026 at Kovai Chandra Open Ground, ISKCON Coimbatore.">
+  <meta property="og:title" content="Welcome 2027 with Krishna | ISKCON Coimbatore">
+  <meta property="og:description" content="An Evening of Devotion, Culture, Inspiration and Togetherness. 31 December 2026 · 8:00 PM – 12:30 AM · Kovai Chandra Open Ground.">
+  <meta property="og:image" content="https://events.iskconcoimbatore.com/krishna.png">
+  <meta property="og:url" content="https://events.iskconcoimbatore.com/newyear2027">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night:   #040810;
+      --navy:    #080D28;
+      --navy2:   #0D1035;
+      --purple:  #1A0840;
+      --gold:    #FFD700;
+      --gold2:   #FFEC52;
+      --saffron: #FF6B00;
+      --cyan:    #22D3EE;
+      --magenta: #E040FB;
+      --white:   #FFFFFF;
+      --muted:   rgba(255,255,255,0.58);
+      --border:  rgba(255,215,0,0.22);
+      --fh: 'Cormorant Garamond', serif;
+      --fb: 'Lato', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--fb); background: var(--night); color: var(--white); line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap    { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .wrap-sm { max-width: 760px;  margin: 0 auto; padding: 0 24px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(7,9,26,0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { height: 36px; width: auto; border-radius: 50%; }
+    .nav-brand { font-family: var(--fb); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: rgba(255,255,255,0.75); display: none; }
+    @media (min-width: 480px) { .nav-brand { display: block; } }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 22px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.85rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--gold) 100%);
+      color: #040810;
+      box-shadow: 0 4px 20px rgba(255,107,0,0.45);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .nav-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(255,215,0,0.6); }
+
+    /* ── STARS BACKGROUND ── */
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(255,215,0,0.07) 0%, transparent 50%),
+        radial-gradient(circle at 85% 20%, rgba(224,64,251,0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(34,211,238,0.05) 0%, transparent 55%);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh;
+      display: flex; align-items: center;
+      position: relative;
+      padding-top: 80px;
+      background: linear-gradient(145deg, #040810 0%, #0A0D2E 25%, #200850 55%, #0D0520 80%, #040810 100%);
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 70% 35%, rgba(255,107,0,0.1) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 65%, rgba(34,211,238,0.07) 0%, transparent 50%);
+    }
+    .hero-inner {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between; gap: 40px;
+    }
+    .hero-text { flex: 1; max-width: 560px; }
+    .hero-eyebrow {
+      display: inline-block;
+      font-family: var(--fb); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      border: 1px solid rgba(255,215,0,0.3);
+      padding: 6px 14px; border-radius: 9999px;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-family: var(--fh); font-weight: 600;
+      font-size: clamp(2.8rem, 7vw, 5.2rem);
+      line-height: 1.0; color: var(--white);
+      margin-bottom: 16px;
+    }
+    .hero-title span {
+      display: block;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--saffron) 60%, var(--magenta) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-family: var(--fb); font-size: 1rem; color: var(--muted);
+      line-height: 1.65; margin-bottom: 32px; max-width: 460px;
+    }
+    .hero-meta {
+      display: flex; flex-direction: column; gap: 8px;
+      margin-bottom: 36px;
+    }
+    .hero-meta-row {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--fb); font-size: 0.88rem; color: rgba(255,255,255,0.8);
+    }
+    .hero-meta-icon { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 2; flex: none; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 15px 32px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--gold) 60%, var(--gold2) 100%);
+      color: #040810;
+      box-shadow: 0 6px 28px rgba(255,107,0,0.5);
+      transition: transform .2s, box-shadow .2s; text-decoration: none;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(255,215,0,0.6); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 9999px;
+      border: 1.5px solid rgba(34,211,238,0.5);
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700; color: var(--cyan);
+      background: transparent; transition: border-color .2s, background .2s;
+      text-decoration: none;
+    }
+    .btn-outline:hover { border-color: var(--cyan); background: rgba(34,211,238,0.08); }
+
+    .hero-image { flex: none; width: min(340px, 42vw); position: relative; }
+    .hero-image img { width: 100%; border-radius: 24px; }
+    .hero-image-glow {
+      position: absolute; inset: -20px;
+      background: radial-gradient(circle, rgba(212,168,32,0.18) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    @media (max-width: 700px) { .hero-image { display: none; } }
+    @media (max-width: 480px) { .hero-title { font-size: 2.6rem; } }
+
+    /* ── FEATURES STRIP ── */
+    .s-features {
+      background: linear-gradient(90deg, #0A0D28 0%, #1A0840 50%, #0A0D28 100%);
+      border-top: 1px solid rgba(255,215,0,0.15);
+      border-bottom: 1px solid rgba(34,211,238,0.12);
+      padding: 36px 0;
+    }
+    .features-grid {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0;
+    }
+    .feat {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 20px;
+      font-family: var(--fb); font-size: 0.84rem; font-weight: 700;
+      color: rgba(255,255,255,0.85);
+    }
+    .feat:nth-child(1)::before { content: '✦'; color: var(--gold); font-size: 0.6rem; }
+    .feat:nth-child(2)::before { content: '✦'; color: var(--cyan); font-size: 0.6rem; }
+    .feat:nth-child(3)::before { content: '✦'; color: var(--magenta); font-size: 0.6rem; }
+    .feat:nth-child(4)::before { content: '✦'; color: var(--saffron); font-size: 0.6rem; }
+    .feat:nth-child(5)::before { content: '✦'; color: var(--gold2); font-size: 0.6rem; }
+    .feat:nth-child(6)::before { content: '✦'; color: var(--cyan); font-size: 0.6rem; }
+    @media (max-width: 600px) { .feat { font-size: 0.8rem; padding: 8px 14px; } }
+
+    /* ── TICKETS SECTION ── */
+    .s-tickets {
+      padding: 80px 0 90px;
+      background: linear-gradient(180deg, #060A1E 0%, #1A0840 50%, #060A1E 100%);
+    }
+    .section-eye {
+      font-family: var(--fb); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.35em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 10px; text-align: center;
+    }
+    .section-title {
+      font-family: var(--fh); font-weight: 600;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      color: var(--white); text-align: center;
+      margin-bottom: 10px;
+    }
+    .section-sub {
+      font-family: var(--fb); font-size: 0.9rem; color: var(--muted);
+      text-align: center; margin-bottom: 48px;
+    }
+
+    .ticket-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px; max-width: 740px; margin: 0 auto;
+    }
+    @media (max-width: 580px) { .ticket-grid { grid-template-columns: 1fr; max-width: 400px; } }
+
+    .ticket-card {
+      position: relative;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(212,168,32,0.2);
+      border-radius: 24px;
+      padding: 32px 28px 28px;
+      display: flex; flex-direction: column;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+      overflow: hidden;
+    }
+    .ticket-card:hover { transform: translateY(-4px); border-color: rgba(212,168,32,0.5); box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+    .ticket-card.featured {
+      background: rgba(255,107,0,0.07);
+      border-color: rgba(255,215,0,0.5);
+      box-shadow: 0 0 40px rgba(255,107,0,0.12);
+    }
+    .ticket-card.featured::before {
+      content: 'POPULAR';
+      position: absolute; top: 16px; right: 16px;
+      font-family: var(--fb); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em;
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      color: #040810; padding: 4px 10px; border-radius: 9999px;
+    }
+    .ticket-emoji { font-size: 2rem; margin-bottom: 14px; }
+    .ticket-name {
+      font-family: var(--fh); font-size: 1.5rem; font-weight: 600;
+      color: var(--white); margin-bottom: 8px; line-height: 1.2;
+    }
+    .ticket-desc {
+      font-family: var(--fb); font-size: 0.82rem; color: var(--muted);
+      line-height: 1.6; margin-bottom: 20px; flex: 1;
+    }
+    .ticket-includes {
+      list-style: none; margin-bottom: 24px;
+    }
+    .ticket-includes li {
+      font-family: var(--fb); font-size: 0.8rem; color: rgba(255,255,255,0.75);
+      padding: 4px 0; display: flex; align-items: center; gap: 8px;
+    }
+    .ticket-includes li::before { content: '✓'; color: var(--gold2); font-weight: 700; flex: none; }
+    .ticket-price-row {
+      display: flex; align-items: baseline; gap: 6px;
+      margin-bottom: 20px;
+    }
+    .ticket-price {
+      font-family: var(--fb); font-size: 2.4rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--gold), var(--saffron));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.03em; line-height: 1;
+    }
+    .ticket-price-label {
+      font-family: var(--fb); font-size: 0.75rem; color: var(--muted);
+    }
+    .ticket-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.88rem; font-weight: 700;
+      text-decoration: none; transition: transform .15s, box-shadow .15s;
+    }
+    .ticket-btn-gold {
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--gold) 100%);
+      color: #040810;
+      box-shadow: 0 4px 18px rgba(255,107,0,0.5);
+    }
+    .ticket-btn-gold:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(255,215,0,0.6); }
+    .ticket-btn-outline {
+      background: transparent;
+      border: 1.5px solid rgba(34,211,238,0.45);
+      color: var(--cyan);
+    }
+    .ticket-btn-outline:hover { border-color: var(--cyan); background: rgba(34,211,238,0.08); }
+
+    /* ── ABOUT/INFO SECTION ── */
+    .s-about {
+      padding: 80px 0;
+      background: linear-gradient(135deg, #080D28 0%, #200850 50%, #080D28 100%);
+      border-top: 1px solid rgba(34,211,238,0.12);
+    }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: center;
+    }
+    @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; gap: 36px; } }
+    .about-text .label {
+      font-family: var(--fb); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+    }
+    .about-text h2 {
+      font-family: var(--fh); font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 600;
+      background: linear-gradient(90deg, var(--white) 0%, var(--gold2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1.15; margin-bottom: 16px;
+    }
+    .about-text p {
+      font-family: var(--fb); font-size: 0.9rem; color: var(--muted); line-height: 1.75;
+      margin-bottom: 12px;
+    }
+    .detail-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(212,168,32,0.18);
+      border-radius: 20px; padding: 28px 28px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .detail-item { display: flex; gap: 14px; align-items: flex-start; }
+    .detail-icon {
+      flex: none; width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(212,168,32,0.1); display: flex; align-items: center;
+      justify-content: center; font-size: 1.1rem; margin-top: 2px;
+    }
+    .detail-label {
+      font-family: var(--fb); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 3px;
+    }
+    .detail-val {
+      font-family: var(--fb); font-size: 0.9rem; color: var(--white); line-height: 1.4;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 36px 24px; text-align: center;
+      border-top: 1px solid rgba(212,168,32,0.1);
+      font-family: var(--fb); font-size: 0.82rem; color: var(--muted);
+      background: var(--night);
+    }
+    footer a { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <div class="stars"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div style="display:flex;align-items:center;gap:10px">
+      <img class="nav-logo" src="/logo.jpg" alt="ISKCON Coimbatore">
+      <span class="nav-brand">ISKCON Coimbatore</span>
+    </div>
+    <a class="nav-btn" href="/newyear2027/register">Register Now</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <span class="hero-eyebrow">31 December 2026 · Coimbatore</span>
+        <h1 class="hero-title">
+          Welcome 2027<br>
+          <span>with Krishna</span>
+        </h1>
+        <p class="hero-sub">A Grand Spiritual New Year Celebration — an evening of devotion, culture, inspiration and togetherness for the whole community.</p>
+        <div class="hero-meta">
+          <div class="hero-meta-row">
+            <svg class="hero-meta-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Thursday, 31 December 2026 · 8:00 PM – 12:30 AM
+          </div>
+          <div class="hero-meta-row">
+            <svg class="hero-meta-icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.9-7-12a7 7 0 0114 0c0 5.1-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            Kovai Chandra Open Ground, ISKCON Coimbatore
+          </div>
+        </div>
+        <div class="hero-cta">
+          <a class="btn-gold" href="/newyear2027/register">Register Now</a>
+          <a class="btn-outline" href="#tickets">View Tickets ↓</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <div class="hero-image-glow"></div>
+        <img src="/krishna.png" alt="Lord Krishna">
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES STRIP -->
+  <section class="s-features">
+    <div class="wrap">
+      <div class="features-grid">
+        <div class="feat">Soulful Kirtan</div>
+        <div class="feat">Devotional Performances</div>
+        <div class="feat">Family & Children's Activities</div>
+        <div class="feat">Inspiring Discourse</div>
+        <div class="feat">Special Prasadam</div>
+        <div class="feat">New Year Countdown</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKETS -->
+  <section class="s-tickets" id="tickets">
+    <div class="wrap">
+      <p class="section-eye">Choose Your Pass</p>
+      <h2 class="section-title">Register for the Evening</h2>
+      <p class="section-sub">Select the pass that suits you. All participants aged 5 and above must register.</p>
+      <div class="ticket-grid">
+
+        <!-- Entry Pass -->
+        <div class="ticket-card">
+          <div class="ticket-emoji">🎊</div>
+          <div class="ticket-name">New Year Celebration</div>
+          <div class="ticket-desc">Entry pass for the full evening programme — kirtan, performances, discourse and the midnight countdown.</div>
+          <ul class="ticket-includes">
+            <li>Full evening entry</li>
+            <li>Kirtan & Performances</li>
+            <li>Inspiring Discourse</li>
+            <li>New Year Countdown</li>
+          </ul>
+          <div class="ticket-price-row">
+            <span class="ticket-price">₹199</span>
+            <span class="ticket-price-label">per person</span>
+          </div>
+          <a class="ticket-btn ticket-btn-outline" href="/newyear2027/register?ticket=nyc">Register →</a>
+        </div>
+
+        <!-- Entry + Dinner -->
+        <div class="ticket-card featured">
+          <div class="ticket-emoji">🍽️</div>
+          <div class="ticket-name">Celebration with Dinner</div>
+          <div class="ticket-desc">Entry pass plus a special New Year Prasadam dinner — the complete celebration experience.</div>
+          <ul class="ticket-includes">
+            <li>Full evening entry</li>
+            <li>Kirtan & Performances</li>
+            <li>Inspiring Discourse</li>
+            <li>Special Prasadam Dinner</li>
+            <li>New Year Countdown</li>
+          </ul>
+          <div class="ticket-price-row">
+            <span class="ticket-price">₹499</span>
+            <span class="ticket-price-label">per person</span>
+          </div>
+          <a class="ticket-btn ticket-btn-gold" href="/newyear2027/register?ticket=nyd">Register + Dinner →</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / DETAILS -->
+  <section class="s-about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-text">
+          <p class="label">About the Event</p>
+          <h2>Welcome the New Year with Devotion</h2>
+          <p>Join the ISKCON Coimbatore family for a beautiful evening of Hare Krishna kirtan, cultural performances, an inspiring spiritual discourse, and joyful togetherness as we welcome 2027 in Krishna consciousness.</p>
+          <p>Come, let us welcome the New Year together with devotion, joy and a renewed commitment to a Krishna-conscious life.</p>
+        </div>
+        <div class="detail-box">
+          <div class="detail-item">
+            <div class="detail-icon">📅</div>
+            <div>
+              <div class="detail-label">Date & Time</div>
+              <div class="detail-val">Thursday, 31 December 2026<br>8:00 PM – 12:30 AM</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">📍</div>
+            <div>
+              <div class="detail-label">Venue</div>
+              <div class="detail-val">Kovai Chandra Open Ground<br>ISKCON Coimbatore</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">🎟️</div>
+            <div>
+              <div class="detail-label">Registration</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>₹199 · Entry Pass &nbsp;|&nbsp; ₹499 · With Dinner</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">📞</div>
+            <div>
+              <div class="detail-label">Contact</div>
+              <div class="detail-val"><a href="tel:+919791002556" style="color:var(--gold)">+91 97910 02556</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919791002556">+91 97910 02556</a></p>
+  </footer>
+
+</body>
+</html>
