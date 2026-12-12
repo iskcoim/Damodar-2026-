@@ -381,6 +381,86 @@
       background: var(--night);
     }
     footer a { color: var(--gold); }
+
+    /* ── LOGO: small, white, at the top ── */
+    .hero .hero-logo { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 4; width: 170px; max-width: 46vw; height: auto; margin: 0;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.7)); }
+    .hero { padding-top: 150px; }
+    @media (max-width: 600px) { .hero .hero-logo { top: 66px; width: 138px; } .hero { padding-top: 132px; } }
+
+    /* ── LAST YEAR ── */
+    .s-lastyear { padding: 72px 0; text-align: center; background:
+        radial-gradient(circle at 20% 30%, rgba(255,138,31,0.26), transparent 42%),
+        radial-gradient(circle at 80% 70%, rgba(255,79,163,0.26), transparent 42%),
+        linear-gradient(180deg, #24104F 0%, #2B0F58 100%); }
+    .ly-card { position: relative; display: block; max-width: 760px; margin: 32px auto 0; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 9;
+      border: 1px solid rgba(255,215,0,0.4); box-shadow: 0 0 40px rgba(255,170,60,0.25), 0 20px 50px rgba(0,0,0,0.4); }
+    .ly-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; filter: brightness(0.8); }
+    .ly-card:hover img { transform: scale(1.04); }
+    .ly-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 82px; height: 82px; border-radius: 50%;
+      display: grid; place-items: center; background: linear-gradient(135deg, var(--saffron), var(--gold)); box-shadow: 0 0 0 10px rgba(255,200,60,0.25), 0 10px 30px rgba(0,0,0,0.5);
+      animation: lyPulse 2s ease-in-out infinite; }
+    .ly-play svg { width: 34px; height: 34px; fill: #1A0B3D; margin-left: 4px; }
+    @keyframes lyPulse { 0%, 100% { box-shadow: 0 0 0 8px rgba(255,200,60,0.25), 0 10px 30px rgba(0,0,0,0.5); } 50% { box-shadow: 0 0 0 18px rgba(255,200,60,0.08), 0 10px 30px rgba(0,0,0,0.5); } }
+    .ly-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 16px; font-weight: 700; font-size: 0.95rem; color: #fff;
+      background: linear-gradient(to top, rgba(10,4,26,0.9), transparent); }
+    @media (max-width: 600px) { .s-lastyear { padding: 56px 0; } .ly-card { aspect-ratio: 4 / 3; border-radius: 16px; margin-top: 24px; } .ly-play { width: 64px; height: 64px; } .ly-play svg { width: 26px; height: 26px; } .ly-label { font-size: 0.85rem; } }
+    @media (prefers-reduced-motion: reduce) { .ly-play { animation: none; } }
+
+    /* ═══ PARTY LIGHTS: brighter colours, string lights, bokeh, fireworks ═══ */
+    .hero { background: linear-gradient(180deg, rgba(20,6,40,0.05) 0%, rgba(20,6,40,0.0) 30%, rgba(30,8,60,0.40) 75%, #1A0B3D 100%), url(/newyear/hero-desktop.webp) center 40% / cover no-repeat; padding-top: 78px; }
+    @media (max-width: 700px) {
+      .hero { background: linear-gradient(180deg, rgba(20,6,40,0.05) 0%, rgba(20,6,40,0.0) 35%, rgba(30,8,60,0.45) 75%, #1A0B3D 100%), url(/newyear/hero-phone.webp) center 30% / cover no-repeat; padding-top: 70px; }
+    }
+    .hero::before { background:
+        radial-gradient(ellipse at 15% 20%, rgba(255,79,163,0.28) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 25%, rgba(255,200,60,0.26) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 100%, rgba(63,224,255,0.18) 0%, transparent 55%); mix-blend-mode: screen; }
+    .hero::after { background: radial-gradient(ellipse 66% 42% at 50% 54%, rgba(10,4,26,0.55) 0%, rgba(10,4,26,0.28) 55%, transparent 100%); }
+    body { background: #1A0B3D; }
+    .s-included { background:
+        radial-gradient(circle at 12% 18%, rgba(255,79,163,0.30), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(63,224,255,0.24), transparent 42%),
+        radial-gradient(circle at 50% 0%, rgba(255,200,60,0.22), transparent 50%),
+        linear-gradient(180deg, #1A0B3D 0%, #2B0F58 100%); }
+    .s-tickets { background:
+        radial-gradient(circle at 85% 15%, rgba(255,138,31,0.30), transparent 40%),
+        radial-gradient(circle at 10% 85%, rgba(181,123,255,0.30), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(255,79,163,0.16), transparent 55%),
+        linear-gradient(180deg, #2B0F58 0%, #3A1170 50%, #2B0F58 100%); }
+    .s-gallery { background:
+        radial-gradient(circle at 90% 10%, rgba(63,224,255,0.24), transparent 40%),
+        radial-gradient(circle at 8% 60%, rgba(255,200,60,0.22), transparent 40%),
+        linear-gradient(180deg, #2B0F58 0%, #24104F 100%); }
+    .s-gallery.alt { background:
+        radial-gradient(circle at 12% 15%, rgba(255,79,163,0.26), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(124,255,107,0.14), transparent 40%),
+        linear-gradient(180deg, #24104F 0%, #1C0C45 100%); }
+    .s-about { background:
+        radial-gradient(circle at 85% 20%, rgba(255,200,60,0.26), transparent 42%),
+        radial-gradient(circle at 15% 80%, rgba(63,224,255,0.20), transparent 42%),
+        linear-gradient(135deg, #1C0C45 0%, #3A1170 50%, #1C0C45 100%); }
+    footer { background: #140833; }
+    .stars { opacity: 1; }
+    .inc { background: rgba(255,255,255,0.07); border-color: rgba(255,215,0,0.32); box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 10px 30px rgba(255,79,163,0.10); }
+    .inc:hover { box-shadow: 0 0 26px rgba(255,200,60,0.35); }
+    .inc span { filter: drop-shadow(0 0 10px rgba(255,210,80,0.55)); }
+    .section-title { text-shadow: 0 0 28px rgba(255,190,60,0.35); }
+
+    .fx { position: relative; overflow: hidden; }
+    .fx > .wrap, .fx > .hero-inner { position: relative; z-index: 2; }
+    .garland { position: absolute; left: 0; right: 0; top: 0; height: 80px; z-index: 3; pointer-events: none; }
+    .garland svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .garland .wire { fill: none; stroke: #2a1d10; stroke-width: 2.5; }
+    .garland .bulb { filter: drop-shadow(0 0 6px currentColor); }
+    .garland .halo { opacity: 0.55; animation: twinkle 2.6s ease-in-out infinite; }
+    .garland .bulb { animation: twinkle 2.6s ease-in-out infinite; }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .bokeh { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .bokeh i { position: absolute; border-radius: 50%; opacity: 0; animation: bokeh linear infinite; mix-blend-mode: screen; }
+    @keyframes bokeh { 0% { transform: translateY(30px) scale(0.8); opacity: 0; } 15% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translateY(-120px) scale(1.1); opacity: 0; } }
+    .fireworks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .garland .bulb, .garland .halo, .bokeh i { animation: none; opacity: 0.6; } .fireworks { display: none; } }
   </style>
 </head>
 <body>
@@ -388,10 +468,10 @@
   <div class="stars"></div>
 
   <!-- HERO -->
-  <section class="hero">
+  <section class="hero fx" data-garland data-bokeh="16"><canvas class="fireworks" aria-hidden="true"></canvas>
+    <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
     <div class="wrap hero-inner">
       <div class="hero-text">
-        <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
         <span class="hero-eyebrow">31 December 2026 · Coimbatore</span>
         <h1 class="hero-title">
           Welcome 2027<br>
@@ -409,14 +489,14 @@
           </div>
         </div>
         <div class="hero-cta">
-          <a class="btn-gold btn-register" href="/newyear2027/register">Register Now</a>
+          <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- WHAT'S IN THE EVENING -->
-  <section class="s-included">
+  <section class="s-included fx" data-bokeh="12">
     <div class="wrap">
       <p class="section-eye">All in One Evening</p>
       <h2 class="section-title">What Awaits You</h2>
@@ -434,7 +514,7 @@
   </section>
 
   <!-- TICKETS -->
-  <section class="s-tickets" id="tickets">
+  <section class="s-tickets fx" id="tickets" data-garland data-bokeh="12">
     <div class="wrap">
       <p class="section-eye">Choose Your Pass</p>
       <h2 class="section-title">Register for the Evening</h2>
@@ -460,7 +540,7 @@
   </section>
 
   <!-- A GLIMPSE OF THE EVENING -->
-  <section class="s-gallery">
+  <section class="s-gallery fx" data-bokeh="8">
     <div class="wrap">
       <p class="section-eye">A Glimpse of the Evening</p>
       <h2 class="section-title">Kirtan, Music &amp; Joy Under the Stars</h2>
@@ -472,6 +552,20 @@
         <figure class="wide"><img src="/newyear/bhajan-aerial.webp" alt="Aerial view of the lit-up open-air venue at night" loading="lazy"><figcaption>The open-air venue at night</figcaption></figure>
         <figure class="wide"><img src="/newyear/bhajan-celebration.webp" alt="A crowd celebrating together under purple lights" loading="lazy"><figcaption>Celebrating together</figcaption></figure>
       </div>
+    </div>
+  </section>
+
+  <!-- LAST YEAR -->
+  <section class="s-lastyear fx" data-bokeh="8">
+    <div class="wrap">
+      <p class="section-eye">New Year 2026</p>
+      <h2 class="section-title">Last Year's Celebration</h2>
+      <p class="section-sub">See how ISKCON Coimbatore welcomed 2026 with Krishna.</p>
+      <a class="ly-card" href="https://www.instagram.com/p/DTDjl1zkmd9/" target="_blank" rel="noopener">
+        <img src="/newyear/bhajan-celebration.webp" alt="Devotees celebrating in kirtan at ISKCON Coimbatore" loading="lazy">
+        <span class="ly-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="ly-label">Watch the video on Instagram ↗</span>
+      </a>
     </div>
   </section>
 
@@ -492,7 +586,7 @@
   </section>
 
   <!-- ABOUT / DETAILS -->
-  <section class="s-about">
+  <section class="s-about fx" data-garland data-bokeh="10">
     <div class="wrap">
       <div class="about-grid">
         <div class="about-text">
@@ -540,5 +634,140 @@
     <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
   </footer>
 
+  <script>
+  /* Party lights: string lights, floating bokeh and fireworks in the hero */
+  (function () {
+    var COLORS = ['#FFD34D', '#FF4FA3', '#3FE0FF', '#FF8A1F', '#7CFF6B', '#B57BFF'];
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var NS = 'http://www.w3.org/2000/svg';
+    function mk(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+    function drawGarland(host) {
+      var g = host.querySelector(':scope > .garland');
+      if (!g) { g = document.createElement('div'); g.className = 'garland'; g.setAttribute('aria-hidden', 'true'); host.prepend(g); }
+      var w = host.clientWidth || 1200, h = 80, swags = Math.max(2, Math.round(w / 360));
+      var svg = mk('svg', { viewBox: '0 0 ' + w + ' ' + h });
+      var seg = w / swags, k = 0;
+      for (var i = 0; i < swags; i++) {
+        var x0 = i * seg, x1 = x0 + seg, cx = x0 + seg / 2, sag = 34;
+        svg.appendChild(mk('path', { class: 'wire', d: 'M' + x0 + ',4 Q' + cx + ',' + (4 + sag * 2) + ' ' + x1 + ',4' }));
+        var n = Math.max(5, Math.round(seg / 30));
+        for (var j = 1; j < n; j++, k++) {
+          var t = j / n, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+          var y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * (4 + sag * 2) + t * t * 4;
+          var c = COLORS[k % COLORS.length], d = (-(Math.random() * 2.6)).toFixed(2) + 's';
+          svg.appendChild(mk('circle', { class: 'halo', cx: x, cy: y + 12, r: 20, fill: c, opacity: 0.5, style: 'animation-delay:' + d + ';filter:blur(7px)' }));
+          svg.appendChild(mk('rect', { x: x - 3.5, y: y, width: 7, height: 6, rx: 1, fill: '#2a2018' }));
+          svg.appendChild(mk('ellipse', { class: 'bulb', cx: x, cy: y + 14, rx: 6.5, ry: 9, fill: c, style: 'animation-delay:' + d }));
+        }
+      }
+      g.replaceChildren(svg);
+    }
+
+    function addBokeh(host) {
+      var count = Number(host.dataset.bokeh) || 0;
+      if (window.innerWidth < 600) count = Math.ceil(count * 0.6);
+      var layer = document.createElement('div'); layer.className = 'bokeh'; layer.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < count; i++) {
+        var b = document.createElement('i'), size = 14 + Math.random() * 70, c = COLORS[i % COLORS.length];
+        b.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;' +
+          'background:radial-gradient(circle, ' + c + ' 0%, ' + c + '55 40%, transparent 70%);' +
+          '--o:' + (0.35 + Math.random() * 0.45).toFixed(2) + ';animation-duration:' + (7 + Math.random() * 9).toFixed(1) + 's;animation-delay:-' + (Math.random() * 10).toFixed(1) + 's';
+        layer.appendChild(b);
+      }
+      host.insertBefore(layer, host.firstChild);
+    }
+
+    var hosts = document.querySelectorAll('[data-garland]');
+    hosts.forEach(drawGarland);
+    document.querySelectorAll('[data-bokeh]').forEach(addBokeh);
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { hosts.forEach(drawGarland); }, 200); });
+
+    // Two big rockets on page load: they launch from the bottom corners, cross, burst once, and that's it
+    var cv = document.querySelector('.hero .fireworks');
+    if (!cv || reduce) return;
+    var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+    var W = cv.width, H = cv.height, small = window.innerWidth < 600, parts = [], trail = [], flashes = [];
+    var size = small ? 1 : 1.35;
+    function rocket(fromX, toX, toY, delay, colors) {
+      return { x: W * fromX, y: H + 20 * dpr, sx: W * fromX, sy: H + 20 * dpr, tx: W * toX, ty: H * toY, t: 0, delay: delay, done: false, colors: colors };
+    }
+    var rockets = [
+      rocket(0.08, 0.68, small ? 0.2 : 0.22, 0, ['#FFD34D', '#FF4FA3', '#FFF3B0']),
+      rocket(0.92, 0.32, small ? 0.15 : 0.17, 220, ['#3FE0FF', '#B57BFF', '#7CFF6B'])
+    ];
+
+    function burst(x, y, colors) {
+      [[colors[0], 1], [colors[1], 0.7], [colors[2], 0.42]].forEach(function (r) {
+        var n = small ? 60 : 80;
+        for (var i = 0; i < n; i++) {
+          var a = (Math.PI * 2 * i) / n + Math.random() * 0.05, v = (6.4 * r[1] * size + Math.random() * 0.7) * dpr;
+          parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.0058 + Math.random() * 0.0025, c: r[0], size: 3.2 });
+        }
+      });
+      for (var j = 0; j < 90; j++) {
+        var a2 = Math.random() * Math.PI * 2, v2 = Math.random() * 5.5 * size * dpr;
+        parts.push({ x: x, y: y, vx: Math.cos(a2) * v2, vy: Math.sin(a2) * v2, life: 1, decay: 0.0042 + Math.random() * 0.003, c: '#FFF3B0', size: 1.8, glitter: true });
+      }
+      flashes.push({ x: x, y: y, f: 1 });
+    }
+
+    var t0 = null;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+
+      rockets.forEach(function (r) {
+        if (r.done || now - t0 < r.delay) return;
+        r.t = Math.min(1, r.t + 0.018);
+        var e = 1 - Math.pow(1 - r.t, 2.2);                       // fast launch, slowing near the top
+        var px = r.x, py = r.y;
+        r.x = r.sx + (r.tx - r.sx) * e;
+        r.y = r.sy + (r.ty - r.sy) * e + Math.sin(e * Math.PI) * -18 * dpr;
+        var dx = r.x - px, dy = r.y - py;
+        for (var k = 0; k < 5; k++) trail.push({ x: r.x - dx * Math.random() + (Math.random() - 0.5) * 6 * dpr, y: r.y - dy * Math.random() + 6 * dpr,
+          vx: -dx * 0.05 + (Math.random() - 0.5) * 1.2 * dpr, vy: (0.8 + Math.random() * 1.6) * dpr, life: 1, c: k % 2 ? '#FFB347' : '#FFF3B0', size: 2.8 * size });
+        ctx.globalAlpha = 0.4; ctx.fillStyle = r.colors[0];
+        ctx.beginPath(); ctx.arc(r.x, r.y, 16 * size * dpr, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#FFFBEA';
+        ctx.beginPath(); ctx.arc(r.x, r.y, 5 * size * dpr, 0, 6.283); ctx.fill();
+        if (r.t >= 1) { r.done = true; burst(r.x, r.y, r.colors); }
+      });
+
+      for (var i = trail.length - 1; i >= 0; i--) {
+        var p = trail[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+        if (p.life <= 0) { trail.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life * 0.85; ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * dpr * p.life + 0.5, 0, 6.283); ctx.fill();
+      }
+
+      flashes.forEach(function (fl) {
+        if (fl.f <= 0) return;
+        var R = 220 * size * dpr, g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, R);
+        g.addColorStop(0, 'rgba(255,240,200,' + (0.6 * fl.f) + ')'); g.addColorStop(1, 'rgba(255,200,120,0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(fl.x - R, fl.y - R, R * 2, R * 2);
+        fl.f -= 0.045;
+      });
+
+      for (var m = parts.length - 1; m >= 0; m--) {
+        var q = parts[m];
+        q.x += q.vx; q.y += q.vy; q.vx *= 0.976; q.vy = q.vy * 0.976 + (q.glitter ? 0.022 : 0.05) * dpr; q.life -= q.decay;
+        if (q.life <= 0) { parts.splice(m, 1); continue; }
+        var tw = q.glitter ? (Math.random() > 0.5 ? 1 : 0.25) : 1;
+        ctx.globalAlpha = q.life * tw; ctx.fillStyle = q.c;
+        ctx.beginPath(); ctx.arc(q.x, q.y, q.size * dpr, 0, 6.283); ctx.fill();
+        if (!q.glitter) { ctx.globalAlpha = q.life * 0.22; ctx.beginPath(); ctx.arc(q.x, q.y, q.size * 3 * dpr, 0, 6.283); ctx.fill(); }
+      }
+
+      var live = rockets.some(function (r) { return !r.done; }) || parts.length || trail.length || flashes.some(function (f) { return f.f > 0; });
+      if (!live) { cv.remove(); return; }
+      requestAnimationFrame(frame);
+    }
+    setTimeout(function () { requestAnimationFrame(frame); }, 450);
+  })();
+  </script>
 </body>
 </html>
