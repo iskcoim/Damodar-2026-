@@ -33,16 +33,16 @@ const ensureTable = () => ready || (ready = (async () => {
   await sql.query(`alter table ${TABLE} add column if not exists session_id text, add column if not exists contact_id text,
      add column if not exists receipt_id text, add column if not exists payment_id text,
      add column if not exists paid_at timestamptz, add column if not exists failure_reason text,
-     add column if not exists seats integer not null default 1`);
+     add column if not exists seats integer not null default 1, add column if not exists participants text`);
 })().catch((err) => { ready = null; throw err; }));
 
 async function insert(row) {
   if (!sql) { memory.unshift({ ...row, created_at: new Date().toISOString() }); return; }
   await ensureTable();
   await sql.query(
-    `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, seats, reference, status)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-    [row.festival, row.ticket, row.scheme_id, row.name, row.phone, row.email, row.amount, row.seats, row.reference, row.status],
+    `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, seats, participants, reference, status)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [row.festival, row.ticket, row.scheme_id, row.name, row.phone, row.email, row.amount, row.seats, row.participants, row.reference, row.status],
   );
 }
 
@@ -217,6 +217,10 @@ module.exports = async function handler(req, res) {
     if (!ticket) return res.status(400).json({ error: 'Please choose a pass.' });
 
     const seats = Math.min(10, Math.max(1, Math.floor(Number(body.seats) || 1)));
+    // Names of everyone attending, the booker first. Kept short and free of links.
+    const names = (Array.isArray(body.participants) ? body.participants : [])
+      .slice(0, seats).map((n) => clean(n, 80)).filter((n) => n && !hasLink(n));
+    const participants = names.length ? names.join('; ') : null;
     const amount = ticket.price * seats;
 
     const mobile = phone.replace(/\D/g, '').slice(-10);
@@ -225,7 +229,7 @@ module.exports = async function handler(req, res) {
     }
 
     const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-    const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, reference, status: 'created' };
+    const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, participants, reference, status: 'created' };
     await insert(row).catch((err) => console.error(`NY27 ${reference} could not be saved:`, err.message));
 
     let checkout = null;

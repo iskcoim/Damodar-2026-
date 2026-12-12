@@ -158,11 +158,11 @@
     // Table
     const thead = `<thead><tr>
       <th>#</th><th>Reference</th><th>Name</th><th>Phone</th><th>Email</th>
-      <th>Ticket</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Registered</th>
+      <th>Ticket</th><th>People</th><th>Participants</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Registered</th>
     </tr></thead>`;
 
     const tbody = rows.length === 0
-      ? `<tbody><tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">No records found.</td></tr></tbody>`
+      ? `<tbody><tr><td colspan="12" style="text-align:center;color:var(--muted);padding:32px">No records found.</td></tr></tbody>`
       : `<tbody>${rows.map((r, i) => `<tr>
           <td>${rows.length - i}</td>
           <td><code style="font-size:0.8rem">${esc(r.reference)}</code></td>
@@ -170,6 +170,8 @@
           <td>${esc(r.phone)}</td>
           <td class="wrap">${esc(r.email || '—')}</td>
           <td>${ticketBadge(r.ticket)}</td>
+          <td>${esc(r.seats || 1)}</td>
+          <td class="wrap">${esc(r.participants || '—')}</td>
           <td>₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
           <td>${pill(r.status)}</td>
           <td style="font-size:0.8rem;color:var(--green)">${esc(r.receipt_id || '—')}</td>
@@ -185,7 +187,7 @@
 
   $('exportCSV').addEventListener('click', () => {
     const rows = filtered();
-    const header = ['#', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'Amount', 'Status', 'Receipt', 'Registered (IST)'];
+    const header = ['#', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'People', 'Participants', 'Amount', 'Status', 'Receipt', 'Registered (IST)'];
     const csvRows = rows.map((r, i) => [
       rows.length - i,
       r.reference,
@@ -193,6 +195,8 @@
       r.phone,
       r.email || '',
       /dinner/i.test(r.ticket) ? 'Entry + Dinner' : 'Entry Pass',
+      r.seats || 1,
+      r.participants || '',
       r.amount,
       r.status,
       r.receipt_id || '',

@@ -8,7 +8,7 @@
   <link rel="icon" href="/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --cream:  #FFF8EE;
@@ -19,8 +19,8 @@
       --mid:    #5C3010;
       --muted:  #8B6040;
       --border: rgba(200,135,26,0.2);
-      --fh: 'Cormorant Garamond', serif;
-      --fb: 'Lato', sans-serif;
+      --fh: 'Poppins', sans-serif;
+      --fb: 'Poppins', sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: var(--fb); background: var(--cream); color: var(--dark); min-height: 100vh; display: flex; flex-direction: column; }
@@ -80,18 +80,13 @@
 
     [hidden] { display: none !important; }
     footer { padding: 24px; text-align: center; font-family: var(--fb); font-size: 0.82rem; color: var(--muted); border-top: 1px solid rgba(200,135,26,0.1); }
+    .ty-logo { display: block; width: 110px; margin: 28px auto 0; }
+    .ty-logo img { width: 100%; height: auto; display: block; }
   </style>
 </head>
 <body>
 
-  <header class="page-head">
-    <a class="back-link" href="/newyear2027">← Event page</a>
-    <div class="page-head-brand">
-      <img src="/logo.jpg" alt="ISKCON Coimbatore">
-      <span>ISKCON Coimbatore</span>
-    </div>
-    <div style="width:100px"></div>
-  </header>
+  <a href="/newyear2027" class="ty-logo"><img src="/logo.jpg" alt="ISKCON" width="1000" height="924"></a>
 
   <main>
     <div class="card">
@@ -120,7 +115,7 @@
   </main>
 
   <footer>
-    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919791002556">+91 97910 02556</a></p>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
   </footer>
 
   <script>

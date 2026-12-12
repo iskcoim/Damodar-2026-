@@ -8,7 +8,7 @@
   <link rel="icon" href="/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --cream:  #FFF8EE;
@@ -20,8 +20,8 @@
       --mid:    #5C3010;
       --muted:  #8B6040;
       --border: rgba(200,135,26,0.2);
-      --fh: 'Cormorant Garamond', serif;
-      --fb: 'Lato', sans-serif;
+      --fh: 'Poppins', sans-serif;
+      --fb: 'Poppins', sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -193,254 +193,318 @@
 
     footer { padding: 28px 24px; text-align: center; border-top: 1px solid rgba(200,135,26,0.1); font-family: var(--fb); font-size: 0.82rem; color: var(--muted); }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+    /* ── STEPS ── */
+    .band-logo { display: block; width: 220px; max-width: 64vw; height: auto; margin: 0 auto 18px; }
+    .stepper { display: flex; list-style: none; gap: 6px; margin-bottom: 24px; }
+    .stepper li { flex: 1; display: flex; align-items: center; gap: 8px; border-top: 3px solid #EADFCF; padding-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .stepper li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #EADFCF; color: #fff; font-size: 0.72rem; }
+    .stepper li.on { border-color: var(--amber); color: var(--dark); }
+    .stepper li.on span { background: var(--amber); }
+    .step-title { font-family: var(--fh); font-size: 1.7rem; font-weight: 600; color: var(--dark); line-height: 1.2; }
+    .step-sub { font-size: 0.85rem; color: var(--muted); margin: 2px 0 18px; }
+    .ticket-picker { grid-template-columns: 1fr 1fr !important; margin-bottom: 20px; }
+    .ticket-opt-label { align-items: center; text-align: center; padding: 24px 12px 20px; height: 100%; }
+    .to-emoji { font-size: 1.8rem; margin-bottom: 6px; }
+    .to-name { font-size: 1.05rem; margin-bottom: 10px; }
+    .to-price { font-size: 1.8rem; }
+    .chosen-pass { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--cream2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-weight: 700; font-size: 0.9rem; color: var(--dark); }
+    .link-btn { border: 0; background: none; color: var(--saffron); font: 700 0.85rem var(--fb); text-decoration: underline; cursor: pointer; }
+    .req { color: rgba(239,68,68,0.8); }
+    .opt { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); }
+    .counter-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .people { display: grid; gap: 0; }
+    .person span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(200,135,26,0.85); }
+    #lookupState.busy { color: var(--muted); }
+    #lookupState.found { color: #15803D; font-weight: 700; }
+    .form-err { margin: 0 0 14px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) { .to-name { font-size: 0.95rem; } .to-price { font-size: 1.5rem; } .step-title { font-size: 1.45rem; } }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="page-head">
-    <a class="back-link" href="/newyear2027">← Back</a>
-    <div class="page-head-brand">
-      <img src="/logo.jpg" alt="ISKCON Coimbatore">
-      <span>ISKCON Coimbatore</span>
-    </div>
-    <div style="width:80px"></div>
-  </header>
-
-  <!-- BAND -->
+  <!-- BAND WITH LOGO -->
   <div class="band">
     <div class="wrap-sm" style="text-align:center">
+      <a href="/newyear2027"><img class="band-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334"></a>
       <p class="band-eye">31 December 2026 · Kovai Chandra Open Ground</p>
       <h1 class="band-title">Welcome 2027 with Krishna</h1>
       <p class="band-sub">Register for the Grand Spiritual New Year Celebration</p>
     </div>
   </div>
 
-  <!-- REGISTER FORM -->
   <section class="s-register">
     <div class="wrap-sm">
+      <ol class="stepper" aria-label="Progress">
+        <li class="on" data-mark="1"><span>1</span>Pass</li>
+        <li data-mark="2"><span>2</span>Details</li>
+        <li data-mark="3"><span>3</span>Pay</li>
+      </ol>
 
-      <p class="section-label" style="margin-top:4px">Step 1 — Choose Your Pass</p>
-
-      <!-- Ticket Picker -->
-      <div class="ticket-picker" id="ticketPicker">
-
-        <label class="ticket-opt">
-          <input type="radio" name="ticket" value="nyc" id="ticketNyc">
-          <div class="ticket-opt-label">
-            <div class="to-name">Entry Pass</div>
-            <div class="to-desc">Full evening — kirtan, performances, discourse &amp; countdown</div>
-            <div class="to-price">₹199</div>
-            <div class="to-price-label">per person</div>
-          </div>
-          <div class="to-check">
-            <svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg>
-          </div>
-        </label>
-
-        <label class="ticket-opt">
-          <input type="radio" name="ticket" value="nyd" id="ticketNyd">
-          <div class="ticket-opt-label">
-            <div class="to-name">Entry + Dinner</div>
-            <div class="to-desc">Full evening + Special Prasadam Dinner &amp; countdown</div>
-            <div class="to-price">₹499</div>
-            <div class="to-price-label">per person</div>
-          </div>
-          <div class="to-check">
-            <svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg>
-          </div>
-        </label>
-
-      </div>
-      <span class="err" id="ticketErr" style="font-family:var(--fb);font-size:0.75rem;color:rgba(220,38,38,0.9);display:none;margin-bottom:16px"></span>
-
-      <p class="section-label" style="margin-top:4px">Step 2 — Your Details</p>
-
-      <div class="form-card">
-        <div class="ff">
-          <label>Mobile Number <span style="color:rgba(239,68,68,0.8)">*</span></label>
-          <input type="tel" id="regMobile" placeholder="10-digit mobile number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
-          <span class="err" id="mobileErr"></span>
-          <span id="lookupState"></span>
+      <!-- STEP 1: PASS -->
+      <div class="step" id="step1">
+        <h2 class="step-title">Choose your pass</h2>
+        <p class="step-sub">Per person. Everyone aged 5 and above needs a pass.</p>
+        <div class="ticket-picker">
+          <label class="ticket-opt">
+            <input type="radio" name="ticket" value="nyc" id="ticketNyc">
+            <div class="ticket-opt-label">
+              <div class="to-emoji">🎟️</div>
+              <div class="to-name">Event Entry Pass</div>
+              <div class="to-price">₹199</div>
+            </div>
+            <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
+          </label>
+          <label class="ticket-opt">
+            <input type="radio" name="ticket" value="nyd" id="ticketNyd">
+            <div class="ticket-opt-label">
+              <div class="to-emoji">🍽️</div>
+              <div class="to-name">Entry Pass + Dinner Coupon</div>
+              <div class="to-price">₹499</div>
+            </div>
+            <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
+          </label>
         </div>
-        <div class="ff">
-          <label>Full Name <span style="color:rgba(239,68,68,0.8)">*</span></label>
-          <input type="text" id="regName" placeholder="Your full name" maxlength="120">
-          <div id="whoChips"></div>
-          <span class="err" id="nameErr"></span>
-        </div>
-        <div class="ff">
-          <label>Number of Seats <span style="color:rgba(239,68,68,0.8)">*</span></label>
-          <div class="seats-stepper">
-            <button type="button" class="seats-btn" id="seatsDown" onclick="adjustSeats(-1)" disabled>−</button>
-            <div class="seats-val" id="seatsDisplay">1</div>
-            <button type="button" class="seats-btn" id="seatsUp" onclick="adjustSeats(1)">+</button>
-          </div>
-          <span class="hint" style="margin-top:4px">Maximum 10 seats per booking.</span>
-        </div>
-        <div class="ff">
-          <label>Email Address</label>
-          <input type="email" id="regEmail" placeholder="your@email.com">
-          <span class="hint">Confirmation will be sent to your email if provided.</span>
-        </div>
-        <input type="text" name="website" id="regHp" class="hp" tabindex="-1" autocomplete="off">
-        <p class="form-err" id="regErr"></p>
-        <div class="total-box" id="totalBox">
-          <div>
-            <div class="total-label">Total Amount</div>
-            <div class="total-breakdown" id="totalBreakdown">1 seat × ₹199</div>
-          </div>
-          <div class="total-amount" id="totalAmount">₹199</div>
-        </div>
-        <button class="btn-primary" id="regSubmitBtn" onclick="submitRegistration()">Pay ₹199 &amp; Register</button>
-        <div class="trust-row">
-          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-          Secure payment via ISKCON gateway
-        </div>
+        <p class="form-err" id="ticketErr"></p>
+        <button class="btn-primary" type="button" id="toStep2">Continue</button>
       </div>
 
+      <!-- STEP 2: DETAILS AND PARTICIPANTS -->
+      <div class="step" id="step2" hidden>
+        <div class="chosen-pass">
+          <span id="chosenName"></span>
+          <button type="button" class="link-btn" id="changePass">Change</button>
+        </div>
+        <div class="form-card">
+          <div class="ff">
+            <label for="regMobile">Mobile number <span class="req">*</span></label>
+            <input type="tel" id="regMobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
+            <span id="lookupState"></span>
+            <div id="whoChips"></div>
+            <span class="err" id="mobileErr"></span>
+          </div>
+          <div class="ff">
+            <label for="regName">Your full name <span class="req">*</span></label>
+            <input type="text" id="regName" autocomplete="name" placeholder="Your full name" maxlength="120">
+            <span class="err" id="nameErr"></span>
+          </div>
+          <div class="ff">
+            <label for="regEmail">Email <span class="opt">(optional)</span></label>
+            <input type="email" id="regEmail" autocomplete="email" placeholder="your@email.com">
+          </div>
+
+          <div class="ff">
+            <label>Number of people</label>
+            <div class="counter-row">
+              <div class="seats-stepper">
+                <button type="button" class="seats-btn" id="seatsDown" aria-label="One person fewer" disabled>−</button>
+                <div class="seats-val" id="seatsDisplay" aria-live="polite">1</div>
+                <button type="button" class="seats-btn" id="seatsUp" aria-label="One more person">+</button>
+              </div>
+              <span class="hint">Including you · up to 10</span>
+            </div>
+          </div>
+          <div id="peopleList" class="people"></div>
+
+          <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="total-box">
+            <div>
+              <div class="total-label">Total</div>
+              <div class="total-breakdown" id="totalBreakdown"></div>
+            </div>
+            <div class="total-amount" id="totalAmount"></div>
+          </div>
+          <p class="form-err" id="regErr"></p>
+          <button class="btn-primary" type="button" id="regSubmitBtn">Pay &amp; Register</button>
+          <div class="trust-row">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            Secure payment by Razorpay · receipt on WhatsApp
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <footer>
-    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919791002556">+91 97910 02556</a></p>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
   </footer>
 
   <script>
-    const PRICES = { nyc: 199, nyd: 499 };
-    let seats = 1;
-
-    function getTicketPrice() {
-      const t = document.querySelector('input[name="ticket"]:checked');
-      return t ? (PRICES[t.value] || 199) : 199;
-    }
-
-    function updateTotal() {
-      const price = getTicketPrice();
-      const total = seats * price;
-      const label = seats === 1 ? '1 seat' : seats + ' seats';
-      document.getElementById('seatsDisplay').textContent = seats;
-      document.getElementById('totalBreakdown').textContent = label + ' × ₹' + price.toLocaleString('en-IN');
-      document.getElementById('totalAmount').textContent = '₹' + total.toLocaleString('en-IN');
-      document.getElementById('regSubmitBtn').textContent = 'Pay ₹' + total.toLocaleString('en-IN') + ' & Register';
-      document.getElementById('seatsDown').disabled = seats <= 1;
-      document.getElementById('seatsUp').disabled = seats >= 10;
-    }
-
-    function adjustSeats(delta) {
-      seats = Math.min(10, Math.max(1, seats + delta));
-      updateTotal();
-    }
-
-    // Pre-select ticket from URL ?ticket=nyc|nyd
     (function () {
-      const p = new URLSearchParams(location.search).get('ticket');
-      if (p === 'nyc') document.getElementById('ticketNyc').checked = true;
-      if (p === 'nyd') document.getElementById('ticketNyd').checked = true;
-      updateTotal();
-      // Update total when ticket changes
-      document.querySelectorAll('input[name="ticket"]').forEach(r => r.addEventListener('change', updateTotal));
-    })();
+      'use strict';
+      const PASSES = { nyc: { name: 'Event Entry Pass', price: 199 }, nyd: { name: 'Entry Pass + Dinner Coupon', price: 499 } };
+      const $ = (id) => document.getElementById(id);
+      const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+      let seats = 1;
+      let extraNames = [];
 
-    // Name lookup from phone
-    (function () {
-      const mobile = document.getElementById('regMobile');
-      const state  = document.getElementById('lookupState');
-      const chips  = document.getElementById('whoChips');
-      const name   = document.getElementById('regName');
-      let last = '', timer = null;
+      const pass = () => { const t = document.querySelector('input[name="ticket"]:checked'); return t ? t.value : ''; };
 
-      function setChips(names) {
-        chips.innerHTML = '';
-        names.forEach((n) => {
-          const btn = document.createElement('button');
-          btn.type = 'button'; btn.className = 'chip'; btn.textContent = n;
-          btn.onclick = () => { name.value = n; chips.innerHTML = ''; state.style.display = 'none'; };
-          chips.append(btn);
-        });
+      function show(n) {
+        $('step1').hidden = n !== 1;
+        $('step2').hidden = n !== 2;
+        document.querySelectorAll('.stepper li').forEach((li) => li.classList.toggle('on', Number(li.dataset.mark) <= n));
+        document.querySelector('.stepper').scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (n === 2) {
+          $('chosenName').textContent = PASSES[pass()].name + ' · ' + inr(PASSES[pass()].price) + ' per person';
+          updateTotal();
+          if (!$('regMobile').value) setTimeout(() => $('regMobile').focus(), 60);
+        }
       }
 
-      async function lookup(phone) {
-        if (phone === last) return;
-        last = phone;
-        state.style.display = 'block'; state.style.color = 'var(--muted)'; state.textContent = 'Looking up…';
-        chips.innerHTML = '';
-        try {
-          const r = await fetch('/api/newyear2027', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'lookup', phone }) });
-          const d = await r.json();
-          if (d.names && d.names.length) {
-            state.textContent = 'Is this you?'; setChips(d.names);
+      // Step 1
+      const fromUrl = new URLSearchParams(location.search).get('ticket');
+      if (PASSES[fromUrl]) document.querySelector('input[value="' + fromUrl + '"]').checked = true;
+      $('toStep2').addEventListener('click', () => {
+        if (!pass()) { $('ticketErr').textContent = 'Please choose a pass.'; $('ticketErr').style.display = 'block'; return; }
+        $('ticketErr').style.display = 'none';
+        show(2);
+      });
+      document.querySelectorAll('input[name="ticket"]').forEach((r) => r.addEventListener('change', () => { $('ticketErr').style.display = 'none'; }));
+      $('changePass').addEventListener('click', () => show(1));
+
+      // People counter: the booker is person 1; each extra person gets a name box
+      function renderPeople() {
+        const list = $('peopleList');
+        list.replaceChildren();
+        for (let i = 0; i < seats - 1; i++) {
+          const row = document.createElement('label');
+          row.className = 'ff person';
+          const tag = document.createElement('span');
+          tag.textContent = 'Person ' + (i + 2) + ' name';
+          const input = document.createElement('input');
+          input.type = 'text'; input.maxLength = 80; input.placeholder = 'Full name';
+          input.value = extraNames[i] || '';
+          input.addEventListener('input', () => { extraNames[i] = input.value; });
+          row.append(tag, input);
+          list.append(row);
+        }
+      }
+      function updateTotal() {
+        const price = pass() ? PASSES[pass()].price : 0;
+        $('seatsDisplay').textContent = seats;
+        $('seatsDown').disabled = seats <= 1;
+        $('seatsUp').disabled = seats >= 10;
+        $('totalBreakdown').textContent = (seats === 1 ? '1 person' : seats + ' people') + ' × ' + inr(price);
+        $('totalAmount').textContent = inr(price * seats);
+        $('regSubmitBtn').textContent = 'Pay ' + inr(price * seats) + ' & Register';
+      }
+      function setSeats(n) {
+        seats = Math.min(10, Math.max(1, n));
+        renderPeople(); updateTotal();
+        if (n > 1) { const last = $('peopleList').lastElementChild; if (last) last.querySelector('input').focus(); }
+      }
+      $('seatsDown').addEventListener('click', () => setSeats(seats - 1));
+      $('seatsUp').addEventListener('click', () => setSeats(seats + 1));
+
+      // Mobile first: names on the temple's records fill in
+      (function () {
+        const mobile = $('regMobile'); const state = $('lookupState'); const chips = $('whoChips'); const name = $('regName');
+        let last = '', timer = null, autofilled = false;
+        name.addEventListener('input', () => { autofilled = false; });
+        async function lookup(phone) {
+          if (phone === last) return;
+          last = phone;
+          state.style.display = 'block'; state.className = 'busy'; state.textContent = 'Checking our records…';
+          chips.replaceChildren();
+          let names = [];
+          try {
+            const r = await fetch('/api/newyear2027', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'lookup', phone }) });
+            names = (await r.json()).names || [];
+          } catch (_) {}
+          if (mobile.value !== phone) return;
+          if (autofilled) name.value = '';
+          autofilled = names.length > 0;
+          if (names.length === 1) {
+            name.value = names[0];
+            state.className = 'found'; state.textContent = 'Hare Krishna, ' + names[0].split(' ')[0] + '! Welcome back.';
+          } else if (names.length > 1) {
+            name.value = names[0];
+            state.className = 'found'; state.textContent = 'Who is booking?';
+            names.forEach((n) => {
+              const b = document.createElement('button');
+              b.type = 'button'; b.className = 'chip'; b.textContent = n;
+              b.addEventListener('click', () => { name.value = n; });
+              chips.append(b);
+            });
           } else {
             state.style.display = 'none';
+            if (!name.value) name.focus();
           }
-        } catch { state.style.display = 'none'; }
-      }
-
-      mobile.addEventListener('input', () => {
-        clearTimeout(timer);
-        chips.innerHTML = ''; state.style.display = 'none';
-        const v = mobile.value.replace(/\D/g, '');
-        if (v.length === 10 && /^[6-9]/.test(v)) timer = setTimeout(() => lookup(v), 400);
-      });
-      mobile.addEventListener('blur', () => {
-        const v = mobile.value.replace(/\D/g, '');
-        if (v.length === 10 && /^[6-9]/.test(v)) lookup(v);
-      });
-    })();
-
-    async function submitRegistration() {
-      if (document.getElementById('regHp').value) return;
-
-      const ticket = document.querySelector('input[name="ticket"]:checked');
-      const mobile = document.getElementById('regMobile').value.trim();
-      const name   = document.getElementById('regName').value.trim();
-      const email  = document.getElementById('regEmail').value.trim();
-
-      // Clear errors
-      ['ticketErr','mobileErr','nameErr'].forEach(id => {
-        const e = document.getElementById(id); e.textContent = ''; e.style.display = 'none';
-      });
-      document.getElementById('regErr').style.display = 'none';
-
-      let ok = true;
-      if (!ticket) {
-        const e = document.getElementById('ticketErr'); e.textContent = 'Please choose a pass.'; e.style.display = 'block'; ok = false;
-      }
-      if (name.length < 2) {
-        const e = document.getElementById('nameErr'); e.textContent = 'Please enter your full name.'; e.style.display = 'block'; ok = false;
-      }
-      if (!/^[6-9]\d{9}$/.test(mobile)) {
-        const e = document.getElementById('mobileErr'); e.textContent = 'Please enter a valid 10-digit mobile number.'; e.style.display = 'block'; ok = false;
-      }
-      if (!ok) return;
-
-      const btn = document.getElementById('regSubmitBtn');
-      const total = seats * getTicketPrice();
-      btn.disabled = true; btn.textContent = 'Processing…';
-
-      try {
-        const res = await fetch('/api/newyear2027', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ticket: ticket.value, name, phone: mobile, email, seats, website: '' }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
-
-        // Save reference locally for the thank-you page
-        try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
-
-        if (data.checkout && data.checkout.url) {
-          window.location.href = data.checkout.url;
-        } else {
-          window.location.href = '/newyear2027/thankyou?ref=' + encodeURIComponent(data.reference);
         }
-      } catch (err) {
-        const errEl = document.getElementById('regErr');
-        errEl.style.display = 'block'; errEl.textContent = err.message || 'Something went wrong. Please try again.';
-        btn.disabled = false; updateTotal();
+        mobile.addEventListener('input', () => {
+          mobile.value = mobile.value.replace(/\D/g, '').slice(0, 10);
+          clearTimeout(timer); $('mobileErr').style.display = 'none';
+          if (/^[6-9]\d{9}$/.test(mobile.value)) timer = setTimeout(() => lookup(mobile.value), 300);
+        });
+      })();
+
+      // Payment: open Razorpay with the gateway's checkout object, exactly as given
+      function loadRazorpay() {
+        return new Promise((res) => {
+          if (window.Razorpay) return res(true);
+          const sc = document.createElement('script');
+          sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          sc.onload = () => res(true); sc.onerror = () => res(false);
+          document.body.appendChild(sc);
+        });
       }
-    }
+      function err(id, msg) { const e = $(id); e.textContent = msg; e.style.display = 'block'; }
+
+      $('regSubmitBtn').addEventListener('click', async () => {
+        if ($('regHp').value) return;
+        const mobile = $('regMobile').value.trim();
+        const name = $('regName').value.trim();
+        const email = $('regEmail').value.trim();
+        ['mobileErr', 'nameErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
+        let ok = true;
+        if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
+        if (name.length < 2) { err('nameErr', 'Please enter your full name.'); ok = false; }
+        if (!ok) return;
+        const participants = [name, ...extraNames.slice(0, seats - 1).map((n) => (n || '').trim())];
+
+        const btn = $('regSubmitBtn');
+        btn.disabled = true; btn.textContent = 'Opening secure payment…';
+        try {
+          const loaded = await loadRazorpay();
+          const res = await fetch('/api/newyear2027', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ticket: pass(), name, phone: mobile, email, seats, participants, website: '' }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
+          try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
+          if (data.checkout && data.checkout.url && !data.checkout.key_id) {
+            window.location.href = data.checkout.url;
+          } else if (data.checkout && loaded && window.Razorpay) {
+            document.querySelectorAll('.stepper li').forEach((li) => li.classList.add('on'));
+            const { key_id, ...rest } = data.checkout;
+            new window.Razorpay({
+              ...rest,
+              key: key_id,
+              theme: { color: '#C8871A' },
+              modal: {
+                ondismiss: () => {
+                  btn.disabled = false; updateTotal();
+                  err('regErr', 'Payment was not completed. Your booking (ref ' + data.reference + ') is saved — tap Pay again to finish.');
+                },
+              },
+            }).open();
+          } else {
+            // The booking is saved, but online payment could not start
+            window.location.href = '/newyear2027/thankyou';
+          }
+        } catch (e) {
+          err('regErr', e.message || 'Something went wrong. Please try again.');
+          btn.disabled = false; updateTotal();
+        }
+      });
+
+      show(pass() ? 1 : 1);
+      updateTotal();
+    })();
   </script>
 </body>
 </html>

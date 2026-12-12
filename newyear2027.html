@@ -13,7 +13,7 @@
   <link rel="icon" href="/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --night:   #040810;
@@ -28,8 +28,8 @@
       --white:   #FFFFFF;
       --muted:   rgba(255,255,255,0.58);
       --border:  rgba(255,215,0,0.22);
-      --fh: 'Cormorant Garamond', serif;
-      --fb: 'Lato', sans-serif;
+      --fh: 'Poppins', sans-serif;
+      --fb: 'Poppins', sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -316,6 +316,67 @@
       font-family: var(--fb); font-size: 0.9rem; color: var(--white); line-height: 1.4;
     }
 
+    /* ── LOGO AND THE ONE BUTTON ── */
+    .hero { padding-top: 32px; }
+    .hero-logo { display: block; width: 280px; max-width: 72vw; height: auto; margin: 0 auto 26px; filter: drop-shadow(0 4px 18px rgba(0,0,0,0.6)); }
+    .btn-register { padding: 16px 44px; font-size: 1rem; }
+    .ticket-card { padding-bottom: 24px; }
+    .ticket-card .ticket-price-row { margin-bottom: 0; }
+
+    /* ── PHOTO HERO ── */
+    .hero { background: linear-gradient(180deg, rgba(4,8,16,0.30) 0%, rgba(4,8,16,0.22) 30%, rgba(13,5,32,0.55) 70%, #060A1E 100%), url(/newyear/hero-desktop.webp) center 40% / cover no-repeat; }
+    @media (max-width: 700px) {
+      .hero { background: linear-gradient(180deg, rgba(4,8,16,0.32) 0%, rgba(4,8,16,0.25) 35%, rgba(13,5,32,0.62) 72%, #060A1E 100%), url(/newyear/hero-phone.webp) center 30% / cover no-repeat; }
+    }
+    /* Readable hero: a dark band behind the words, solid colours, Poppins */
+    .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 75% 55% at 50% 52%, rgba(4,6,18,0.72) 0%, rgba(4,6,18,0.45) 55%, transparent 100%); }
+    .hero-inner { z-index: 2; }
+    .hero-logo { filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9)) drop-shadow(0 0 22px rgba(0,0,0,0.7)) brightness(1.15); }
+    .hero-eyebrow { background: rgba(4,6,18,0.7); -webkit-text-fill-color: #FFD966; color: #FFD966; border-color: rgba(255,215,0,0.55); letter-spacing: 0.22em; font-weight: 600; }
+    .hero-title { font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; text-shadow: 0 3px 18px rgba(0,0,0,0.85), 0 1px 3px rgba(0,0,0,0.9); font-size: clamp(2.6rem, 7vw, 5.4rem); }
+    .hero-title span { background: none; -webkit-text-fill-color: #FFC233; color: #FFC233; }
+    .hero-sub { color: rgba(255,255,255,0.92); font-weight: 400; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+    .hero-meta, .hero-meta * { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+    @media (max-width: 480px) { .hero-title { font-size: 2.35rem; } .hero-sub { font-size: 0.95rem; } }
+
+    /* ── SIMPLE PASS CARDS ── */
+    .ticket-grid { grid-template-columns: 1fr 1fr; max-width: 640px; gap: 14px; }
+    @media (max-width: 580px) { .ticket-grid { grid-template-columns: 1fr 1fr; max-width: none; gap: 10px; } }
+    .ticket-card { align-items: center; text-align: center; padding: 30px 20px 22px; }
+    .ticket-card .ticket-emoji { margin-bottom: 8px; }
+    .ticket-card .ticket-name { font-size: 1.35rem; margin-bottom: 14px; }
+    .ticket-card .ticket-price-row { justify-content: center; margin-bottom: 16px; }
+    .ticket-card .ticket-btn { width: 100%; }
+    .ticket-card.featured::before { top: 10px; right: 50%; transform: translateX(50%); }
+    @media (max-width: 580px) {
+      .ticket-card { padding: 30px 10px 14px; border-radius: 18px; }
+      .ticket-card .ticket-emoji { font-size: 1.6rem; }
+      .ticket-card .ticket-name { font-size: 1.05rem; margin-bottom: 10px; }
+      .ticket-card .ticket-price { font-size: 1.9rem; }
+      .ticket-card .ticket-btn { padding: 11px 8px; font-size: 0.8rem; }
+    }
+
+    /* ── PHOTO GALLERIES ── */
+    .s-gallery { padding: 72px 0; background: linear-gradient(180deg, #060A1E 0%, #12062E 100%); }
+    .s-gallery.alt { background: linear-gradient(180deg, #12062E 0%, #080D28 100%); }
+    .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; grid-auto-flow: dense; gap: 12px; }
+    .gallery figure { position: relative; overflow: hidden; border-radius: 16px; margin: 0; background: #0A0D2E; }
+    .gallery figure.big { grid-column: span 2; grid-row: span 2; }
+    .gallery figure.wide { grid-column: span 2; }
+    .gallery figure.tall { grid-row: span 2; }
+    .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+    .gallery figure:hover img { transform: scale(1.05); }
+    .gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; font-family: var(--fb); font-size: 0.78rem; font-weight: 700; color: #fff; background: linear-gradient(to top, rgba(4,8,16,0.85), transparent); }
+    .gallery-night figure:last-child { grid-column: 1 / -1; }
+    @media (max-width: 700px) {
+      .gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; gap: 8px; }
+      .gallery figure.big { grid-column: span 2; grid-row: span 2; }
+      .gallery figure.tall { grid-row: span 2; }
+      .gallery figcaption { font-size: 0.7rem; padding: 20px 10px 8px; }
+    }
+    .about-photo { width: 100%; border-radius: 20px; margin-bottom: 18px; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid rgba(212,168,32,0.25); }
+
     /* ── FOOTER ── */
     footer {
       padding: 36px 24px; text-align: center;
@@ -330,19 +391,11 @@
 
   <div class="stars"></div>
 
-  <!-- NAV -->
-  <nav>
-    <div style="display:flex;align-items:center;gap:10px">
-      <img class="nav-logo" src="/logo.jpg" alt="ISKCON Coimbatore">
-      <span class="nav-brand">ISKCON Coimbatore</span>
-    </div>
-    <a class="nav-btn" href="/newyear2027/register">Register Now</a>
-  </nav>
-
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-inner">
       <div class="hero-text">
+        <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
         <span class="hero-eyebrow">31 December 2026 · Coimbatore</span>
         <h1 class="hero-title">
           Welcome 2027<br>
@@ -360,8 +413,7 @@
           </div>
         </div>
         <div class="hero-cta">
-          <a class="btn-gold" href="/newyear2027/register">Register Now</a>
-          <a class="btn-outline" href="#tickets">View Tickets ↓</a>
+          <a class="btn-gold btn-register" href="/newyear2027/register">Register Now</a>
         </div>
       </div>
     </div>
@@ -386,46 +438,55 @@
     <div class="wrap">
       <p class="section-eye">Choose Your Pass</p>
       <h2 class="section-title">Register for the Evening</h2>
-      <p class="section-sub">Select the pass that suits you. All participants aged 5 and above must register.</p>
+      <p class="section-sub">Per person. Everyone aged 5 and above needs a pass.</p>
       <div class="ticket-grid">
 
         <!-- Entry Pass -->
         <div class="ticket-card">
-          <div class="ticket-emoji">🎊</div>
-          <div class="ticket-name">New Year Celebration</div>
-          <div class="ticket-desc">Entry pass for the full evening programme — kirtan, performances, discourse and the midnight countdown.</div>
-          <ul class="ticket-includes">
-            <li>Full evening entry</li>
-            <li>Kirtan & Performances</li>
-            <li>Inspiring Discourse</li>
-            <li>New Year Countdown</li>
-          </ul>
-          <div class="ticket-price-row">
-            <span class="ticket-price">₹199</span>
-            <span class="ticket-price-label">per person</span>
-          </div>
-          <a class="ticket-btn ticket-btn-outline" href="/newyear2027/register?ticket=nyc">Register →</a>
+          <div class="ticket-emoji">🎟️</div>
+          <div class="ticket-name">Event Entry Pass</div>
+          <div class="ticket-price-row"><span class="ticket-price">₹199</span></div>
         </div>
 
         <!-- Entry + Dinner -->
         <div class="ticket-card featured">
           <div class="ticket-emoji">🍽️</div>
-          <div class="ticket-name">Celebration with Dinner</div>
-          <div class="ticket-desc">Entry pass plus a special New Year Prasadam dinner — the complete celebration experience.</div>
-          <ul class="ticket-includes">
-            <li>Full evening entry</li>
-            <li>Kirtan & Performances</li>
-            <li>Inspiring Discourse</li>
-            <li>Special Prasadam Dinner</li>
-            <li>New Year Countdown</li>
-          </ul>
-          <div class="ticket-price-row">
-            <span class="ticket-price">₹499</span>
-            <span class="ticket-price-label">per person</span>
-          </div>
-          <a class="ticket-btn ticket-btn-gold" href="/newyear2027/register?ticket=nyd">Register + Dinner →</a>
+          <div class="ticket-name">Entry Pass + Dinner Coupon</div>
+          <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
         </div>
 
+      </div>
+    </div>
+  </section>
+
+  <!-- A GLIMPSE OF THE EVENING -->
+  <section class="s-gallery">
+    <div class="wrap">
+      <p class="section-eye">A Glimpse of the Evening</p>
+      <h2 class="section-title">Bhajan Jamming Under the Stars</h2>
+      <p class="section-sub">Moments from our bhajan jamming nights at ISKCON Coimbatore.</p>
+      <div class="gallery">
+        <figure class="big"><img src="/newyear/bhajan-stage.webp" alt="Devotees singing bhajans on stage with harmonium and mridanga" loading="lazy"><figcaption>Live bhajans on stage</figcaption></figure>
+        <figure><img src="/newyear/bhajan-kirtan-lead.webp" alt="A monk leading kirtan on stage" loading="lazy"><figcaption>Kirtan</figcaption></figure>
+        <figure><img src="/newyear/bhajan-dancing.webp" alt="Devotees dancing in kirtan under festive lights" loading="lazy"><figcaption>Dancing in kirtan</figcaption></figure>
+        <figure class="wide"><img src="/newyear/bhajan-aerial.webp" alt="Aerial view of the lit-up open-air bhajan venue at night" loading="lazy"><figcaption>The open-air venue at night</figcaption></figure>
+        <figure class="wide"><img src="/newyear/bhajan-celebration.webp" alt="A crowd celebrating together under purple lights" loading="lazy"><figcaption>Celebrating together</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- FESTIVALS AT THE TEMPLE -->
+  <section class="s-gallery alt">
+    <div class="wrap">
+      <p class="section-eye">The Temple by Night</p>
+      <h2 class="section-title">Sri Jagannath Mandir from Above</h2>
+      <p class="section-sub">Drone views of the temple lit up at night, where the evening takes place.</p>
+      <div class="gallery gallery-night">
+        <figure class="big"><img src="/newyear/temple-night.webp" alt="Aerial view of the temple lit up at night" loading="lazy"><figcaption>The temple at night</figcaption></figure>
+        <figure class="wide"><img src="/newyear/night-drone-complex.webp" alt="Drone view of the illuminated temple complex" loading="lazy"><figcaption>The temple complex, lit up</figcaption></figure>
+        <figure><img src="/newyear/night-drone-lights.webp" alt="Drone view of the colourful festival lights" loading="lazy"><figcaption>Festival lights</figcaption></figure>
+        <figure><img src="/newyear/night-drone-temple.webp" alt="Drone view of the temple and the city at night" loading="lazy"><figcaption>Above the city</figcaption></figure>
+        <figure class="wide"><img src="/newyear/night-drone-campus.webp" alt="Drone view of the campus at dusk" loading="lazy"><figcaption>The campus at dusk</figcaption></figure>
       </div>
     </div>
   </section>
@@ -435,6 +496,7 @@
     <div class="wrap">
       <div class="about-grid">
         <div class="about-text">
+          <img class="about-photo" src="/newyear/temple-golden-hour.webp" alt="The ISKCON Coimbatore campus at golden hour" loading="lazy">
           <p class="label">About the Event</p>
           <h2>Welcome the New Year with Devotion</h2>
           <p>Join the ISKCON Coimbatore family for a beautiful evening of Hare Krishna kirtan, cultural performances, an inspiring spiritual discourse, and joyful togetherness as we welcome 2027 in Krishna consciousness.</p>
@@ -459,14 +521,14 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div class="detail-val">Required for all aged 5 &amp; above<br>₹199 · Entry Pass &nbsp;|&nbsp; ₹499 · With Dinner</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>₹199 · Entry Pass &nbsp;|&nbsp; ₹499 · Entry + Dinner Coupon</div>
             </div>
           </div>
           <div class="detail-item">
             <div class="detail-icon">📞</div>
             <div>
               <div class="detail-label">Contact</div>
-              <div class="detail-val"><a href="tel:+919791002556" style="color:var(--gold)">+91 97910 02556</a></div>
+              <div class="detail-val"><a href="tel:+919042216108" style="color:var(--gold)">+91 90422 16108</a></div>
             </div>
           </div>
         </div>
@@ -475,7 +537,7 @@
   </section>
 
   <footer>
-    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919791002556">+91 97910 02556</a></p>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
   </footer>
 
 </body>
