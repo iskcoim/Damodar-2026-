@@ -32,16 +32,17 @@ const ensureTable = () => ready || (ready = (async () => {
      created_at timestamptz not null default now())`);
   await sql.query(`alter table ${TABLE} add column if not exists session_id text, add column if not exists contact_id text,
      add column if not exists receipt_id text, add column if not exists payment_id text,
-     add column if not exists paid_at timestamptz, add column if not exists failure_reason text`);
+     add column if not exists paid_at timestamptz, add column if not exists failure_reason text,
+     add column if not exists seats integer not null default 1`);
 })().catch((err) => { ready = null; throw err; }));
 
 async function insert(row) {
   if (!sql) { memory.unshift({ ...row, created_at: new Date().toISOString() }); return; }
   await ensureTable();
   await sql.query(
-    `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, reference, status)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [row.festival, row.ticket, row.scheme_id, row.name, row.phone, row.email, row.amount, row.reference, row.status],
+    `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, seats, reference, status)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [row.festival, row.ticket, row.scheme_id, row.name, row.phone, row.email, row.amount, row.seats, row.reference, row.status],
   );
 }
 
@@ -131,17 +132,19 @@ async function startPayment(row, ticket) {
     remarks: `${row.reference} | Welcome 2027 with Krishna | ${ticket.title}` };
   if (contactId) base.contact_id = contactId;
 
+  const qty = row.seats || 1;
+  const perSeat = ticket.price;
   let session;
   try {
     session = await gateway('POST', '/checkout/sessions',
-      { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: 1, amount_rupees: row.amount }] },
+      { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: qty, amount_rupees: perSeat }] },
       `ny27-checkout-${row.reference}`);
   } catch (err) {
     // Retry without amount if the scheme is configured as fixed-price on the gateway side
     if (/amount_rupees|amount|forbidden|not allowed|must not/i.test(err.message)) {
       console.error(`NY27 retrying without amount for ${row.reference}:`, err.message);
       session = await gateway('POST', '/checkout/sessions',
-        { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: 1 }] },
+        { ...base, items: [{ scheme_id: ticket.scheme_id, quantity: qty }] },
         `ny27-checkout-${row.reference}-fixed`);
     } else {
       throw err;
@@ -184,7 +187,7 @@ module.exports = async function handler(req, res) {
         : SESSION.test(session) ? await findRow(session, 'session_id') : null;
       if (!found) return res.status(404).json({ error: 'Registration not found.' });
       const row = await syncRow(found);
-      return res.status(200).json({ reference: row.reference, status: row.status || 'created', amount: row.amount, seva: row.ticket, receipt_id: row.receipt_id || null, online: Boolean(row.session_id), failure_reason: row.failure_reason || null });
+      return res.status(200).json({ reference: row.reference, status: row.status || 'created', amount: row.amount, seats: row.seats || 1, seva: row.ticket, receipt_id: row.receipt_id || null, online: Boolean(row.session_id), failure_reason: row.failure_reason || null });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
@@ -217,13 +220,16 @@ module.exports = async function handler(req, res) {
     const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;
     if (!ticket) return res.status(400).json({ error: 'Please choose a pass.' });
 
+    const seats = Math.min(10, Math.max(1, Math.floor(Number(body.seats) || 1)));
+    const amount = ticket.price * seats;
+
     const mobile = phone.replace(/\D/g, '').slice(-10);
     if ((await recentAttempts(mobile).catch(() => 0)) >= MAX_ATTEMPTS_PER_HOUR) {
       return res.status(429).json({ error: 'Too many attempts from this number. Please try again in an hour.' });
     }
 
     const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-    const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount: ticket.price, reference, status: 'created' };
+    const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, reference, status: 'created' };
     await insert(row).catch((err) => console.error(`NY27 ${reference} could not be saved:`, err.message));
 
     let checkout = null;
@@ -235,7 +241,7 @@ module.exports = async function handler(req, res) {
         await updateRow(reference, { failure_reason: String(err.message).slice(0, 300) }).catch(() => {});
       }
     }
-    return res.status(200).json({ ok: true, reference, amount: ticket.price, seva: ticket.title, checkout });
+    return res.status(200).json({ ok: true, reference, amount, seats, seva: ticket.title, checkout });
   } catch (err) {
     console.error('NY27 handler error:', err.message);
     return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });

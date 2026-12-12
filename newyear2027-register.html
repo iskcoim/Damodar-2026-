@@ -155,6 +155,36 @@
       text-transform: uppercase; color: var(--amber); margin-bottom: 14px;
     }
 
+    /* ── SEATS STEPPER ── */
+    .seats-stepper {
+      display: flex; align-items: center; gap: 0;
+      border: 1px solid rgba(200,135,26,0.25); border-radius: 12px;
+      overflow: hidden; background: #fff; width: fit-content;
+    }
+    .seats-btn {
+      width: 44px; height: 44px; border: none; background: transparent; cursor: pointer;
+      font-size: 1.3rem; font-weight: 300; color: var(--amber); display: flex; align-items: center; justify-content: center;
+      transition: background .15s;
+    }
+    .seats-btn:hover { background: rgba(200,135,26,0.08); }
+    .seats-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .seats-val {
+      width: 48px; text-align: center; font-family: var(--fb); font-size: 1rem; font-weight: 700;
+      color: var(--dark); border-left: 1px solid rgba(200,135,26,0.18); border-right: 1px solid rgba(200,135,26,0.18);
+      height: 44px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── TOTAL BOX ── */
+    .total-box {
+      background: linear-gradient(135deg, rgba(200,135,26,0.08), rgba(201,68,0,0.06));
+      border: 1px solid rgba(200,135,26,0.2); border-radius: 14px;
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px;
+    }
+    .total-label { font-family: var(--fb); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    .total-amount { font-family: var(--fb); font-size: 1.5rem; font-weight: 700; color: var(--saffron); }
+    .total-breakdown { font-family: var(--fb); font-size: 0.72rem; color: var(--muted); text-align: right; margin-top: 2px; }
+
     .trust-row {
       display: flex; align-items: center; justify-content: center; gap: 6px;
       font-family: var(--fb); font-size: 0.75rem; color: var(--muted); margin-top: 16px;
@@ -240,13 +270,29 @@
           <span class="err" id="nameErr"></span>
         </div>
         <div class="ff">
+          <label>Number of Seats <span style="color:rgba(239,68,68,0.8)">*</span></label>
+          <div class="seats-stepper">
+            <button type="button" class="seats-btn" id="seatsDown" onclick="adjustSeats(-1)" disabled>−</button>
+            <div class="seats-val" id="seatsDisplay">1</div>
+            <button type="button" class="seats-btn" id="seatsUp" onclick="adjustSeats(1)">+</button>
+          </div>
+          <span class="hint" style="margin-top:4px">Maximum 10 seats per booking.</span>
+        </div>
+        <div class="ff">
           <label>Email Address</label>
           <input type="email" id="regEmail" placeholder="your@email.com">
           <span class="hint">Confirmation will be sent to your email if provided.</span>
         </div>
         <input type="text" name="website" id="regHp" class="hp" tabindex="-1" autocomplete="off">
         <p class="form-err" id="regErr"></p>
-        <button class="btn-primary" id="regSubmitBtn" onclick="submitRegistration()">Pay & Register</button>
+        <div class="total-box" id="totalBox">
+          <div>
+            <div class="total-label">Total Amount</div>
+            <div class="total-breakdown" id="totalBreakdown">1 seat × ₹199</div>
+          </div>
+          <div class="total-amount" id="totalAmount">₹199</div>
+        </div>
+        <button class="btn-primary" id="regSubmitBtn" onclick="submitRegistration()">Pay ₹199 &amp; Register</button>
         <div class="trust-row">
           <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
           Secure payment via ISKCON gateway
@@ -261,11 +307,39 @@
   </footer>
 
   <script>
+    const PRICES = { nyc: 199, nyd: 499 };
+    let seats = 1;
+
+    function getTicketPrice() {
+      const t = document.querySelector('input[name="ticket"]:checked');
+      return t ? (PRICES[t.value] || 199) : 199;
+    }
+
+    function updateTotal() {
+      const price = getTicketPrice();
+      const total = seats * price;
+      const label = seats === 1 ? '1 seat' : seats + ' seats';
+      document.getElementById('seatsDisplay').textContent = seats;
+      document.getElementById('totalBreakdown').textContent = label + ' × ₹' + price.toLocaleString('en-IN');
+      document.getElementById('totalAmount').textContent = '₹' + total.toLocaleString('en-IN');
+      document.getElementById('regSubmitBtn').textContent = 'Pay ₹' + total.toLocaleString('en-IN') + ' & Register';
+      document.getElementById('seatsDown').disabled = seats <= 1;
+      document.getElementById('seatsUp').disabled = seats >= 10;
+    }
+
+    function adjustSeats(delta) {
+      seats = Math.min(10, Math.max(1, seats + delta));
+      updateTotal();
+    }
+
     // Pre-select ticket from URL ?ticket=nyc|nyd
     (function () {
       const p = new URLSearchParams(location.search).get('ticket');
       if (p === 'nyc') document.getElementById('ticketNyc').checked = true;
       if (p === 'nyd') document.getElementById('ticketNyd').checked = true;
+      updateTotal();
+      // Update total when ticket changes
+      document.querySelectorAll('input[name="ticket"]').forEach(r => r.addEventListener('change', updateTotal));
     })();
 
     // Name lookup from phone
@@ -341,13 +415,14 @@
       if (!ok) return;
 
       const btn = document.getElementById('regSubmitBtn');
+      const total = seats * getTicketPrice();
       btn.disabled = true; btn.textContent = 'Processing…';
 
       try {
         const res = await fetch('/api/newyear2027', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ticket: ticket.value, name, phone: mobile, email, website: '' }),
+          body: JSON.stringify({ ticket: ticket.value, name, phone: mobile, email, seats, website: '' }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
@@ -363,7 +438,7 @@
       } catch (err) {
         const errEl = document.getElementById('regErr');
         errEl.style.display = 'block'; errEl.textContent = err.message || 'Something went wrong. Please try again.';
-        btn.disabled = false; btn.textContent = 'Pay & Register';
+        btn.disabled = false; updateTotal();
       }
     }
   </script>
