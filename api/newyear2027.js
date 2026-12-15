@@ -9,12 +9,12 @@ const TABLE = 'newyear2027_registrations';
 const REF = /^NY-[A-F0-9]{10}$/;
 const SESSION = /^kpg_[A-Za-z0-9_-]{16,}$/;
 
-// KCM schemes: 2-54 Standard (₹499) | 2-55 Premium (₹1,499) | 2-56 Elite (₹2,999) | 2-53 Event-Only (₹199)
+// KCM schemes: 2-54 Standard (₹499) | 2-55 Premium (₹1,499) | 2-56 Elite (₹2,499) | 2-53 Event-Only (₹199)
 // Event-Only is a reserve option: set open: true to start selling it (and show it on both pages).
 const TICKETS = {
   nyd: { title: 'Welcome 2027 — Standard Seating', scheme_id: '2-54', price: 499,  open: true },
   nyp: { title: 'Welcome 2027 — Premium Seating',  scheme_id: '2-55', price: 1499, open: true },
-  nye: { title: 'Welcome 2027 — Elite Seating',    scheme_id: '2-56', price: 2999, open: true },
+  nye: { title: 'Welcome 2027 — Elite Seating',    scheme_id: '2-56', price: 2499, open: true },
   nyc: { title: 'Welcome 2027 — Event Entry Pass', scheme_id: '2-53', price: 199,  open: false },
 };
 
