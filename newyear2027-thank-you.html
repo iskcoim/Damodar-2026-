@@ -82,11 +82,32 @@
     footer { padding: 24px; text-align: center; font-family: var(--fb); font-size: 0.82rem; color: var(--muted); border-top: 1px solid rgba(200,135,26,0.1); }
     .ty-logo { display: block; width: 110px; margin: 28px auto 0; }
     .ty-logo img { width: 100%; height: auto; display: block; }
+
+    /* ══ LANDING-PAGE THEME: night purple, gold, glass card (matches /newyear2027) ══ */
+    body { color: #fff; background:
+        radial-gradient(ellipse 70% 45% at 15% 5%, rgba(168,85,247,0.24), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 90% 70%, rgba(255,140,40,0.15), transparent 60%),
+        linear-gradient(180deg, #0B0624 0%, #1A0B3D 45%, #24104F 100%); background-attachment: fixed; }
+    .ty-logo { width: 170px; max-width: 46vw; margin-top: 36px; }
+    .ty-logo img { filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.7)); }
+    .card { background: rgba(20,8,48,0.75); border: 1px solid rgba(255,215,0,0.35); box-shadow: 0 16px 50px rgba(0,0,0,0.45); backdrop-filter: blur(12px); }
+    h1 { color: #fff; font-weight: 700; }
+    .status-msg { color: rgba(255,255,255,0.78); }
+    .detail-rows { background: rgba(255,255,255,0.05); border-color: rgba(255,215,0,0.25); }
+    .detail-row { border-bottom-color: rgba(255,255,255,0.10); }
+    .detail-row dt { color: #FFD966; }
+    .detail-row dd { color: #fff; }
+    .receipt-val { color: #FFD700; }
+    .spinner { border-color: rgba(255,215,0,0.2); border-top-color: #FFD700; }
+    .btn-primary { background: linear-gradient(135deg, #FF6B00 0%, #FFD700 60%, #FFE680 100%); color: #040810; box-shadow: 0 6px 28px rgba(255,107,0,0.45); }
+    .btn-outline { color: #FFE7B0; border-color: rgba(255,215,0,0.45); }
+    .btn-outline:hover { color: #FFD700; border-color: #FFD700; }
+    footer { background: #0B0624; color: rgba(255,255,255,0.6); border-top-color: rgba(255,215,0,0.15); }
   </style>
 </head>
 <body>
 
-  <a href="/newyear2027" class="ty-logo"><img src="/logo.jpg" alt="ISKCON" width="1000" height="924"></a>
+  <a href="/newyear2027" class="ty-logo"><img src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334"></a>
 
   <main>
     <div class="card">

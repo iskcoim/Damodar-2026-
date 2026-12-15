@@ -518,6 +518,13 @@
     @keyframes bokeh { 0% { transform: translateY(30px) scale(0.8); opacity: 0; } 15% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translateY(-120px) scale(1.1); opacity: 0; } }
     .fireworks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     @media (prefers-reduced-motion: reduce) { .garland .bulb, .garland .halo, .bokeh i { animation: none; opacity: 0.6; } .fireworks { display: none; } }
+
+    /* Info note: teal, not gold, so it never looks like a pass card */
+    .reg-note { background: rgba(34,211,238,0.07) !important; border: 1px solid rgba(34,211,238,0.30) !important; border-left: 4px solid #22D3EE !important; border-radius: 14px !important; box-shadow: none !important; }
+    .reg-note-title { color: #67E8F9 !important; display: flex; align-items: center; gap: 8px; }
+    .reg-note-title::before { content: 'ℹ️'; font-size: 1rem; }
+    .reg-note li { color: rgba(255,255,255,0.86) !important; }
+    .reg-note li::marker { color: #67E8F9; }
   </style>
 </head>
 <body>
