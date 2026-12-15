@@ -348,11 +348,11 @@
         <p class="step-sub">Per person. Everyone aged 5 and above needs a pass. <strong class="tap-hint">Tap a pass to continue.</strong></p>
         <div class="ticket-picker">
           <label class="ticket-opt">
-            <input type="radio" name="ticket" value="nyd">
+            <input type="radio" name="ticket" value="nye" checked>
             <div class="ticket-opt-label">
-              <div class="to-emoji">🎟️</div>
-              <div class="to-main"><div class="to-name">Standard </div><ul class="to-points"><li class="yes">General designated seating</li><li class="yes">Dinner prasadam included</li></ul></div>
-              <div class="to-price">₹499</div>
+              <div class="to-emoji">👑</div>
+              <div class="to-main"><div class="to-name">Elite <span class="to-badge">Best seats</span></div><ul class="to-points"><li class="yes">Front-row premium sofa-style seating</li><li class="yes">Special dinner menu</li><li class="yes">Exclusive gift bag</li></ul></div>
+              <div class="to-price">₹2,499</div>
             </div>
             <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
@@ -366,11 +366,11 @@
             <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
           <label class="ticket-opt">
-            <input type="radio" name="ticket" value="nye">
+            <input type="radio" name="ticket" value="nyd">
             <div class="ticket-opt-label">
-              <div class="to-emoji">👑</div>
-              <div class="to-main"><div class="to-name">Elite <span class="to-badge">Best seats</span></div><ul class="to-points"><li class="yes">Front-row premium sofa-style seating</li><li class="yes">Special dinner menu</li><li class="yes">Exclusive gift bag</li></ul></div>
-              <div class="to-price">₹2,499</div>
+              <div class="to-emoji">🎟️</div>
+              <div class="to-main"><div class="to-name">Standard </div><ul class="to-points"><li class="yes">General designated seating</li><li class="yes">Dinner prasadam included</li></ul></div>
+              <div class="to-price">₹499</div>
             </div>
             <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
@@ -502,6 +502,7 @@
 
       // Step 1
       const fromUrl = new URLSearchParams(location.search).get('ticket');
+      // Coming from a pass card on the event page: that pass is chosen, so go straight to the details
       if (PASSES[fromUrl]) document.querySelector('input[value="' + fromUrl + '"]').checked = true;
       // Tapping a pass goes straight to the details step (a short pause shows the tick first)
       document.querySelectorAll('input[name="ticket"]').forEach((r) => r.addEventListener('click', () => setTimeout(() => show(2), 220)));
@@ -657,7 +658,8 @@
         }
       });
 
-      show(pass() ? 1 : 1);
+      // Start on step 1, unless a pass card on the event page already chose the pass
+      show(PASSES[fromUrl] ? 2 : 1);
       updateTotal();
     })();
   </script>

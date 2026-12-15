@@ -525,6 +525,33 @@
     .reg-note-title::before { content: 'ℹ️'; font-size: 1rem; }
     .reg-note li { color: rgba(255,255,255,0.86) !important; }
     .reg-note li::marker { color: #67E8F9; }
+
+    /* ── BOOKING BUTTONS IN EVERY SECTION ── */
+    .sec-cta { text-align: center; margin-top: 40px; position: relative; z-index: 2; }
+    .sec-cta .btn-gold { padding: 15px 40px; }
+    .sec-cta-line { margin-top: 12px; font-size: 0.88rem; color: rgba(255,255,255,0.80); text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
+    a.ticket-card { color: inherit; text-decoration: none; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+    a.ticket-card:hover { transform: translateY(-4px); border-color: #FFD700; }
+    .card-book { margin-top: 16px; font-weight: 700; font-size: 0.85rem; color: #FFD966; }
+    a.ticket-card:hover .card-book { color: #FFD700; }
+
+    /* ── STICKY BOOKING BAR ── */
+    .sticky-cta { position: fixed; left: 50%; bottom: 16px; z-index: 900; transform: translate(-50%, 140%); transition: transform .35s ease;
+      width: min(720px, calc(100% - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 10px 10px 10px 22px; border-radius: 9999px; background: rgba(20,8,48,0.88); border: 1px solid rgba(255,215,0,0.45);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .sticky-cta.show { transform: translate(-50%, 0); }
+    .sticky-cta-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .sticky-cta-text strong { color: #fff; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-cta-text span { color: #FFD966; font-size: 0.78rem; font-weight: 600; }
+    .sticky-cta .btn-gold { flex: none; padding: 12px 24px; font-size: 0.9rem; }
+    body.has-sticky footer { padding-bottom: 100px; }
+    @media (max-width: 480px) {
+      .sticky-cta { bottom: 10px; padding: 8px 8px 8px 16px; }
+      .sticky-cta-text strong { font-size: 0.82rem; }
+      .sticky-cta-text span { font-size: 0.72rem; }
+      .sticky-cta .btn-gold { padding: 11px 18px; font-size: 0.85rem; }
+    }
   </style>
 </head>
 <body>
@@ -575,6 +602,10 @@
         <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>Dinner with every pass, and a special menu for Premium and Elite</p></div>
         <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
       </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="sec-cta-line">Kirtan, talks, campfire, games and dinner. Save your seat for the evening.</p>
+      </div>
     </div>
   </section>
 
@@ -588,31 +619,8 @@
       <p class="full-house">Celebrate the arrival of 2027 with Krishna! Book your seats early.</p>
       <div class="ticket-grid">
 
-        <!-- Standard (2-54) -->
-        <div class="ticket-card">
-          <div class="ticket-emoji">🎟️</div>
-          <div class="ticket-name">Standard</div>
-          <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
-          <ul class="pass-points">
-            <li class="yes">General designated seating</li>
-            <li class="yes">Dinner prasadam included</li>
-          </ul>
-        </div>
-
-        <!-- Premium (2-55) -->
-        <div class="ticket-card featured">
-          <div class="ticket-emoji">⭐</div>
-          <div class="ticket-name">Premium</div>
-          <div class="ticket-price-row"><span class="ticket-price">₹1,499</span></div>
-          <ul class="pass-points">
-            <li class="yes">Cushioned seating</li>
-            <li class="yes">Located behind the Elite section</li>
-            <li class="yes">Special dinner menu</li>
-          </ul>
-        </div>
-
         <!-- Elite (2-56) -->
-        <div class="ticket-card elite">
+        <a href="/newyear2027/register?ticket=nye" aria-label="Book Elite" class="ticket-card elite">
           <div class="ticket-emoji">👑</div>
           <div class="ticket-name">Elite</div>
           <div class="ticket-price-row"><span class="ticket-price">₹2,499</span></div>
@@ -621,7 +629,33 @@
             <li class="yes">Special dinner menu</li>
             <li class="yes">Exclusive gift bag</li>
           </ul>
-        </div>
+          <span class="card-book">Book Elite →</span>
+        </a>
+
+        <!-- Premium (2-55) -->
+        <a href="/newyear2027/register?ticket=nyp" aria-label="Book Premium" class="ticket-card featured">
+          <div class="ticket-emoji">⭐</div>
+          <div class="ticket-name">Premium</div>
+          <div class="ticket-price-row"><span class="ticket-price">₹1,499</span></div>
+          <ul class="pass-points">
+            <li class="yes">Cushioned seating</li>
+            <li class="yes">Located behind the Elite section</li>
+            <li class="yes">Special dinner menu</li>
+          </ul>
+          <span class="card-book">Book Premium →</span>
+        </a>
+
+        <!-- Standard (2-54) -->
+        <a href="/newyear2027/register?ticket=nyd" aria-label="Book Standard" class="ticket-card">
+          <div class="ticket-emoji">🎟️</div>
+          <div class="ticket-name">Standard</div>
+          <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
+          <ul class="pass-points">
+            <li class="yes">General designated seating</li>
+            <li class="yes">Dinner prasadam included</li>
+          </ul>
+          <span class="card-book">Book Standard →</span>
+        </a>
 
         <!-- Event-Only pass (scheme 2-53) is a reserve option: not shown until it is opened -->
 
@@ -637,6 +671,10 @@
           <li>Registration is confirmed only after successful payment.</li>
           <li>Participants must present their registration confirmation or QR ticket at the entrance.</li>
         </ul>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="sec-cta-line">Pick Elite, Premium or Standard on the next page.</p>
       </div>
     </div>
   </section>
@@ -654,6 +692,10 @@
         <figure class="wide"><img src="/newyear/bhajan-aerial.webp" alt="Aerial view of the lit-up open-air venue at night" loading="lazy"><figcaption>The open-air venue at night</figcaption></figure>
         <figure class="wide"><img src="/newyear/bhajan-celebration.webp" alt="A crowd celebrating together under purple lights" loading="lazy"><figcaption>Celebrating together</figcaption></figure>
       </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="sec-cta-line">Be part of the kirtan under the stars this year.</p>
+      </div>
     </div>
   </section>
 
@@ -668,6 +710,10 @@
         <span class="ly-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
         <span class="ly-label">Watch the video on Instagram ↗</span>
       </a>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="sec-cta-line">Last year was packed. Book early for 2027!</p>
+      </div>
     </div>
   </section>
 
@@ -682,6 +728,10 @@
         <figure class="tall"><img src="/newyear/night-drone-lights.webp" alt="Drone view of the colourful festival lights" loading="lazy"><figcaption>Festival lights</figcaption></figure>
         <figure class="tall"><img src="/newyear/night-drone-temple.webp" alt="Drone view of the temple and the city at night" loading="lazy"><figcaption>Above the city</figcaption></figure>
         <figure class="wide"><img src="/newyear/night-drone-campus.webp" alt="Drone view of the campus at dusk" loading="lazy"><figcaption>The campus at dusk</figcaption></figure>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="sec-cta-line">Celebrate the New Year at the temple with your family.</p>
       </div>
     </div>
   </section>
@@ -716,7 +766,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div class="detail-val">Required for all aged 5 &amp; above<br>Standard ₹499 &nbsp;|&nbsp; Premium ₹1,499 &nbsp;|&nbsp; Elite ₹2,499</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>Elite ₹2,499 &nbsp;|&nbsp; Premium ₹1,499 &nbsp;|&nbsp; Standard ₹499</div>
             </div>
           </div>
           <div class="detail-item">
@@ -728,8 +778,17 @@
           </div>
         </div>
       </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="sec-cta-line">Seats are limited. Registration starts at ₹499.</p>
+      </div>
     </div>
   </section>
+
+  <div class="sticky-cta" id="stickyCta" aria-hidden="true">
+    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>31 Dec · 8 PM · from ₹499</span></div>
+    <a class="btn-gold" href="/newyear2027/register" tabindex="-1">Book Your Seat</a>
+  </div>
 
   <footer>
     <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
@@ -868,6 +927,27 @@
       requestAnimationFrame(frame);
     }
     setTimeout(function () { requestAnimationFrame(frame); }, 450);
+  })();
+  </script>
+  <script>
+  /* Sticky booking bar: stays on screen for the whole page once the hero button has scrolled away */
+  (function () {
+    var bar = document.getElementById('stickyCta'); if (!bar || !('IntersectionObserver' in window)) return;
+    document.body.classList.add('has-sticky');
+    var visible = new Set();
+    var targets = document.querySelectorAll('.hero-cta');
+    function update() {
+      var show = visible.size === 0 && window.scrollY > 200;
+      bar.classList.toggle('show', show);
+      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+      bar.querySelector('a').tabIndex = show ? 0 : -1;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); });
+      update();
+    });
+    targets.forEach(function (t) { io.observe(t); });
+    window.addEventListener('scroll', update, { passive: true });
   })();
   </script>
 </body>
