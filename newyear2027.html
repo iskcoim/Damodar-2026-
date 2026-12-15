@@ -414,6 +414,21 @@
     .reg-note li { font-size: 0.86rem; line-height: 1.5; color: rgba(255,255,255,0.92); }
     @media (max-width: 600px) { .pass-points li { font-size: 0.74rem; } .reg-note { padding: 16px 16px; } .reg-note li { font-size: 0.8rem; } }
 
+    /* ── THREE SEATING PASSES ── */
+    .ticket-grid { grid-template-columns: repeat(3, 1fr) !important; max-width: 940px !important; }
+    .ticket-card.elite { border-color: rgba(255,215,0,0.75); box-shadow: 0 0 0 1px rgba(255,215,0,0.35), 0 12px 40px rgba(255,190,40,0.18); }
+    .ticket-card.elite::before { content: 'BEST SEATS'; position: absolute; top: 10px; right: 50%; transform: translateX(50%);
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em; color: #040810; padding: 4px 10px; border-radius: 9999px;
+      background: linear-gradient(135deg, #FFE08A, #FFC233); }
+    .ticket-card .pass-points { margin-top: 14px; }
+    .hero-from { margin-top: 14px; font-weight: 600; color: #FFE08A; text-shadow: 0 2px 8px rgba(0,0,0,0.9); font-size: 0.95rem; }
+    @media (max-width: 760px) {
+      .ticket-grid { grid-template-columns: 1fr !important; max-width: 420px !important; gap: 12px !important; }
+      .ticket-card { padding: 30px 18px 18px !important; }
+      .ticket-card .pass-points { width: 100%; max-width: 280px; margin-left: auto; margin-right: auto; }
+      .ticket-card .pass-points li { font-size: 0.86rem; }
+    }
+
     /* ── LAST YEAR ── */
     .s-lastyear { padding: 72px 0; text-align: center; background:
         radial-gradient(circle at 20% 30%, rgba(255,138,31,0.26), transparent 42%),
@@ -517,6 +532,7 @@
         <div class="hero-cta">
           <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
         </div>
+        <p class="hero-from">Registration starts at ₹499</p>
       </div>
     </div>
   </section>
@@ -533,7 +549,7 @@
         <div class="inc"><span>🔥</span><h3>Campfire</h3><p>Songs and stories around the fire</p></div>
         <div class="inc"><span>🎯</span><h3>Games</h3><p>Fun for children, youth and families</p></div>
         <div class="inc"><span>💃</span><h3>Cultural Performances</h3><p>Dance, drama and devotional shows</p></div>
-        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>A full prasadam dinner with the ₹499 pass</p></div>
+        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>Dinner with every pass, and a special menu for Premium and Elite</p></div>
         <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
       </div>
     </div>
@@ -544,31 +560,46 @@
     <div class="wrap">
       <p class="section-eye">Choose Your Pass</p>
       <h2 class="section-title">Register for the Evening</h2>
-      <p class="section-sub">Per person. Everyone aged 5 and above needs a pass.</p>
+      <p class="section-sub">Per person. Everyone aged 5 and above needs a pass. Every pass includes entry to the full celebration and dinner.</p>
       <p class="full-house">A full house at Janmashtami 2026. Book your seat early!</p>
       <div class="ticket-grid">
 
-        <!-- Entry Pass -->
+        <!-- Standard (2-54) -->
         <div class="ticket-card">
           <div class="ticket-emoji">🎟️</div>
-          <div class="ticket-name">Event Entry Only</div>
-          <div class="ticket-price-row"><span class="ticket-price">₹199</span></div>
+          <div class="ticket-name">Standard</div>
+          <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
           <ul class="pass-points">
-            <li class="yes">Entry to the New Year celebration</li>
-            <li class="no">Dinner prasadam is not included</li>
+            <li class="yes">General designated seating</li>
+            <li class="yes">Dinner prasadam</li>
           </ul>
         </div>
 
-        <!-- Entry + Dinner -->
+        <!-- Premium (2-55) -->
         <div class="ticket-card featured">
-          <div class="ticket-emoji">🍽️</div>
-          <div class="ticket-name">Event Entry + Dinner Prasadam</div>
-          <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
+          <div class="ticket-emoji">⭐</div>
+          <div class="ticket-name">Premium</div>
+          <div class="ticket-price-row"><span class="ticket-price">₹1,499</span></div>
           <ul class="pass-points">
-            <li class="yes">Entry to the New Year celebration</li>
-            <li class="yes">One dinner prasadam coupon per registered participant</li>
+            <li class="yes">Cushioned seating</li>
+            <li class="yes">Seating right behind the Elite section</li>
+            <li class="yes">Special dinner menu</li>
           </ul>
         </div>
+
+        <!-- Elite (2-56) -->
+        <div class="ticket-card elite">
+          <div class="ticket-emoji">👑</div>
+          <div class="ticket-name">Elite</div>
+          <div class="ticket-price-row"><span class="ticket-price">₹2,999</span></div>
+          <ul class="pass-points">
+            <li class="yes">Front-row premium sofa-style seating</li>
+            <li class="yes">Special dinner menu</li>
+            <li class="yes">Exclusive gift bag</li>
+          </ul>
+        </div>
+
+        <!-- Event-Only ₹199 (scheme 2-53) is a reserve option: not shown until it is opened -->
 
       </div>
       <div class="reg-note">
@@ -576,8 +607,8 @@
         <ul>
           <li>Registration is required for every participant aged 5 years and above.</li>
           <li>Registration fees are applicable per person.</li>
-          <li>Dinner prasadam is included only with the ₹499 pass.</li>
-          <li>The ₹199 pass does not include dinner prasadam.</li>
+          <li>Every pass includes entry and dinner: dinner prasadam with Standard, and a special dinner menu with Premium and Elite.</li>
+          <li>Seating is by category: Elite in the front rows, Premium right behind Elite, Standard in the general seating area.</li>
           <li>Registration is confirmed only after successful payment.</li>
           <li>Participants must present their registration confirmation / QR ticket at the entry point.</li>
         </ul>
@@ -638,7 +669,7 @@
           <img class="about-photo" src="/newyear/temple-golden-hour.webp" alt="The ISKCON Coimbatore campus at golden hour" loading="lazy">
           <p class="label">About the Event</p>
           <h2>Welcome the New Year with Devotion</h2>
-          <p>Join the ISKCON Coimbatore family for a beautiful evening of Hare Krishna kirtan, spiritual talks, a campfire, games and cultural performances, with dinner for ₹499 pass holders, as we welcome 2027 in Krishna consciousness.</p>
+          <p>Join the ISKCON Coimbatore family for a beautiful evening of Hare Krishna kirtan, spiritual talks, a campfire, games and cultural performances, with dinner for everyone, as we welcome 2027 in Krishna consciousness.</p>
           <p>Come, let us welcome the New Year together with devotion, joy and a renewed commitment to a Krishna-conscious life.</p>
         </div>
         <div class="detail-box">
@@ -660,7 +691,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div class="detail-val">Required for all aged 5 &amp; above<br>₹199 · Event Entry Only &nbsp;|&nbsp; ₹499 · Event Entry + Dinner Prasadam</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>Standard ₹499 &nbsp;|&nbsp; Premium ₹1,499 &nbsp;|&nbsp; Elite ₹2,999</div>
             </div>
           </div>
           <div class="detail-item">

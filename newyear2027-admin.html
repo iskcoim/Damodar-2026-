@@ -77,8 +77,10 @@
       </select>
       <select id="filterTicket">
         <option value="">All Tickets</option>
-        <option value="nyc">Entry Pass (₹199)</option>
-        <option value="nyd">Entry + Dinner (₹499)</option>
+        <option value="elite">Elite (₹2,999)</option>
+        <option value="premium">Premium (₹1,499)</option>
+        <option value="standard">Standard (₹499)</option>
+        <option value="entry">Event-Only (₹199)</option>
       </select>
     </div>
 
@@ -100,10 +102,10 @@
   const esc = (v) => String(v ?? '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
   const pill = (s) => `<span class="pill pill-${s || 'created'}">${(s || 'created').toUpperCase()}</span>`;
-  const ticketBadge = (title) => {
-    const isNYD = /dinner/i.test(title);
-    return `<span class="${isNYD ? 'ticket-nyd' : 'ticket-nyc'}">${isNYD ? 'Entry + Dinner' : 'Entry Pass'}</span>`;
-  };
+  // Pass kind from the saved title (older bookings say "Entry + Dinner" for Standard)
+  const kindOf = (t) => /elite/i.test(t) ? 'elite' : /premium/i.test(t) ? 'premium' : /standard|dinner/i.test(t) ? 'standard' : 'entry';
+  const KIND_LABEL = { elite: 'Elite', premium: 'Premium', standard: 'Standard', entry: 'Event-Only' };
+  const ticketBadge = (title) => { const k = kindOf(title || ''); return `<span class="${k === 'entry' ? 'ticket-nyc' : 'ticket-nyd'}">${KIND_LABEL[k]}</span>`; };
 
   $('login').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -127,10 +129,7 @@
     const tk = $('filterTicket').value;
     return ALL.filter((r) => {
       if (st && r.status !== st) return false;
-      if (tk) {
-        if (tk === 'nyc' && /dinner/i.test(r.ticket)) return false;
-        if (tk === 'nyd' && !/dinner/i.test(r.ticket)) return false;
-      }
+      if (tk && kindOf(r.ticket || '') !== tk) return false;
       if (q && ![r.name, r.phone, r.reference, r.email].some((v) => String(v || '').toLowerCase().includes(q))) return false;
       return true;
     });
@@ -141,15 +140,16 @@
 
     // Summary
     const paid   = ALL.filter((r) => r.status === 'paid');
-    const nyc    = paid.filter((r) => !/dinner/i.test(r.ticket));
-    const nyd    = paid.filter((r) => /dinner/i.test(r.ticket));
+    const count  = (k) => paid.filter((r) => kindOf(r.ticket || '') === k).reduce((s, r) => s + (r.seats || 1), 0);
     const total  = paid.reduce((s, r) => s + (r.amount || 0), 0);
 
     $('summaryBar').innerHTML = `
       <div class="stat"><div class="stat-val">${ALL.length}</div><div class="stat-lbl">Total Registrations</div></div>
       <div class="stat"><div class="stat-val green">${paid.length}</div><div class="stat-lbl">Paid</div></div>
-      <div class="stat"><div class="stat-val">${nyc.length}</div><div class="stat-lbl">Entry Pass (₹199)</div></div>
-      <div class="stat"><div class="stat-val saffron">${nyd.length}</div><div class="stat-lbl">Entry + Dinner (₹499)</div></div>
+      <div class="stat"><div class="stat-val saffron">${count('elite')}</div><div class="stat-lbl">Elite people</div></div>
+      <div class="stat"><div class="stat-val saffron">${count('premium')}</div><div class="stat-lbl">Premium people</div></div>
+      <div class="stat"><div class="stat-val">${count('standard')}</div><div class="stat-lbl">Standard people</div></div>
+      ${count('entry') ? `<div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>` : ''}
       <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total Collected</div></div>
     `;
 

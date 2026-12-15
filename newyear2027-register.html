@@ -231,6 +231,16 @@
     .reg-note li { font-size: 0.82rem; line-height: 1.45; color: var(--dark); }
     @media (max-width: 480px) { .to-points li { font-size: 0.72rem; } .reg-note li { font-size: 0.78rem; } }
     .tap-hint { color: var(--saffron); font-weight: 700; }
+    /* Three passes, one per row: emoji · name and benefits · price */
+    .ticket-picker { grid-template-columns: 1fr !important; gap: 10px; }
+    .ticket-opt-label { display: grid !important; grid-template-columns: auto 1fr auto; align-items: start !important; text-align: left !important; gap: 12px; padding: 16px 44px 16px 16px !important; }
+    .to-emoji { margin: 0 !important; font-size: 1.6rem !important; line-height: 1.2; }
+    .to-main .to-name { margin-bottom: 4px !important; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .to-main .to-points { margin-top: 2px; }
+    .to-price { white-space: nowrap; font-size: 1.45rem !important; line-height: 1.3; }
+    .to-check { top: 50% !important; transform: translateY(-50%); }
+    .to-badge { font: 700 0.58rem var(--fb); letter-spacing: 0.15em; text-transform: uppercase; color: #fff; background: var(--amber); padding: 3px 8px; border-radius: 999px; }
+    @media (max-width: 400px) { .to-price { font-size: 1.2rem !important; } .ticket-opt-label { gap: 10px; padding-right: 38px !important; } }
     [hidden] { display: none !important; }
     @media (max-width: 480px) { .to-name { font-size: 0.95rem; } .to-price { font-size: 1.5rem; } .step-title { font-size: 1.45rem; } }
   </style>
@@ -261,33 +271,41 @@
         <p class="step-sub">Per person. Everyone aged 5 and above needs a pass. <strong class="tap-hint">Tap a pass to continue.</strong></p>
         <div class="ticket-picker">
           <label class="ticket-opt">
-            <input type="radio" name="ticket" value="nyc" id="ticketNyc">
+            <input type="radio" name="ticket" value="nyd">
             <div class="ticket-opt-label">
               <div class="to-emoji">🎟️</div>
-              <div class="to-name">Event Entry Only</div>
-              <div class="to-price">₹199</div>
-              <ul class="to-points"><li class="yes">Entry to the celebration</li><li class="no">Dinner prasadam not included</li></ul>
+              <div class="to-main"><div class="to-name">Standard </div><ul class="to-points"><li class="yes">General designated seating</li><li class="yes">Dinner prasadam</li></ul></div>
+              <div class="to-price">₹499</div>
             </div>
             <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
           <label class="ticket-opt">
-            <input type="radio" name="ticket" value="nyd" id="ticketNyd">
+            <input type="radio" name="ticket" value="nyp">
             <div class="ticket-opt-label">
-              <div class="to-emoji">🍽️</div>
-              <div class="to-name">Event Entry + Dinner Prasadam</div>
-              <div class="to-price">₹499</div>
-              <ul class="to-points"><li class="yes">Entry to the celebration</li><li class="yes">One dinner prasadam coupon per participant</li></ul>
+              <div class="to-emoji">⭐</div>
+              <div class="to-main"><div class="to-name">Premium <span class="to-badge">Popular</span></div><ul class="to-points"><li class="yes">Cushioned seating</li><li class="yes">Right behind the Elite section</li><li class="yes">Special dinner menu</li></ul></div>
+              <div class="to-price">₹1,499</div>
             </div>
             <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
+          <label class="ticket-opt">
+            <input type="radio" name="ticket" value="nye">
+            <div class="ticket-opt-label">
+              <div class="to-emoji">👑</div>
+              <div class="to-main"><div class="to-name">Elite <span class="to-badge">Best seats</span></div><ul class="to-points"><li class="yes">Front-row sofa-style seating</li><li class="yes">Special dinner menu</li><li class="yes">Exclusive gift bag</li></ul></div>
+              <div class="to-price">₹2,999</div>
+            </div>
+            <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
+          </label>
+          <!-- Event-Only ₹199 (nyc, scheme 2-53) is a reserve option: add it back here when it opens -->
         </div>
         <div class="reg-note">
           <p class="reg-note-title">Important Registration Information</p>
           <ul>
           <li>Registration is required for every participant aged 5 years and above.</li>
           <li>Registration fees are applicable per person.</li>
-          <li>Dinner prasadam is included only with the ₹499 pass.</li>
-          <li>The ₹199 pass does not include dinner prasadam.</li>
+          <li>Every pass includes entry and dinner: dinner prasadam with Standard, and a special dinner menu with Premium and Elite.</li>
+          <li>Seating is by category: Elite in the front rows, Premium right behind Elite, Standard in the general seating area.</li>
           <li>Registration is confirmed only after successful payment.</li>
           <li>Participants must present their registration confirmation / QR ticket at the entry point.</li>
           </ul>
@@ -362,7 +380,7 @@
   <script>
     (function () {
       'use strict';
-      const PASSES = { nyc: { name: 'Event Entry Only', price: 199 }, nyd: { name: 'Event Entry + Dinner Prasadam', price: 499 } };
+      const PASSES = { nyd: { name: 'Standard', price: 499 }, nyp: { name: 'Premium', price: 1499 }, nye: { name: 'Elite', price: 2999 } };
       const $ = (id) => document.getElementById(id);
       const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
       let seats = 1;
@@ -550,8 +568,9 @@
               },
             }).open();
           } else {
-            // The booking is saved, but online payment could not start
-            window.location.href = '/newyear2027/thankyou';
+            // The booking is saved, but online payment could not start: nothing was charged
+            btn.disabled = false; updateTotal();
+            err('regErr', 'Online payment could not start for this pass right now, and nothing was charged. Please try again in a while, or call / WhatsApp +91 90422 16108 with your reference ' + data.reference + '.');
           }
         } catch (e) {
           if (useSavedEmail && /email/i.test(e.message || '')) { clearSavedEmail(true); err('emailErr', 'Please enter your email address.'); }

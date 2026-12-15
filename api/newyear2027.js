@@ -9,10 +9,13 @@ const TABLE = 'newyear2027_registrations';
 const REF = /^NY-[A-F0-9]{10}$/;
 const SESSION = /^kpg_[A-Za-z0-9_-]{16,}$/;
 
-// Scheme 2-53: Entry only (₹199) | Scheme 2-54: Entry + Dinner (₹499)
+// KCM schemes: 2-54 Standard (₹499) | 2-55 Premium (₹1,499) | 2-56 Elite (₹2,999) | 2-53 Event-Only (₹199)
+// Event-Only is a reserve option: set open: true to start selling it (and show it on both pages).
 const TICKETS = {
-  nyc: { title: 'New Year Celebration — Event Entry Only',    scheme_id: '2-53', price: 199 },
-  nyd: { title: 'New Year Celebration — Entry + Dinner Prasadam',scheme_id: '2-54', price: 499 },
+  nyd: { title: 'Welcome 2027 — Standard Seating', scheme_id: '2-54', price: 499,  open: true },
+  nyp: { title: 'Welcome 2027 — Premium Seating',  scheme_id: '2-55', price: 1499, open: true },
+  nye: { title: 'Welcome 2027 — Elite Seating',    scheme_id: '2-56', price: 2999, open: true },
+  nyc: { title: 'Welcome 2027 — Event Entry Pass', scheme_id: '2-53', price: 199,  open: false },
 };
 
 const MAX_ATTEMPTS_PER_HOUR = 20;
@@ -146,7 +149,8 @@ async function lookupPeople(mobile) {
 /**
  * Opens a checkout session. Same logic as api/hhbvsm.js: contact first, exact approved return address,
  * fixed-or-open-amount handling, and a price check so nobody is charged anything but the shown total.
- * 2-53 (₹199) and 2-54 (₹499) are fixed-price on the gateway, so they go without an amount first.
+ * The schemes are fixed-price on the gateway, so they go without an amount first; if the gateway's
+ * price differs from the page's, nothing is charged (price mismatch).
  */
 async function startPayment(row, ticket) {
   const mobileNo = row.phone.replace(/\D/g, '').slice(-10);
@@ -253,6 +257,7 @@ module.exports = async function handler(req, res) {
     const ticketKey = String(body.ticket || '').trim().toLowerCase();
     const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;
     if (!ticket) return res.status(400).json({ error: 'Please choose a pass.' });
+    if (!ticket.open) return res.status(400).json({ error: 'This pass is not open for booking. Please choose another pass.' });
 
     const seats = Math.min(10, Math.max(1, Math.floor(Number(body.seats) || 1)));
     // Names of everyone attending, the booker first. Kept short and free of links.
