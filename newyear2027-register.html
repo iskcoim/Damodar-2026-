@@ -243,6 +243,76 @@
     @media (max-width: 400px) { .to-price { font-size: 1.2rem !important; } .ticket-opt-label { gap: 10px; padding-right: 38px !important; } }
     [hidden] { display: none !important; }
     @media (max-width: 480px) { .to-name { font-size: 0.95rem; } .to-price { font-size: 1.5rem; } .step-title { font-size: 1.45rem; } }
+
+    /* ══ LANDING-PAGE THEME: night purple, gold, glass cards (matches /newyear2027) ══ */
+    :root {
+      --cream: #1A0B3D; --cream2: rgba(255,255,255,0.06);
+      --amber: #FFC233; --amber2: #FFD700; --saffron: #FFB020;
+      --dark: #FFFFFF; --mid: #FFE7B0; --muted: rgba(255,255,255,0.70);
+      --border: rgba(255,215,0,0.28);
+    }
+    body { background: #1A0B3D; color: #fff; }
+    .band { background: radial-gradient(ellipse 80% 90% at 50% 0%, rgba(255,140,40,0.18), transparent 60%), linear-gradient(180deg, #0B0624 0%, #1A0B3D 100%); border-bottom: 1px solid rgba(255,215,0,0.22); }
+    .band-logo { filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.7)); width: 170px; }
+    .band-title { font-weight: 800; }
+    .band-sub { color: rgba(255,255,255,0.78); }
+    .s-register { background:
+        radial-gradient(ellipse 70% 40% at 15% 10%, rgba(168,85,247,0.22), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 60%, rgba(255,140,40,0.14), transparent 60%),
+        linear-gradient(180deg, #1A0B3D 0%, #24104F 100%); }
+    .step-title { color: #fff; font-weight: 700; }
+    .step-sub { color: rgba(255,255,255,0.72); }
+    .tap-hint { color: #FFD966; }
+
+    /* Stepper */
+    .stepper li { border-top-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.55); }
+    .stepper li span { background: rgba(255,255,255,0.18); color: #fff; }
+    .stepper li.on { border-color: #FFC233; color: #fff; }
+    .stepper li.on span { background: #FFC233; color: #1A0B3D; }
+
+    /* Pass rows: glass cards like the landing page */
+    .ticket-opt-label { background: rgba(20,8,48,0.72) !important; border: 1.5px solid rgba(255,215,0,0.30) !important; backdrop-filter: blur(10px); }
+    .ticket-opt-label:hover { border-color: rgba(255,215,0,0.65) !important; }
+    .ticket-opt input:checked + .ticket-opt-label { background: rgba(60,25,110,0.85) !important; border-color: #FFD700 !important; box-shadow: 0 0 0 3px rgba(255,215,0,0.18), 0 10px 30px rgba(255,190,40,0.15) !important; }
+    .to-name { color: #fff; }
+    .to-price { background: linear-gradient(135deg, #FFD700, #FF9A1F); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .to-points li { color: rgba(255,255,255,0.82); }
+    .to-points li.yes::before { color: #4ADE80; }
+    .to-points li.no::before { color: #F87171; }
+    .to-badge { background: linear-gradient(135deg, #FF9A1F, #FFD700); color: #1A0B3D; }
+    .to-check { background: #FFD700; }
+    .to-check svg { stroke: #1A0B3D; }
+
+    /* Notes, chosen pass, form */
+    .reg-note { background: rgba(12,5,30,0.70); border-color: rgba(255,215,0,0.45); }
+    .reg-note-title { color: #FFD966; }
+    .reg-note li { color: rgba(255,255,255,0.90); }
+    .chosen-pass { background: rgba(20,8,48,0.72); border-color: rgba(255,215,0,0.40); color: #fff; }
+    .link-btn { color: #FFD966; }
+    .form-card { background: rgba(20,8,48,0.72); border-color: rgba(255,215,0,0.28); box-shadow: 0 12px 40px rgba(0,0,0,0.35); backdrop-filter: blur(10px); }
+    .ff label { color: #FFD966; }
+    .ff input { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.22); color: #fff; }
+    .ff input:focus { border-color: #FFD700; box-shadow: 0 0 0 3px rgba(255,215,0,0.16); }
+    .ff input::placeholder { color: rgba(255,255,255,0.5); opacity: 1; }
+    .ff .hint, .opt { color: rgba(255,255,255,0.6); }
+    .person span { color: #FFD966; }
+    .saved-email { background: rgba(74,222,128,0.10); border-color: rgba(74,222,128,0.40); color: #fff; }
+    .saved-email small { color: rgba(255,255,255,0.65); }
+    #lookupState.found { color: #4ADE80; }
+    .chip { background: rgba(255,215,0,0.14); color: #FFE7B0; }
+    .chip:hover { background: rgba(255,215,0,0.26); }
+    .seats-stepper { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.22); }
+    .seats-btn { color: #FFD700; }
+    .seats-btn:hover { background: rgba(255,215,0,0.12); }
+    .seats-val { color: #fff; border-color: rgba(255,255,255,0.18); }
+    .total-box { background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,140,40,0.10)); border-color: rgba(255,215,0,0.35); }
+    .total-label, .total-breakdown { color: rgba(255,255,255,0.7); }
+    .total-amount { color: #FFD700; }
+    .btn-primary { background: linear-gradient(135deg, #FF6B00 0%, #FFD700 60%, #FFE680 100%); color: #040810; box-shadow: 0 6px 28px rgba(255,107,0,0.45); }
+    .btn-primary:hover { box-shadow: 0 10px 36px rgba(255,107,0,0.6); }
+    .form-err, .ff .err { color: #FCA5A5; }
+    .trust-row { color: rgba(255,255,255,0.6); }
+    footer { background: #0B0624; color: rgba(255,255,255,0.6); border-top-color: rgba(255,215,0,0.15); }
   </style>
 </head>
 <body>
