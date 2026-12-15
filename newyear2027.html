@@ -383,10 +383,11 @@
     footer a { color: var(--gold); }
 
     /* ── LOGO: small, white, at the top ── */
-    .hero .hero-logo { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 4; width: 170px; max-width: 46vw; height: auto; margin: 0;
+    /* In the normal flow, just above the date, so it can never overlap the text on any screen */
+    .hero .hero-logo { position: static; transform: none; display: block; width: 170px; max-width: 46vw; height: auto; margin: 0 auto 22px;
       filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.7)); }
     .hero { padding-top: 150px; }
-    @media (max-width: 600px) { .hero .hero-logo { top: 66px; width: 138px; } .hero { padding-top: 132px; } }
+    @media (max-width: 600px) { .hero .hero-logo { width: 138px; margin-bottom: 18px; } }
 
     /* ── PASSES OVER THE FULL-HOUSE PHOTO ── */
     section.s-tickets { background:
@@ -413,6 +414,21 @@
     .reg-note ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
     .reg-note li { font-size: 0.86rem; line-height: 1.5; color: rgba(255,255,255,0.92); }
     @media (max-width: 600px) { .pass-points li { font-size: 0.74rem; } .reg-note { padding: 16px 16px; } .reg-note li { font-size: 0.8rem; } }
+
+    /* Hero: room below the string lights for the logo */
+    section.hero { padding-top: 100px; padding-bottom: 40px; }
+    @media (max-width: 700px) { section.hero { padding-top: 96px; } }
+
+    /* Phones: the crowd photo is busy behind the subheadline, so darken the text area and set the words heavier */
+    @media (max-width: 700px) {
+      .hero::after { background: linear-gradient(180deg, rgba(10,4,26,0.10) 0%, rgba(10,4,26,0.55) 26%, rgba(10,4,26,0.70) 50%, rgba(10,4,26,0.62) 78%, rgba(10,4,26,0.35) 100%) !important; }
+      .hero-sub { color: #fff !important; font-weight: 500 !important; font-size: 1rem !important; line-height: 1.6;
+        text-shadow: 0 1px 2px rgba(0,0,0,1), 0 2px 12px rgba(0,0,0,0.95) !important; }
+      .hero-meta-row { font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,1), 0 2px 10px rgba(0,0,0,0.95) !important; }
+    }
+
+    .pass-when { margin: -26px auto 16px; font-weight: 600; font-size: 0.92rem; line-height: 1.7; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+    @media (max-width: 600px) { .pass-when { font-size: 0.82rem; margin-top: -30px; } }
 
     /* ── THREE SEATING PASSES ── */
     .ticket-grid { grid-template-columns: repeat(3, 1fr) !important; max-width: 940px !important; }
@@ -510,9 +526,9 @@
 
   <!-- HERO -->
   <section class="hero fx" data-garland data-bokeh="16"><canvas class="fireworks" aria-hidden="true"></canvas>
-    <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
     <div class="wrap hero-inner">
       <div class="hero-text">
+        <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
         <span class="hero-eyebrow">31 December 2026 · Coimbatore</span>
         <h1 class="hero-title">
           Welcome 2027<br>
@@ -558,10 +574,11 @@
   <!-- TICKETS -->
   <section class="s-tickets fx" id="tickets" data-garland data-bokeh="12">
     <div class="wrap">
-      <p class="section-eye">Choose Your Pass</p>
-      <h2 class="section-title">Register for the Evening</h2>
+      <p class="section-eye">Choose Your Seating Category</p>
+      <h2 class="section-title">Register for Welcome 2027 with Krishna</h2>
       <p class="section-sub">Per person. Everyone aged 5 and above needs a pass. Every pass includes entry to the full celebration and dinner.</p>
-      <p class="full-house">A full house at Janmashtami 2026. Book your seat early!</p>
+      <p class="pass-when">📅 Thursday, 31 December 2026 · 8:00 PM – 12:30 AM<br>📍 Kovai Chandra Open Ground, ISKCON Coimbatore</p>
+      <p class="full-house">Celebrate the arrival of 2027 with Krishna! Book your seats early.</p>
       <div class="ticket-grid">
 
         <!-- Standard (2-54) -->
@@ -571,7 +588,7 @@
           <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
           <ul class="pass-points">
             <li class="yes">General designated seating</li>
-            <li class="yes">Dinner prasadam</li>
+            <li class="yes">Dinner prasadam included</li>
           </ul>
         </div>
 
@@ -582,7 +599,7 @@
           <div class="ticket-price-row"><span class="ticket-price">₹1,499</span></div>
           <ul class="pass-points">
             <li class="yes">Cushioned seating</li>
-            <li class="yes">Seating right behind the Elite section</li>
+            <li class="yes">Located behind the Elite section</li>
             <li class="yes">Special dinner menu</li>
           </ul>
         </div>
@@ -599,18 +616,19 @@
           </ul>
         </div>
 
-        <!-- Event-Only ₹199 (scheme 2-53) is a reserve option: not shown until it is opened -->
+        <!-- Event-Only pass (scheme 2-53) is a reserve option: not shown until it is opened -->
 
       </div>
       <div class="reg-note">
         <p class="reg-note-title">Important Registration Information</p>
         <ul>
-          <li>Registration is required for every participant aged 5 years and above.</li>
-          <li>Registration fees are applicable per person.</li>
-          <li>Every pass includes entry and dinner: dinner prasadam with Standard, and a special dinner menu with Premium and Elite.</li>
-          <li>Seating is by category: Elite in the front rows, Premium right behind Elite, Standard in the general seating area.</li>
+          <li>Registration is mandatory for every participant aged 5 years and above.</li>
+          <li>All pass prices are per person.</li>
+          <li>All passes include event entry and dinner.</li>
+          <li>Standard includes dinner prasadam; Premium and Elite include a special dinner menu.</li>
+          <li>Seating is allocated according to the selected pass category.</li>
           <li>Registration is confirmed only after successful payment.</li>
-          <li>Participants must present their registration confirmation / QR ticket at the entry point.</li>
+          <li>Participants must present their registration confirmation or QR ticket at the entrance.</li>
         </ul>
       </div>
     </div>
