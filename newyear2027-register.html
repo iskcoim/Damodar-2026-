@@ -320,6 +320,63 @@
     .reg-note-title::before { content: 'ℹ️'; font-size: 1rem; }
     .reg-note li { color: rgba(255,255,255,0.86) !important; }
     .reg-note li::marker { color: #67E8F9; }
+
+    /* Elite extras */
+    .to-worth { display: block; margin-top: 2px; font: 600 0.66rem var(--fb); color: rgba(255,255,255,0.7); -webkit-text-fill-color: rgba(255,255,255,0.7); text-align: right; letter-spacing: 0; }
+    .to-early { grid-column: 1 / -1; margin-top: 2px; text-align: center; padding: 7px 10px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; line-height: 1.4; color: #1A0B3D; background: linear-gradient(135deg, #FFE680, #FFC233); }
+
+
+    /* ══ PASS PICKER — premium cards (3 columns on desktop, stacked on phones) ══ */
+    .ticket-picker { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; margin-bottom: 22px; }
+    .ticket-picker .ticket-opt .ticket-opt-label { display: block !important; position: relative; text-align: left !important; height: 100%;
+      padding: 16px 18px !important; border-radius: 18px !important; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      background: linear-gradient(165deg, rgba(40,20,78,0.92), rgba(16,7,40,0.94)) !important; border: 1px solid rgba(255,255,255,0.12) !important; box-shadow: none !important; }
+    .ticket-picker .t-elite .ticket-opt-label { border: 1px solid transparent !important;
+      background: linear-gradient(165deg, rgba(62,30,104,0.97), rgba(20,8,48,0.97)) padding-box,
+                  linear-gradient(135deg, #FFE9A0, #B9821F 40%, #FFD86B 70%, #7A5212) border-box !important; }
+    .ticket-picker .t-premium .ticket-opt-label { border-color: rgba(220,210,255,0.32) !important; }
+    .ticket-picker .ticket-opt input:checked + .ticket-opt-label { border: 1.5px solid #FFD36B !important;
+      box-shadow: 0 0 0 3px rgba(255,211,107,0.16), 0 14px 34px rgba(0,0,0,0.35) !important; }
+    .ticket-picker .ticket-opt input:focus-visible + .ticket-opt-label { outline: 2px solid #FFD36B; outline-offset: 3px; }
+    .tp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .tp-name { font: 700 1.15rem var(--fh); color: #fff; letter-spacing: 0.01em; }
+    .tp-price { font: 800 1.4rem var(--fh); white-space: nowrap; background: linear-gradient(135deg, #FFE9A0, #FFB93A); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .tp-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+    .tp-badge { font: 600 0.56rem var(--fb); letter-spacing: 0.2em; text-transform: uppercase; color: #FFD36B; border: 1px solid rgba(255,211,107,0.45); border-radius: 999px; padding: 3px 9px; }
+    .tp-worth { margin-left: auto; font: 500 0.7rem var(--fb); color: rgba(255,255,255,0.55); }
+    .tp-points { list-style: none; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(255,255,255,0.08); }
+    .tp-points li { position: relative; font-size: 0.82rem; line-height: 1.45; color: rgba(255,255,255,0.8); padding-left: 14px; margin-top: 6px; }
+    .tp-points li:first-child { margin-top: 0; }
+    .tp-points li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; transform: rotate(45deg); background: #D9A93A; }
+    .tp-early { margin-top: 14px; padding-top: 11px; border-top: 1px dashed rgba(255,211,107,0.3); font-size: 0.76rem; line-height: 1.45; color: #FFE3A0; }
+    .tp-early-k { display: inline-block; margin-right: 8px; font: 700 0.58rem var(--fb); letter-spacing: 0.18em; text-transform: uppercase; color: #1A0B3D; background: #FFD36B; border-radius: 4px; padding: 2px 6px; vertical-align: 1px; }
+    .tp-points .sh, .tp-early .sh { display: none; }
+    .tp-foot { text-align: center; font-size: 0.74rem; color: rgba(255,255,255,0.55); margin: 0 0 8px; }
+    .tp-foot a { color: #FFD36B; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Desktop / tablet: three columns, wider than the form column */
+    @media (min-width: 761px) {
+      #step1 .ticket-picker { grid-template-columns: repeat(3, 1fr) !important; gap: 18px !important;
+        width: min(1040px, 94vw); position: relative; left: 50%; transform: translateX(-50%); }
+      .ticket-picker .ticket-opt .ticket-opt-label { padding: 26px 24px 24px !important; }
+      .tp-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .tp-name { font-size: 1.25rem; }
+      .tp-price { font-size: 2.1rem; }
+      .tp-sub { justify-content: flex-start; flex-wrap: wrap; }
+      .tp-worth { margin-left: 0; }
+      .ticket-picker .ticket-opt .ticket-opt-label:hover { transform: translateY(-3px); border-color: rgba(255,211,107,0.6) !important; }
+    }
+
+    /* Phones: compact, all three on the first screen */
+    @media (max-width: 760px) {
+      .tp-points .lg, .tp-early .lg { display: none; }
+      .tp-points .sh, .tp-early .sh { display: inline; }
+      .tp-points { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 10px; padding-top: 10px; }
+      .tp-points li { margin: 0; font-size: 0.76rem; padding-left: 12px; white-space: nowrap; }
+      .tp-points li::before { width: 4px; height: 4px; top: 0.6em; }
+      .tp-early { margin-top: 10px; padding-top: 9px; font-size: 0.72rem; }
+      .stepper { margin-bottom: 16px !important; }
+    }
   </style>
 </head>
 <body>
@@ -344,50 +401,37 @@
 
       <!-- STEP 1: PASS -->
       <div class="step" id="step1">
-        <h2 class="step-title">Choose your seating category</h2>
-        <p class="step-sub">Per person. Everyone aged 5 and above needs a pass. <strong class="tap-hint">Tap a pass to continue.</strong></p>
         <div class="ticket-picker">
-          <label class="ticket-opt">
-            <input type="radio" name="ticket" value="nye" checked>
+          <label class="ticket-opt t-elite">
+            <input type="radio" name="ticket" value="nye">
             <div class="ticket-opt-label">
-              <div class="to-emoji">👑</div>
-              <div class="to-main"><div class="to-name">Elite <span class="to-badge">Best seats</span></div><ul class="to-points"><li class="yes">Front-row premium sofa-style seating</li><li class="yes">Special dinner menu</li><li class="yes">Exclusive gift bag</li></ul></div>
-              <div class="to-price">₹2,499</div>
+              <div class="tp-head"><span class="tp-name">Elite</span><span class="tp-price">₹2,499</span></div>
+              <div class="tp-sub"><span class="tp-badge">Exclusive experience</span><span class="tp-worth">Worth ₹4,000+</span></div>
+              <ul class="tp-points"><li><span class="lg">An exclusive VIP experience</span><span class="sh">VIP experience</span></li><li><span class="lg">Specially curated dinner menu</span><span class="sh">Curated dinner</span></li><li><span class="lg">Exclusive commemorative gift hamper</span><span class="sh">Gift hamper</span></li><li><span class="lg">Your family’s name in the New Year 2027 sankalpa pooja</span><span class="sh">Sankalpa pooja</span></li></ul>
+              <div class="tp-early"><span class="tp-early-k">Early-bird</span><span class="lg">The first 25 Elite bookings get a personalised 2027 calendar (magazine-style)</span><span class="sh">First 25 bookings get a personalised 2027 calendar</span></div>
             </div>
-            <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
-          <label class="ticket-opt">
+          <label class="ticket-opt t-premium">
             <input type="radio" name="ticket" value="nyp">
             <div class="ticket-opt-label">
-              <div class="to-emoji">⭐</div>
-              <div class="to-main"><div class="to-name">Premium <span class="to-badge">Popular</span></div><ul class="to-points"><li class="yes">Cushioned seating</li><li class="yes">Located behind the Elite section</li><li class="yes">Special dinner menu</li></ul></div>
-              <div class="to-price">₹1,499</div>
+              <div class="tp-head"><span class="tp-name">Premium</span><span class="tp-price">₹1,499</span></div>
+              <div class="tp-sub"><span class="tp-badge">Enhanced experience</span></div>
+              <ul class="tp-points"><li><span class="lg">An enhanced event experience</span><span class="sh">Enhanced experience</span></li><li><span class="lg">Specially curated dinner menu</span><span class="sh">Curated dinner</span></li><li><span class="lg">Your family’s name in the New Year 2027 sankalpa pooja</span><span class="sh">Sankalpa pooja</span></li></ul>
+              
             </div>
-            <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
-          <label class="ticket-opt">
-            <input type="radio" name="ticket" value="nyd">
+          <label class="ticket-opt t-standard">
+            <input type="radio" name="ticket" value="nyd" checked>
             <div class="ticket-opt-label">
-              <div class="to-emoji">🎟️</div>
-              <div class="to-main"><div class="to-name">Standard </div><ul class="to-points"><li class="yes">General designated seating</li><li class="yes">Dinner prasadam included</li></ul></div>
-              <div class="to-price">₹499</div>
+              <div class="tp-head"><span class="tp-name">Standard</span><span class="tp-price">₹499</span></div>
+              
+              <ul class="tp-points"><li><span class="lg">Full access to the event experience</span><span class="sh">Full event access</span></li><li><span class="lg">Dinner prasadam included</span><span class="sh">Dinner prasadam</span></li></ul>
+              
             </div>
-            <div class="to-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>
           </label>
           <!-- Event-Only pass (nyc, scheme 2-53) is a reserve option: add it back here when it opens -->
         </div>
-        <div class="reg-note">
-          <p class="reg-note-title">Important Registration Information</p>
-          <ul>
-          <li>Registration is mandatory for every participant aged 5 years and above.</li>
-          <li>All pass prices are per person.</li>
-          <li>All passes include event entry and dinner.</li>
-          <li>Standard includes dinner prasadam; Premium and Elite include a special dinner menu.</li>
-          <li>Seating is allocated according to the selected pass category.</li>
-          <li>Registration is confirmed only after successful payment.</li>
-          <li>Participants must present their registration confirmation or QR ticket at the entrance.</li>
-          </ul>
-        </div>
+        <p class="tp-foot">Prices are per person. Everyone aged 5 and above needs a pass. <a href="/newyear2027#faq">Registration FAQ</a></p>
       </div>
 
       <!-- STEP 2: DETAILS AND PARTICIPANTS -->

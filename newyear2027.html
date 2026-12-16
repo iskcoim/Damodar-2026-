@@ -213,7 +213,7 @@
       box-shadow: 0 0 40px rgba(255,107,0,0.12);
     }
     .ticket-card.featured::before {
-      content: 'POPULAR';
+      content: 'ENHANCED EXPERIENCE';
       position: absolute; top: 16px; right: 16px;
       font-family: var(--fb); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em;
       background: linear-gradient(135deg, var(--saffron), var(--gold));
@@ -433,7 +433,7 @@
     /* ── THREE SEATING PASSES ── */
     .ticket-grid { grid-template-columns: repeat(3, 1fr) !important; max-width: 940px !important; }
     .ticket-card.elite { border-color: rgba(255,215,0,0.75); box-shadow: 0 0 0 1px rgba(255,215,0,0.35), 0 12px 40px rgba(255,190,40,0.18); }
-    .ticket-card.elite::before { content: 'BEST SEATS'; position: absolute; top: 10px; right: 50%; transform: translateX(50%);
+    .ticket-card.elite::before { content: 'EXCLUSIVE EXPERIENCE'; position: absolute; top: 10px; right: 50%; transform: translateX(50%);
       font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em; color: #040810; padding: 4px 10px; border-radius: 9999px;
       background: linear-gradient(135deg, #FFE08A, #FFC233); }
     .ticket-card .pass-points { margin-top: 14px; }
@@ -552,6 +552,35 @@
       .sticky-cta-text span { font-size: 0.72rem; }
       .sticky-cta .btn-gold { padding: 11px 18px; font-size: 0.85rem; }
     }
+
+    /* Longer badges: one line, with room above the emoji */
+    .ticket-card.featured::before, .ticket-card.elite::before { white-space: nowrap; letter-spacing: 0.16em !important; font-size: 0.58rem !important; top: 12px !important; }
+    .ticket-card.featured, .ticket-card.elite { padding-top: 46px !important; }
+
+    /* ── ELITE EXTRAS: photo, "worth", early-bird ── */
+    .elite-photo { margin: 0 0 14px; width: 100%; border-radius: 14px; overflow: hidden; position: relative; border: 1px solid rgba(255,215,0,0.35); }
+    .elite-photo img { display: block; width: 100%; height: 130px; object-fit: cover; object-position: center 30%; }
+    .elite-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; font-size: 0.72rem; font-weight: 600; color: #fff;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.8)); text-align: center; }
+    .worth { margin: -4px 0 10px; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.75); }
+    .worth::before { content: ''; }
+    .early-bird { margin-top: 14px; width: 100%; padding: 9px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; line-height: 1.45; text-align: center;
+      color: #1A0B3D; background: linear-gradient(135deg, #FFE680, #FFC233); box-shadow: 0 6px 18px rgba(255,190,40,0.25); }
+    .ticket-card.elite .ticket-price-row { margin-bottom: 8px !important; }
+
+    /* ── FAQ ── */
+    .s-faq { padding: 80px 0 90px; background: linear-gradient(180deg, #120630, #1A0B3D); }
+    .faq-wrap { max-width: 760px; }
+    .faq-eye { text-align: center; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #FFD36B; margin: 0 0 8px; }
+    .faq-title { text-align: center; color: #fff; font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 800; margin: 0 0 28px; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item { border: 1px solid rgba(255,211,107,0.22); border-radius: 14px; background: rgba(255,255,255,0.03); padding: 0 18px; }
+    .faq-item summary { cursor: pointer; list-style: none; padding: 16px 28px 16px 0; position: relative; color: #fff; font-weight: 600; font-size: 0.98rem; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: '+'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: #FFD36B; font-size: 1.3rem; font-weight: 400; }
+    .faq-item[open] summary::after { content: '–'; }
+    .faq-item p { margin: 0 0 16px; color: rgba(255,255,255,0.78); font-size: 0.9rem; line-height: 1.6; }
+    .faq-item[open] { border-color: rgba(255,211,107,0.5); }
   </style>
 </head>
 <body>
@@ -599,7 +628,7 @@
         <div class="inc"><span>🔥</span><h3>Campfire</h3><p>Songs and stories around the fire</p></div>
         <div class="inc"><span>🎯</span><h3>Games</h3><p>Fun for children, youth and families</p></div>
         <div class="inc"><span>💃</span><h3>Cultural Performances</h3><p>Dance, drama and devotional shows</p></div>
-        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>Dinner with every pass, and a special menu for Premium and Elite</p></div>
+        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>Dinner with every pass, and a specially curated menu for Premium and Elite</p></div>
         <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
       </div>
       <div class="sec-cta">
@@ -624,11 +653,14 @@
           <div class="ticket-emoji">👑</div>
           <div class="ticket-name">Elite</div>
           <div class="ticket-price-row"><span class="ticket-price">₹2,499</span></div>
+          <div class="worth">Worth ₹4,000+</div>
           <ul class="pass-points">
-            <li class="yes">Front-row premium sofa-style seating</li>
-            <li class="yes">Special dinner menu</li>
-            <li class="yes">Exclusive gift bag</li>
+            <li class="yes">An exclusive VIP experience</li>
+            <li class="yes">Specially curated dinner menu</li>
+            <li class="yes">🎁 Exclusive commemorative gift hamper</li>
+            <li class="yes">🪔 Your family’s name in the New Year 2027 sankalpa pooja</li>
           </ul>
+          <div class="early-bird">🎉 Early-bird: the first 25 Elite bookings get a personalised 2027 calendar (magazine-style)</div>
           <span class="card-book">Book Elite →</span>
         </a>
 
@@ -638,9 +670,9 @@
           <div class="ticket-name">Premium</div>
           <div class="ticket-price-row"><span class="ticket-price">₹1,499</span></div>
           <ul class="pass-points">
-            <li class="yes">Cushioned seating</li>
-            <li class="yes">Located behind the Elite section</li>
-            <li class="yes">Special dinner menu</li>
+            <li class="yes">An enhanced event experience</li>
+            <li class="yes">Specially curated dinner menu</li>
+            <li class="yes">🪔 Your family’s name in the New Year 2027 sankalpa pooja</li>
           </ul>
           <span class="card-book">Book Premium →</span>
         </a>
@@ -651,7 +683,7 @@
           <div class="ticket-name">Standard</div>
           <div class="ticket-price-row"><span class="ticket-price">₹499</span></div>
           <ul class="pass-points">
-            <li class="yes">General designated seating</li>
+            <li class="yes">Full access to the event experience</li>
             <li class="yes">Dinner prasadam included</li>
           </ul>
           <span class="card-book">Book Standard →</span>
@@ -659,18 +691,6 @@
 
         <!-- Event-Only pass (scheme 2-53) is a reserve option: not shown until it is opened -->
 
-      </div>
-      <div class="reg-note">
-        <p class="reg-note-title">Important Registration Information</p>
-        <ul>
-          <li>Registration is mandatory for every participant aged 5 years and above.</li>
-          <li>All pass prices are per person.</li>
-          <li>All passes include event entry and dinner.</li>
-          <li>Standard includes dinner prasadam; Premium and Elite include a special dinner menu.</li>
-          <li>Seating is allocated according to the selected pass category.</li>
-          <li>Registration is confirmed only after successful payment.</li>
-          <li>Participants must present their registration confirmation or QR ticket at the entrance.</li>
-        </ul>
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
@@ -789,6 +809,25 @@
     <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>31 Dec · 8 PM · from ₹499</span></div>
     <a class="btn-gold" href="/newyear2027/register" tabindex="-1">Book Your Seat</a>
   </div>
+
+  <!-- FAQ -->
+  <section class="s-faq" id="faq">
+    <div class="wrap faq-wrap">
+      <p class="faq-eye">Important Registration Information</p>
+      <h2 class="faq-title">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Who needs to register?</summary><p>Registration is mandatory for every participant aged 5 years and above.</p></details>
+        <details class="faq-item"><summary>Are the prices per person?</summary><p>Yes. All pass prices are per person.</p></details>
+        <details class="faq-item"><summary>Is dinner included?</summary><p>Yes. All passes include event entry and dinner. Standard includes dinner prasadam; Premium and Elite include a specially curated dinner menu.</p></details>
+        <details class="faq-item"><summary>How is seating allocated?</summary><p>Seating is allocated according to the selected pass category.</p></details>
+        <details class="faq-item"><summary>When is my registration confirmed?</summary><p>Registration is confirmed only after successful payment.</p></details>
+        <details class="faq-item"><summary>What should I bring to the event?</summary><p>Please present your registration confirmation or QR ticket at the entrance.</p></details>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+      </div>
+    </div>
+  </section>
 
   <footer>
     <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
