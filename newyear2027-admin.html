@@ -50,6 +50,11 @@
     .search-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .search-bar input { flex: 1; min-width: 200px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.88rem; }
     .search-bar select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.88rem; background: #fff; }
+    .tabs { display: flex; gap: 8px; margin-top: 22px; }
+    .tab { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
+    .tab.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); }
+    .bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--saffron), var(--gold)); }
   </style>
 </head>
 <body>
@@ -64,9 +69,17 @@
   <p class="error" id="error" role="alert"></p>
 
   <div id="records" hidden>
+    <div class="tabs"><button type="button" class="tab on" data-tab="dash">Dashboard</button><button type="button" class="tab" data-tab="ana">Source analytics</button></div>
     <div class="summary-bar" id="summaryBar"></div>
+    <div id="anaView" hidden>
+      <div class="head"><h2>Where paid bookings came from (people)</h2><button class="btn-csv" type="button" id="exportSrc">Download source CSV</button></div>
+      <div class="scroll"><table id="srcTable"></table></div>
+      <p class="meta" style="margin-top:8px">Bookings with no ad tags (utm) count as Direct. Everything booked before ad tracking started is Direct.</p>
+    </div>
+    <div id="dashView">
 
     <div class="search-bar">
+      <select id="filterSource"><option value="">All Sources</option></select>
       <input type="search" id="search" placeholder="Search name, phone, reference…">
       <select id="filterStatus">
         <option value="">All Statuses</option>
@@ -89,6 +102,7 @@
       <button class="btn-csv" type="button" id="exportCSV">Download CSV</button>
     </div>
     <div class="scroll"><table id="regTable"></table></div>
+    </div>
   </div>
 </main>
 
@@ -130,6 +144,7 @@
     return ALL.filter((r) => {
       if (st && r.status !== st) return false;
       if (tk && kindOf(r.ticket || '') !== tk) return false;
+      const sf = $('filterSource').value; if (sf && channel(r).label !== sf) return false;
       if (q && ![r.name, r.phone, r.reference, r.email].some((v) => String(v || '').toLowerCase().includes(q))) return false;
       return true;
     });
@@ -138,21 +153,27 @@
   function render() {
     const rows = filtered();
 
-    // Summary
+    // Summary: confirmed = paid only, counted in people
     const paid   = ALL.filter((r) => r.status === 'paid');
-    const count  = (k) => paid.filter((r) => kindOf(r.ticket || '') === k).reduce((s, r) => s + (r.seats || 1), 0);
-    const total  = paid.reduce((s, r) => s + (r.amount || 0), 0);
+    const ppl    = (list) => list.reduce((s, r) => s + (Number(r.seats) || 1), 0);
+    const count  = (k) => ppl(paid.filter((r) => kindOf(r.ticket || '') === k));
+    const total  = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const direct = ppl(paid.filter((r) => channel(r).type === 'Direct'));
+    const ads    = ppl(paid.filter((r) => channel(r).type === 'Ad'));
+    const other  = ppl(paid) - direct - ads;
 
     $('summaryBar').innerHTML = `
-      <div class="stat"><div class="stat-val">${ALL.length}</div><div class="stat-lbl">Total Registrations</div></div>
-      <div class="stat"><div class="stat-val green">${paid.length}</div><div class="stat-lbl">Paid</div></div>
+      <div class="stat"><div class="stat-val green">${ppl(paid)}</div><div class="stat-lbl">Confirmed people (paid)</div><div class="stat-sub">${paid.length} paid bookings</div></div>
       <div class="stat"><div class="stat-val saffron">${count('elite')}</div><div class="stat-lbl">Elite people</div></div>
       <div class="stat"><div class="stat-val saffron">${count('premium')}</div><div class="stat-lbl">Premium people</div></div>
       <div class="stat"><div class="stat-val">${count('standard')}</div><div class="stat-lbl">Standard people</div></div>
-      ${count('entry') ? `<div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>` : ''}
-      <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total Collected</div></div>
+      <div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>
+      <div class="stat"><div class="stat-val">${direct}</div><div class="stat-lbl">People · Direct</div></div>
+      <div class="stat"><div class="stat-val">${ads}</div><div class="stat-lbl">People · Ads</div>${other ? `<div class="stat-sub">+${other} other tagged links</div>` : ''}</div>
+      <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total collected</div></div>
+      <div class="stat"><div class="stat-val">${ALL.length}</div><div class="stat-lbl">All registrations</div><div class="stat-sub">incl. unpaid</div></div>
     `;
-
+    renderSources(paid, ppl);
     $('tableTitle').textContent = `Registrations (${rows.length})`;
 
     // Table
@@ -193,7 +214,52 @@
     return [sourceName(r.utm_source), r.utm_term, r.utm_content].filter(Boolean).join(' · ');
   }
 
-  ['search', 'filterStatus', 'filterTicket'].forEach((id) => {
+  // Channel from the utm tags. No tags = Direct (all bookings before tracking started).
+  function channel(r) {
+    const src = String(r.utm_source || '').trim().toLowerCase();
+    const med = String(r.utm_medium || '').trim().toLowerCase();
+    if (!src) return { type: 'Direct', label: 'Direct' };
+    const names = { fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', instagram: 'Instagram', msg: 'Messenger', messenger: 'Messenger',
+      an: 'Audience Network', th: 'Threads', meta: 'Meta', wa: 'WhatsApp', whatsapp: 'WhatsApp', google: 'Google', yt: 'YouTube', youtube: 'YouTube' };
+    const name = names[src] || r.utm_source;
+    const isAd = /paid|cpc|ppc|\bad|ads|sponsored|fbclid/.test(med) || ['fb', 'ig', 'msg', 'an', 'th'].includes(src);
+    return { type: isAd ? 'Ad' : 'Other', label: isAd ? `${name} ad` : name };
+  }
+  let SRC_ROWS = [];
+  function renderSources(paid, ppl) {
+    const by = {};
+    paid.forEach((r) => {
+      const c = channel(r);
+      const k = c.label + '|' + (r.utm_campaign || '') + '|' + (r.utm_term || '') + '|' + (r.utm_content || '');
+      const o = by[k] || (by[k] = { type: c.type, label: c.label, campaign: r.utm_campaign || '', adset: r.utm_term || '', ad: r.utm_content || '', bookings: 0, people: 0, elite: 0, premium: 0, standard: 0, entry: 0, amount: 0 });
+      const n = Number(r.seats) || 1;
+      o.bookings++; o.people += n; o[kindOf(r.ticket || '')] += n; o.amount += Number(r.amount) || 0;
+    });
+    SRC_ROWS = Object.values(by).sort((a, b) => b.people - a.people);
+    const max = Math.max(1, ...SRC_ROWS.map((o) => o.people));
+    $('srcTable').innerHTML = `<thead><tr><th>Type</th><th>Source</th><th>Campaign</th><th>Ad set</th><th>Ad</th><th>Bookings</th><th>People</th><th></th><th>Elite</th><th>Premium</th><th>Standard</th><th>Event-Only</th><th>Amount</th></tr></thead><tbody>${
+      SRC_ROWS.length ? SRC_ROWS.map((o) => `<tr><td>${o.type}</td><td>${esc(o.label)}</td><td class="wrap">${esc(o.campaign || '—')}</td><td class="wrap">${esc(o.adset || '—')}</td><td class="wrap">${esc(o.ad || '—')}</td>
+        <td>${o.bookings}</td><td><b>${o.people}</b></td><td style="min-width:120px"><div class="bar" style="width:${Math.round(o.people / max * 100)}%"></div></td>
+        <td>${o.elite}</td><td>${o.premium}</td><td>${o.standard}</td><td>${o.entry}</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('')
+      : '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:24px">No paid bookings yet.</td></tr>'}</tbody>`;
+    const sel = $('filterSource'), cur = sel.value;
+    const labels = [...new Set(ALL.map((r) => channel(r).label))].sort();
+    sel.innerHTML = '<option value="">All Sources</option>' + labels.map((l) => `<option${l === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  }
+  const download = (name, header, rows) => {
+    const csv = [header, ...rows].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+  };
+  $('exportSrc').addEventListener('click', () => download(`ny2027-sources-${new Date().toISOString().slice(0, 10)}.csv`,
+    ['Type', 'Source', 'Campaign', 'Ad set', 'Ad', 'Paid bookings', 'People', 'Elite', 'Premium', 'Standard', 'Event-Only', 'Amount'],
+    SRC_ROWS.map((o) => [o.type, o.label, o.campaign, o.adset, o.ad, o.bookings, o.people, o.elite, o.premium, o.standard, o.entry, o.amount])));
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
+    $('anaView').hidden = t.dataset.tab !== 'ana'; $('dashView').hidden = t.dataset.tab === 'ana';
+  }));
+
+  ['search', 'filterStatus', 'filterTicket', 'filterSource'].forEach((id) => {
     $(id).addEventListener('input', render);
   });
 
@@ -206,13 +272,13 @@
       r.name,
       r.phone,
       r.email || '',
-      /dinner/i.test(r.ticket) ? 'Entry + Dinner' : 'Entry Pass',
+      KIND_LABEL[kindOf(r.ticket || '')],
       r.seats || 1,
       r.participants || '',
       r.amount,
       r.status,
       r.receipt_id || '',
-      sourceName(r.utm_source),
+      channel(r).label,
       r.utm_campaign || '',
       r.utm_term || '',
       r.utm_content || '',

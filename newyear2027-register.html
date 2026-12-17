@@ -462,6 +462,8 @@
         ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
           var v = q.get(k); if (v) { o[k] = v.slice(0, 150); found = true; }
         });
+        // Meta adds fbclid to ad clicks even when the link has no utm tags: count those as Meta ads
+        if (!found && q.get('fbclid')) { o.utm_source = 'meta'; o.utm_medium = 'fbclid'; found = true; }
         if (found) { o.t = Date.now(); localStorage.setItem('ny27Utm', JSON.stringify(o)); }
       } catch (_) {}
     })();
