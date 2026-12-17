@@ -377,6 +377,71 @@
       .tp-early { margin-top: 10px; padding-top: 9px; font-size: 0.72rem; }
       .stepper { margin-bottom: 16px !important; }
     }
+
+    /* ══ DESKTOP / LAPTOP ONLY: photos, stickers, highlights (phones unchanged) ══ */
+    .band-deco, .incl-strip { display: none; }
+    @media (min-width: 1000px) {
+      .band { position: relative; overflow: hidden; padding: 64px 0 70px !important;
+        background: linear-gradient(180deg, rgba(14,5,36,0.78), rgba(26,11,61,0.92) 70%, #1A0B3D),
+                    url('/newyear/hero-desktop.webp') center 40% / cover no-repeat !important; }
+      .band::before { content: ''; position: absolute; left: -2%; right: -2%; top: 0; height: 46px; pointer-events: none;
+        background: radial-gradient(circle, #FFD86B 0 3px, transparent 4px) 0 14px / 58px 30px repeat-x,
+                    radial-gradient(circle, #FF7AB6 0 3px, transparent 4px) 29px 24px / 58px 30px repeat-x;
+        filter: drop-shadow(0 0 6px rgba(255,210,110,0.9)); opacity: 0.85; }
+      .band .wrap-sm { position: relative; z-index: 2; }
+      .band-deco { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+      .snap { position: absolute; margin: 0; width: 200px; padding: 8px 8px 30px; background: #FFFBF2; border-radius: 4px;
+        box-shadow: 0 18px 40px rgba(0,0,0,0.55); }
+      .snap img { display: block; width: 100%; height: 124px; object-fit: cover; border-radius: 2px; }
+      .snap figcaption { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font: 600 0.74rem var(--fb); color: #3A2A10; }
+      .snap::before { content: ''; position: absolute; top: -10px; left: 50%; width: 70px; height: 20px; transform: translateX(-50%) rotate(-3deg);
+        background: rgba(255,226,140,0.75); box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+      .s1 { left: 3%;  top: 58px;  transform: rotate(-8deg); }
+      .s2 { left: 11%; top: 196px; transform: rotate(5deg); width: 180px; }
+      .s3 { right: 3%;  top: 52px;  transform: rotate(7deg); }
+      .s4 { right: 11%; top: 196px; transform: rotate(-5deg); width: 180px; }
+      .sticker { position: absolute; display: grid; place-items: center; text-align: center; border-radius: 50%;
+        font: 700 0.72rem/1.15 var(--fb); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
+      .sticker b { display: block; font-size: 1.5rem; line-height: 1; letter-spacing: 0; }
+      .st-date { width: 92px; height: 92px; left: 22%; top: 34px; transform: rotate(-12deg); color: #1A0B3D;
+        background: radial-gradient(circle at 35% 30%, #FFF1B8, #FFC233 60%, #D99412); border: 3px dashed rgba(26,11,61,0.35); }
+      .st-hny { width: 96px; height: 96px; right: 22%; top: 30px; transform: rotate(10deg); color: #fff;
+        background: radial-gradient(circle at 35% 30%, #FF8AC2, #D9327A 65%, #9C1752); border: 3px solid rgba(255,255,255,0.7); text-transform: none; letter-spacing: 0.02em; }
+      .st-seats { width: 84px; height: 84px; right: 20%; top: 212px; transform: rotate(-9deg); color: #FFD86B;
+        background: #2A0F5C; border: 2px solid #FFD86B; font-size: 0.66rem; }
+      .band-title { font-size: clamp(2.4rem, 3.6vw, 3.2rem) !important; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+      .band-eye, .band-sub { text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
+
+      .s-register { position: relative; }
+      .s-register::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+        background: radial-gradient(circle, rgba(255,216,107,0.55) 0 1.5px, transparent 2px) 0 0 / 90px 90px,
+                    radial-gradient(circle, rgba(255,255,255,0.35) 0 1px, transparent 1.5px) 45px 45px / 90px 90px; }
+      .s-register .wrap-sm { position: relative; }
+      #step1 .ticket-picker .t-elite .ticket-opt-label::after { content: 'Most exclusive'; position: absolute; top: -13px; right: 18px;
+        font: 700 0.6rem var(--fb); letter-spacing: 0.16em; text-transform: uppercase; color: #1A0B3D; padding: 5px 11px; border-radius: 999px;
+        background: linear-gradient(135deg, #FFE9A0, #FFC233); box-shadow: 0 6px 16px rgba(255,190,40,0.35); transform: rotate(3deg); }
+      #step1 .incl-strip { display: block; width: min(1040px, 94vw); position: relative; left: 50%; transform: translateX(-50%);
+        margin: 6px 0 18px; padding: 18px 22px; border-radius: 18px; text-align: center;
+        background: linear-gradient(135deg, rgba(255,211,107,0.10), rgba(255,122,182,0.08)); border: 1px solid rgba(255,211,107,0.22); }
+      .incl-title { margin: 0 0 12px; font: 700 0.68rem var(--fb); letter-spacing: 0.22em; text-transform: uppercase; color: #FFD36B; }
+      .incl-strip ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; }
+      .incl-strip li { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+        color: #fff; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); }
+      .incl-strip li span { font-size: 1.1rem; }
+    }
+    /* Laptops: smaller snapshots so none covers another's caption */
+    @media (min-width: 1280px) and (max-width: 1599px) {
+      .snap { width: 172px; padding-bottom: 28px; } .snap img { height: 100px; }
+      .s1 { top: 50px; } .s3 { top: 46px; }
+      .s2, .s4 { top: 218px; width: 164px; }
+      .band { padding-bottom: 84px !important; }
+    }
+    /* Narrower laptops: fewer, smaller snapshots */
+    @media (min-width: 1000px) and (max-width: 1279px) {
+      .s2, .s4 { display: none; }
+      .snap { width: 168px; } .snap img { height: 104px; }
+      .st-date { left: 4%; top: 222px; } .st-hny { right: 4%; top: 214px; } .st-seats { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -388,6 +453,16 @@
       <p class="band-eye">31 December 2026 · Kovai Chandra Open Ground</p>
       <h1 class="band-title">Welcome 2027 with Krishna</h1>
       <p class="band-sub">Register for the Grand Spiritual New Year Celebration</p>
+    </div>
+    <!-- Desktop only: snapshots and stickers -->
+    <div class="band-deco" aria-hidden="true">
+      <figure class="snap s1"><img src="/newyear/bhajan-celebration.webp" alt=""><figcaption>Kirtan &amp; dance</figcaption></figure>
+      <figure class="snap s2"><img src="/newyear/bhajan-dancing.webp" alt=""><figcaption>With the whole family</figcaption></figure>
+      <figure class="snap s3"><img src="/newyear/bhajan-aerial.webp" alt=""><figcaption>A packed open ground</figcaption></figure>
+      <figure class="snap s4"><img src="/newyear/night-drone-temple.webp" alt=""><figcaption>Midnight at the temple</figcaption></figure>
+      <span class="sticker st-date"><b>31</b>DEC<br>8 PM</span>
+      <span class="sticker st-hny">Hello<br><b>2027</b></span>
+      <span class="sticker st-seats">Limited<br>seats</span>
     </div>
   </div>
 
@@ -430,6 +505,13 @@
             </div>
           </label>
           <!-- Event-Only pass (nyc, scheme 2-53) is a reserve option: add it back here when it opens -->
+        </div>
+        <div class="incl-strip" aria-label="Every pass includes">
+          <p class="incl-title">Every pass includes</p>
+          <ul>
+            <li><span>🎶</span>Kirtan</li><li><span>🙏</span>Spiritual talks</li><li><span>🔥</span>Campfire</li>
+            <li><span>🎯</span>Games</li><li><span>💃</span>Cultural performances</li><li><span>🍛</span>Dinner</li>
+          </ul>
         </div>
         <p class="tp-foot">Prices are per person. Everyone aged 5 and above needs a pass. <a href="/newyear2027#faq">Registration FAQ</a></p>
       </div>
