@@ -158,11 +158,11 @@
     // Table
     const thead = `<thead><tr>
       <th>#</th><th>Reference</th><th>Name</th><th>Phone</th><th>Email</th>
-      <th>Ticket</th><th>People</th><th>Participants</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Registered</th>
+      <th>Ticket</th><th>People</th><th>Participants</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Ad source</th><th>Registered</th>
     </tr></thead>`;
 
     const tbody = rows.length === 0
-      ? `<tbody><tr><td colspan="12" style="text-align:center;color:var(--muted);padding:32px">No records found.</td></tr></tbody>`
+      ? `<tbody><tr><td colspan="13" style="text-align:center;color:var(--muted);padding:32px">No records found.</td></tr></tbody>`
       : `<tbody>${rows.map((r, i) => `<tr>
           <td>${rows.length - i}</td>
           <td><code style="font-size:0.8rem">${esc(r.reference)}</code></td>
@@ -175,10 +175,22 @@
           <td>₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
           <td>${pill(r.status)}</td>
           <td style="font-size:0.8rem;color:var(--green)">${esc(r.receipt_id || '—')}</td>
+          <td class="wrap" style="font-size:0.8rem">${esc(adSource(r))}</td>
           <td style="font-size:0.8rem;color:var(--muted)">${fmt(r.created_at)}</td>
         </tr>`).join('')}</tbody>`;
 
     $('regTable').innerHTML = thead + tbody;
+  }
+
+  // Where the booker came from, from the utm_* tags saved with the booking.
+  function sourceName(src) {
+    if (!src) return 'Direct / WhatsApp / other';
+    const m = { fb: 'Facebook ad', ig: 'Instagram ad', msg: 'Messenger ad', an: 'Audience Network ad', th: 'Threads ad' };
+    return m[String(src).toLowerCase()] || src;
+  }
+  function adSource(r) {
+    if (!r.utm_source) return sourceName('');
+    return [sourceName(r.utm_source), r.utm_term, r.utm_content].filter(Boolean).join(' · ');
   }
 
   ['search', 'filterStatus', 'filterTicket'].forEach((id) => {
@@ -187,7 +199,7 @@
 
   $('exportCSV').addEventListener('click', () => {
     const rows = filtered();
-    const header = ['#', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'People', 'Participants', 'Amount', 'Status', 'Receipt', 'Registered (IST)'];
+    const header = ['#', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'People', 'Participants', 'Amount', 'Status', 'Receipt', 'Source', 'Campaign', 'Ad set', 'Ad', 'Registered (IST)'];
     const csvRows = rows.map((r, i) => [
       rows.length - i,
       r.reference,
@@ -200,6 +212,10 @@
       r.amount,
       r.status,
       r.receipt_id || '',
+      sourceName(r.utm_source),
+      r.utm_campaign || '',
+      r.utm_term || '',
+      r.utm_content || '',
       fmt(r.created_at),
     ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
 
