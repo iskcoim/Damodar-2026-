@@ -657,7 +657,7 @@
         ['mobileErr', 'nameErr', 'emailErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
         let ok = true;
         if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
-        if (name.length < 2) { err('nameErr', 'Please enter your full name.'); ok = false; }
+        if (name.replace(/\s+/g, ' ').length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
         if (!useSavedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
         if (!ok) return;
         const participants = [name, ...extraNames.slice(0, seats - 1).map((n) => (n || '').trim())];

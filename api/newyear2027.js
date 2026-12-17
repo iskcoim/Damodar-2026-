@@ -88,8 +88,10 @@ async function gateway(method, route, body, idempotencyKey) {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(12000),
   });
+  // Gateway rule: on a timeout or a 502 (contact or Razorpay briefly down), retry once with the SAME key and body
   let res;
   try { res = await send(); } catch { res = await send(); }
+  if (res.status === 502) { await new Promise((r) => setTimeout(r, 800)); res = await send(); }
   const json = await res.json().catch(() => ({}));
   if (!res.ok || json.success === false) throw new Error(`${res.status} ${json.error || 'gateway_error'}: ${json.message || ''}`);
   return json;
@@ -248,7 +250,8 @@ module.exports = async function handler(req, res) {
       const match = people.find((p) => p.name.toLowerCase() === name.toLowerCase()) || (people.length === 1 ? people[0] : null);
       email = (match && match.email) || '';
     }
-    if (name.length < 2)             return res.status(400).json({ error: 'Please enter your full name.' });
+    // The gateway needs at least 3 characters for the name on the receipt
+    if (name.replace(/\s+/g, ' ').length < 3) return res.status(400).json({ error: 'Please enter your full name (at least 3 letters).' });
     if (hasLink(name))               return res.status(400).json({ error: 'Please check your name.' });
     if (!isMobile(phone) || !validIndian(phone)) return res.status(400).json({ error: 'Please enter a valid Indian mobile number.' });
     if (!email)                      return res.status(400).json({ error: 'Please enter your email address.' });
