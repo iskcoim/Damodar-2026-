@@ -581,6 +581,26 @@
     .faq-item[open] summary::after { content: '–'; }
     .faq-item p { margin: 0 0 16px; color: rgba(255,255,255,0.78); font-size: 0.9rem; line-height: 1.6; }
     .faq-item[open] { border-color: rgba(255,211,107,0.5); }
+
+    /* ══ PHONES: short first screen, price and Book button well above the fold ══ */
+    .hero .sh { display: none; }
+    @media (max-width: 700px) {
+      .hero .lg { display: none; }
+      .hero .sh { display: inline; }
+      section.hero { padding-top: 66px !important; padding-bottom: 36px !important; min-height: 0 !important; }
+      .hero .fireworks, .hero .bokeh { display: none !important; }
+      .hero .hero-text { display: flex; flex-direction: column; align-items: center; }
+      .hero .hero-logo { width: 130px !important; margin: 0 auto 10px !important; }
+      .hero .hero-eyebrow { margin-bottom: 10px !important; }
+      .hero .hero-title { margin-bottom: 10px !important; }
+      .hero .hero-sub { font-size: 0.92rem !important; line-height: 1.5 !important; margin: 0 0 12px !important; }
+      .hero .hero-meta { margin: 0 0 14px !important; gap: 6px !important; }
+      .hero .hero-meta-row { font-size: 0.88rem !important; }
+      .hero .hero-from { order: 1; margin: 0 0 10px !important; font-size: 1rem !important; color: #fff !important; }
+      .hero .hero-from b { color: #FFD84D; font-size: 1.35rem; }
+      .hero .hero-cta { order: 2; margin: 0 !important; width: 100%; display: flex; justify-content: center; }
+      .hero .hero-cta .btn-gold { width: 100%; max-width: 320px; text-align: center; justify-content: center; }
+    }
   </style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
@@ -623,21 +643,21 @@
           Welcome 2027<br>
           <span>with Krishna</span>
         </h1>
-        <p class="hero-sub">A Grand Spiritual New Year Celebration with kirtan, spiritual talks, a campfire, games, cultural performances and dinner, for the whole family.</p>
+        <p class="hero-sub"><span class="lg">A Grand Spiritual New Year Celebration with kirtan, spiritual talks, a campfire, games, cultural performances and dinner, for the whole family.</span><span class="sh">Kirtan, campfire, games, performances and dinner for the whole family.</span></p>
         <div class="hero-meta">
           <div class="hero-meta-row">
             <svg class="hero-meta-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            Thursday, 31 December 2026 · 8:00 PM – 12:30 AM
+            <span class="lg">Thursday, 31 December 2026 · 8:00 PM – 12:30 AM</span><span class="sh">31 Dec · 8 PM – 12:30 AM</span>
           </div>
           <div class="hero-meta-row">
             <svg class="hero-meta-icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.9-7-12a7 7 0 0114 0c0 5.1-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
-            Kovai Chandra Open Ground, ISKCON Coimbatore
+            <span class="lg">Kovai Chandra Open Ground, ISKCON Coimbatore</span><span class="sh">Kovai Chandra Open Ground</span>
           </div>
         </div>
         <div class="hero-cta">
           <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
         </div>
-        <p class="hero-from">Registration starts at ₹499</p>
+        <p class="hero-from"><span class="lg">Registration starts at ₹499</span><span class="sh">Passes from <b>₹499</b> · Dinner included</span></p>
       </div>
     </div>
   </section>
