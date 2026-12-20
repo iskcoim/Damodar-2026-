@@ -924,8 +924,8 @@
 
   <!-- URGENCY BAR -->
   <div class="urgency-bar" role="note">
-    <span class="ub-dot"></span><span id="ubText">⏳ Only 11 days left</span>
-    <span class="ub-cd" id="ubClock" hidden></span>
+    <span class="ub-dot"></span><span>🎉 For all Coimbatore youth, families &amp; friends</span>
+    <span class="ub-cd" id="ubClock">⏳ Only 11 days left</span>
   </div>
 
   <!-- HERO -->
@@ -1315,18 +1315,14 @@
   <script>
   /* Top bar: "Only N days left"; in the last 3 days a full hh:mm:ss countdown */
   (function () {
-    var end = new Date('2026-12-31T20:00:00+05:30').getTime(), txt = document.getElementById('ubText'), clock = document.getElementById('ubClock');
+    var end = new Date('2026-12-31T20:00:00+05:30').getTime(), clock = document.getElementById('ubClock');
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function tick() {
       var ms = end - Date.now();
-      if (ms <= 0) { txt.textContent = '🎉 Happening now!'; clock.hidden = true; return; }
+      if (ms <= 0) { clock.textContent = '🎉 Happening now!'; return; }
       var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
-      if (d >= 3) { txt.textContent = '⏳ Only ' + d + ' days left'; clock.hidden = true; }
-      else {
-        txt.textContent = d === 0 ? '🔥 Last day · Starts 8 PM' : '🔥 Final ' + (d + 1) + ' days';
-        clock.textContent = (d ? d + 'd ' : '') + pad(h) + 'h ' + pad(m) + 'm ' + pad(x) + 's left';
-        clock.hidden = false;
-      }
+      clock.textContent = d >= 3 ? '⏳ Only ' + d + ' days left'
+        : '🔥 ' + (d ? d + 'd ' : '') + pad(h) + 'h ' + pad(m) + 'm ' + pad(x) + 's left';
     }
     tick(); setInterval(tick, 1000);
   })();
