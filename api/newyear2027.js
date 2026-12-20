@@ -217,6 +217,19 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const q = req.query || {};
+      // Public seat counter for the landing page: only a total, no personal data
+      if (q.seats !== undefined) {
+        let booked = 0;
+        if (sql) {
+          await ensureTable();
+          const r = await sql.query(`select coalesce(sum(seats), 0)::int as n from ${TABLE} where status = 'paid'`);
+          booked = (r[0] && r[0].n) || 0;
+        } else {
+          booked = memory.filter((d) => d.status === 'paid').reduce((a, d) => a + (d.seats || 1), 0);
+        }
+        res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
+        return res.status(200).json({ booked });
+      }
       const ref = String(q.ref || '').trim();
       const session = String(q.session || '').trim();
       const found = REF.test(ref) ? await findRow(ref)

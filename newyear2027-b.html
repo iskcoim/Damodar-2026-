@@ -874,6 +874,22 @@
       .deco::before { width: 140px; height: 140px; }
       .deco::after { width: 160px; height: 160px; }
     }
+
+    /* ═══ URGENCY ═══ */
+    .urgency-bar { position: sticky; top: 0; z-index: 950; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+      padding: 8px 14px; font-size: 0.82rem; font-weight: 600; color: #fff; text-align: center;
+      background: linear-gradient(90deg, #B3261E, #E8590C, #B3261E); box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+    .ub-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,0.8); animation: ubPing 1.6s infinite; flex: none; }
+    @keyframes ubPing { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.8); } 100% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+    .ub-cd { padding: 2px 10px; border-radius: 999px; background: rgba(0,0,0,0.28); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ub-cd b { font-weight: 800; }
+    .seat-meter { width: 100%; margin-top: 14px; text-align: left; }
+    .sm-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; color: rgba(255,255,255,0.85); margin-bottom: 6px; }
+    .sm-row b { color: #FCA5A5; font-size: 0.85rem; }
+    .sm-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .sm-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #FFB627, #F43F5E); transition: width 1.2s ease; }
+    @media (max-width: 480px) { .urgency-bar { font-size: 0.72rem; gap: 6px; padding: 7px 10px; } }
+    @media (prefers-reduced-motion: reduce) { .ub-dot { animation: none; } }
   </style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
@@ -906,6 +922,12 @@
 
   <div class="stars"></div>
 
+  <!-- URGENCY BAR -->
+  <div class="urgency-bar" role="note">
+    <span class="ub-dot"></span><span id="ubText">Bookings close once the ground is full · Last year was packed</span>
+    <span class="ub-cd" data-countdown><b data-d>--</b>d <b data-h>--</b>h <b data-m>--</b>m <b data-s>--</b>s left</span>
+  </div>
+
   <!-- HERO -->
   <section class="hero fx" data-garland data-bokeh="10"><canvas class="fireworks" aria-hidden="true"></canvas>
     <div class="wrap hero-inner">
@@ -927,6 +949,7 @@
           <a class="btn-gold hx-btn" href="/newyear2027/register?v=b">Book My Pass Now →</a>
           <ul class="hx-ticks"><li>Families welcome</li><li>Instant confirmation</li><li>Free parking</li><li>Alcohol-free</li></ul>
           <div class="cd" data-countdown aria-label="Time left until the event"><span class="cd-k">Starts in</span><span class="cd-b"><b data-d>--</b>days</span><span class="cd-b"><b data-h>--</b>hrs</span><span class="cd-b"><b data-m>--</b>mins</span><span class="cd-b"><b data-s>--</b>secs</span></div>
+          <div class="seat-meter" id="seatMeter" hidden><div class="sm-row"><span id="smText"></span><b id="smLeft"></b></div><div class="sm-bar"><i id="smFill"></i></div></div>
           <p class="hx-scarce">⚠️ Limited seats · Last year filled up fast</p>
         </div>
       </div>
@@ -1035,7 +1058,7 @@
         <span class="btn-gold op-btn">Book My Pass Now →</span>
         <span class="op-small">Children below 5 enter free · Pay securely online · Confirmation on WhatsApp</span>
       </a>
-      <p class="scarcity">⚠️ Seats are limited. Once the ground is full, registration closes.</p>
+      <p class="scarcity"><span class="seat-line">⚠️ Seats are limited.</span> Once the ground is full, registration closes.</p>
     </div>
   </section>
 
@@ -1271,6 +1294,27 @@
       if (ms <= 0) boxes.forEach(function (b) { b.style.display = 'none'; });
     }
     tick(); setInterval(tick, 1000);
+  })();
+  </script>
+  <script>
+  /* Real seat counter: paid seats from the booking database. Set SEATS_TOTAL to the ground's capacity to show "seats left". */
+  (function () {
+    var SEATS_TOTAL = 0;      // e.g. 1500; 0 = capacity not set, so only "already booked" is shown
+    var SHOW_BOOKED_FROM = 50; // don't show a small "booked" number
+    fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || typeof d.booked !== 'number') return;
+      var booked = d.booked, meter = document.getElementById('seatMeter');
+      if (SEATS_TOTAL > 0) {
+        var left = Math.max(0, SEATS_TOTAL - booked), pct = Math.min(100, Math.round(booked / SEATS_TOTAL * 100));
+        document.getElementById('smText').textContent = booked.toLocaleString('en-IN') + ' seats booked';
+        document.getElementById('smLeft').textContent = left ? 'Only ' + left.toLocaleString('en-IN') + ' left' : 'Sold out';
+        meter.hidden = false; setTimeout(function () { document.getElementById('smFill').style.width = pct + '%'; }, 200);
+        document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = '⚠️ Only ' + left.toLocaleString('en-IN') + ' seats left.'; });
+        document.getElementById('ubText').textContent = '🔥 Only ' + left.toLocaleString('en-IN') + ' seats left · ' + booked.toLocaleString('en-IN') + ' already booked';
+      } else if (booked >= SHOW_BOOKED_FROM) {
+        document.getElementById('ubText').textContent = '🔥 ' + booked.toLocaleString('en-IN') + ' people have already booked · Bookings close once the ground is full';
+      }
+    }).catch(function () {});
   })();
   </script>
 </body>
