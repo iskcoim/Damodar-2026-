@@ -841,6 +841,39 @@
       .hx-ticks li { font-size: 0.76rem; }
     }
     @media (prefers-reduced-motion: reduce) { .hx-btn { animation: none; } }
+
+    /* ═══ GRAPHICS ═══ */
+    .vs-col { overflow: hidden; padding-top: 0 !important; }
+    .vs-art { position: relative; height: 150px; margin: 0 -24px 18px; overflow: hidden; }
+    .vs-art-no { display: flex; align-items: center; justify-content: center; gap: 18px; background: repeating-linear-gradient(135deg, #1c1622 0 14px, #18121d 14px 28px); }
+    .vs-art-no span { font-size: 2.6rem; opacity: 0.7; filter: grayscale(0.85); }
+    .vs-art-no i { position: absolute; left: 10%; right: 10%; top: 50%; height: 4px; background: #F87171; transform: rotate(-12deg); border-radius: 4px; box-shadow: 0 0 12px rgba(248,113,113,0.6); }
+    .vs-art-yes img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vs-art-yes::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(30,20,10,0.75), transparent 60%); }
+    .vs-tag { position: absolute; left: 14px; bottom: 10px; z-index: 1; font-size: 0.8rem; font-weight: 700; color: #1A0B00; background: linear-gradient(135deg, #FFE680, #FFC233); padding: 4px 10px; border-radius: 999px; }
+
+    .deco { position: relative; overflow: hidden; }
+    .deco > .wrap { position: relative; z-index: 1; }
+    .deco::before, .deco::after { content: ''; position: absolute; pointer-events: none; z-index: 0; background-repeat: no-repeat; background-size: contain; opacity: 0.55; }
+    /* firework burst (top-left) and diya glow (bottom-right) */
+    .deco::before { width: 220px; height: 220px; top: -30px; left: -40px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg stroke-linecap='round' stroke-width='2.4'%3E%3Cg stroke='%23FFC94D'%3E%3Cpath d='M100 100L100 18M100 100L158 42M100 100L182 100M100 100L158 158M100 100L100 182M100 100L42 158M100 100L18 100M100 100L42 42'/%3E%3C/g%3E%3Cg stroke='%23FF7AB6' stroke-width='1.6'%3E%3Cpath d='M100 100L131 24M100 100L176 69M100 100L176 131M100 100L131 176M100 100L69 176M100 100L24 131M100 100L24 69M100 100L69 24'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23FFF3C4'%3E%3Ccircle cx='100' cy='14' r='4'/%3E%3Ccircle cx='161' cy='39' r='4'/%3E%3Ccircle cx='186' cy='100' r='4'/%3E%3Ccircle cx='161' cy='161' r='4'/%3E%3Ccircle cx='100' cy='186' r='4'/%3E%3Ccircle cx='39' cy='161' r='4'/%3E%3Ccircle cx='14' cy='100' r='4'/%3E%3Ccircle cx='39' cy='39' r='4'/%3E%3C/g%3E%3C/svg%3E"); }
+    .deco::after { width: 260px; height: 260px; bottom: -40px; right: -50px; opacity: 0.45;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg stroke-linecap='round' stroke-width='2'%3E%3Cg stroke='%2367E8F9'%3E%3Cpath d='M100 100L100 30M100 100L150 50M100 100L170 100M100 100L150 150M100 100L100 170M100 100L50 150M100 100L30 100M100 100L50 50'/%3E%3C/g%3E%3Cg stroke='%23FFC94D' stroke-width='1.4'%3E%3Cpath d='M100 100L127 35M100 100L165 73M100 100L165 127M100 100L127 165M100 100L73 165M100 100L35 127M100 100L35 73M100 100L73 35'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+    .s-compare.deco::before { left: auto; right: -40px; }
+    .s-compare.deco::after { right: auto; left: -50px; }
+    .s-faq.deco::before { top: 20px; }
+    .section-eye::before, .section-eye::after { content: '✦'; margin: 0 10px; color: #FF8A3D; -webkit-text-fill-color: #FF8A3D; }
+
+    /* string of small diyas under section titles */
+    .deco .section-title::after { content: '🪔  ✨  🪔'; display: block; font-size: 1rem; letter-spacing: 6px; margin-top: 10px; opacity: 0.9; }
+
+    @media (max-width: 700px) {
+      .vs-art { height: 120px; margin: 0 -24px 14px; }
+      .vs-art-no span { font-size: 2rem; }
+      .deco::before { width: 140px; height: 140px; }
+      .deco::after { width: 160px; height: 160px; }
+    }
   </style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
@@ -901,7 +934,7 @@
   </section>
 
   <!-- PROOF: PHOTOS + CREDIBILITY -->
-  <section class="s-proof">
+  <section class="deco s-proof">
     <div class="wrap">
       <p class="section-eye">Coimbatore's Trusted Spiritual Celebration</p>
       <h2 class="section-title">Thousands Celebrate with ISKCON Coimbatore</h2>
@@ -926,7 +959,7 @@
   </section>
 
   <!-- WHAT YOU GET -->
-  <section class="s-value">
+  <section class="deco s-value">
     <div class="wrap">
       <p class="section-eye">8 PM to 12:30 AM · One Pass</p>
       <h2 class="section-title">Everything You Get for ₹499</h2>
@@ -947,13 +980,14 @@
   </section>
 
   <!-- THE USUAL 31ST VS THIS -->
-  <section class="s-compare">
+  <section class="deco s-compare">
     <div class="wrap">
       <p class="section-eye">This Year, Do It Differently</p>
       <h2 class="section-title">Tired of the Same Loud 31st Night?</h2>
       <p class="section-sub">Most New Year parties end with a headache. This one starts your year with a full heart.</p>
       <div class="vs">
         <div class="vs-col vs-no">
+          <div class="vs-art vs-art-no" aria-hidden="true"><span>🍾</span><span>🚬</span><span>🔊</span><span>🤕</span><i></i></div>
           <h3>The usual 31st night</h3>
           <ul>
             <li>Alcohol, smoke and loud DJ music</li>
@@ -963,6 +997,7 @@
           </ul>
         </div>
         <div class="vs-col vs-yes">
+          <div class="vs-art vs-art-yes"><img src="/newyear/bhajan-dancing.webp" alt="Families dancing in kirtan" loading="lazy"><span class="vs-tag">✨ This is your New Year</span></div>
           <h3>Welcome 2027 with Krishna</h3>
           <ul>
             <li>Kirtan, music and dancing that lifts your mood</li>
@@ -1005,7 +1040,7 @@
   </section>
 
   <!-- LAST YEAR -->
-  <section class="s-lastyear">
+  <section class="deco s-lastyear">
     <div class="wrap">
       <p class="section-eye">New Year 2026</p>
       <h2 class="section-title">Last Year Was Packed. See for Yourself.</h2>
@@ -1022,7 +1057,7 @@
   </section>
 
   <!-- FAQ -->
-  <section class="s-faq" id="faq">
+  <section class="deco s-faq" id="faq">
     <div class="wrap faq-wrap">
       <p class="faq-eye">Before You Book</p>
       <h2 class="faq-title">Frequently Asked Questions</h2>
