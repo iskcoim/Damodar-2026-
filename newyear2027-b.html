@@ -949,7 +949,6 @@
           <a class="btn-gold hx-btn" href="/newyear2027/register?v=b">Book My Pass Now →</a>
           <ul class="hx-ticks"><li>Families welcome</li><li>Instant confirmation</li><li>Free parking</li><li>Alcohol-free</li></ul>
           <div class="cd" data-countdown aria-label="Time left until the event"><span class="cd-k">Starts in</span><span class="cd-b"><b data-d>--</b>days</span><span class="cd-b"><b data-h>--</b>hrs</span><span class="cd-b"><b data-m>--</b>mins</span><span class="cd-b"><b data-s>--</b>secs</span></div>
-          <div class="seat-meter" id="seatMeter" hidden><div class="sm-row"><span id="smText"></span><b id="smLeft"></b></div><div class="sm-bar"><i id="smFill"></i></div></div>
           <p class="hx-scarce">⚠️ Limited seats · Last year filled up fast</p>
         </div>
       </div>
@@ -1303,12 +1302,9 @@
     var SHOW_BOOKED_FROM = 50; // don't show a small "booked" number
     fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || typeof d.booked !== 'number') return;
-      var booked = d.booked, meter = document.getElementById('seatMeter');
+      var booked = d.booked;
       if (SEATS_TOTAL > 0) {
-        var left = Math.max(0, SEATS_TOTAL - booked), pct = Math.min(100, Math.round(booked / SEATS_TOTAL * 100));
-        document.getElementById('smText').textContent = booked.toLocaleString('en-IN') + ' seats booked';
-        document.getElementById('smLeft').textContent = left ? 'Only ' + left.toLocaleString('en-IN') + ' left' : 'Sold out';
-        meter.hidden = false; setTimeout(function () { document.getElementById('smFill').style.width = pct + '%'; }, 200);
+        var left = Math.max(0, SEATS_TOTAL - booked);
         document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = '⚠️ Only ' + left.toLocaleString('en-IN') + ' seats left.'; });
         document.getElementById('ubText').textContent = '🔥 Only ' + left.toLocaleString('en-IN') + ' seats left · ' + booked.toLocaleString('en-IN') + ' already booked';
       } else if (booked >= SHOW_BOOKED_FROM) {
