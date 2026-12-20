@@ -356,7 +356,7 @@
 
     /* Desktop / tablet: three columns, wider than the form column */
     @media (min-width: 761px) {
-      #step1 .ticket-picker { grid-template-columns: repeat(3, 1fr) !important; gap: 18px !important;
+      #step1 .ticket-picker { grid-template-columns: repeat(2, 1fr) !important; max-width: 720px; margin-left: auto; margin-right: auto; gap: 18px !important;
         width: min(1040px, 94vw); position: relative; left: 50%; transform: translateX(-50%); }
       .ticket-picker .ticket-opt .ticket-opt-label { padding: 26px 24px 24px !important; }
       .tp-head { flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -442,6 +442,11 @@
       .snap { width: 168px; } .snap img { height: 104px; }
       .st-date { left: 4%; top: 222px; } .st-hny { right: 4%; top: 214px; } .st-seats { display: none; }
     }
+    /* B variant (?v=b): single pass */
+    .b-incl { margin: 0 0 16px; text-align: center; }
+    .b-incl-title { margin: 0 0 10px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #FFD36B; }
+    .b-incl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .b-incl li { padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; color: #fff; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,211,107,0.3); }
   </style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
@@ -514,19 +519,10 @@
           <label class="ticket-opt t-premium">
             <input type="radio" name="ticket" value="nyp">
             <div class="ticket-opt-label">
-              <div class="tp-head"><span class="tp-name">Premium</span><span class="tp-price">₹1,499</span></div>
+              <div class="tp-head"><span class="tp-name">Special</span><span class="tp-price">₹799</span></div>
               <div class="tp-sub"><span class="tp-badge">Enhanced experience</span></div>
               <ul class="tp-points"><li><span class="lg">An enhanced event experience</span><span class="sh">Enhanced experience</span></li><li><span class="lg">Specially curated dinner menu</span><span class="sh">Curated dinner</span></li><li><span class="lg">Your family’s name in the New Year 2027 sankalpa pooja</span><span class="sh">Sankalpa pooja</span></li></ul>
               
-            </div>
-          </label>
-          <label class="ticket-opt t-elite">
-            <input type="radio" name="ticket" value="nye">
-            <div class="ticket-opt-label">
-              <div class="tp-head"><span class="tp-name">Elite</span><span class="tp-price">₹2,499</span></div>
-              <div class="tp-sub"><span class="tp-badge">Exclusive experience</span><span class="tp-worth">Worth ₹4,000+</span></div>
-              <ul class="tp-points"><li><span class="lg">An exclusive VIP experience</span><span class="sh">VIP experience</span></li><li><span class="lg">Specially curated dinner menu</span><span class="sh">Curated dinner</span></li><li><span class="lg">Exclusive commemorative gift hamper</span><span class="sh">Gift hamper</span></li><li><span class="lg">Your family’s name in the New Year 2027 sankalpa pooja</span><span class="sh">Sankalpa pooja</span></li></ul>
-              <div class="tp-early"><span class="tp-early-k">Early-bird</span><span class="lg">The first 25 Elite bookings get a personalised 2027 calendar (magazine-style)</span><span class="sh">First 25 bookings get a personalised 2027 calendar</span></div>
             </div>
           </label>
           <!-- Event-Only pass (nyc, scheme 2-53) is a reserve option: add it back here when it opens -->
@@ -546,6 +542,10 @@
         <div class="chosen-pass">
           <span id="chosenName"></span>
           <button type="button" class="link-btn" id="changePass">Change</button>
+        </div>
+        <div class="b-incl" id="bIncl" hidden>
+          <p class="b-incl-title">Your ₹499 pass includes</p>
+          <ul><li>🎶 Live bhajans</li><li>🔥 Campfire</li><li>🎯 Games</li><li>💃 Performances</li><li>🍛 15-item South Indian dinner</li><li>🎆 Countdown to 2027</li></ul>
         </div>
         <div class="form-card">
           <div class="ff">
@@ -609,7 +609,7 @@
   <script>
     (function () {
       'use strict';
-      const PASSES = { nyd: { name: 'Standard', price: 499 }, nyp: { name: 'Premium', price: 1499 }, nye: { name: 'Elite', price: 2499 } };
+      const PASSES = { nyd: { name: 'Standard', price: 499 }, nyp: { name: 'Special', price: 799 } };
       const $ = (id) => document.getElementById(id);
       const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
       let seats = 1;
@@ -819,7 +819,20 @@
       });
 
       // Start on step 1, unless a pass card on the event page already chose the pass
-      show(PASSES[fromUrl] ? 2 : 1);
+      // B variant (?v=b): only the ₹499 pass, so skip the pass step
+      if (new URLSearchParams(location.search).get('v') === 'b') {
+        PASSES.nyd.name = 'New Year Pass';
+        document.querySelector('input[value="nyd"]').checked = true;
+        document.querySelectorAll('.ticket-opt').forEach((o) => { if (!o.querySelector('input[value="nyd"]')) o.remove(); });
+        $('changePass').hidden = true;
+        $('bIncl').hidden = false;
+        const marks = document.querySelectorAll('.stepper li');
+        if (marks[0]) marks[0].hidden = true;
+        marks.forEach((li, i) => { if (i) li.querySelector('span').textContent = i; });
+        show(2);
+      } else {
+        show(PASSES[fromUrl] ? 2 : 1);
+      }
       updateTotal();
     })();
   </script>

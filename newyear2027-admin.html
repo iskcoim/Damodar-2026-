@@ -91,7 +91,7 @@
       <select id="filterTicket">
         <option value="">All Tickets</option>
         <option value="elite">Elite (₹2,499)</option>
-        <option value="premium">Premium (₹1,499)</option>
+        <option value="premium">Special (₹799)</option>
         <option value="standard">Standard (₹499)</option>
         <option value="entry">Event-Only (₹199)</option>
       </select>
@@ -117,8 +117,8 @@
   const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
   const pill = (s) => `<span class="pill pill-${s || 'created'}">${(s || 'created').toUpperCase()}</span>`;
   // Pass kind from the saved title (older bookings say "Entry + Dinner" for Standard)
-  const kindOf = (t) => /elite/i.test(t) ? 'elite' : /premium/i.test(t) ? 'premium' : /standard|dinner/i.test(t) ? 'standard' : 'entry';
-  const KIND_LABEL = { elite: 'Elite', premium: 'Premium', standard: 'Standard', entry: 'Event-Only' };
+  const kindOf = (t) => /elite/i.test(t) ? 'elite' : /premium|special/i.test(t) ? 'premium' : /standard|dinner/i.test(t) ? 'standard' : 'entry';
+  const KIND_LABEL = { elite: 'Elite', premium: 'Special', standard: 'Standard', entry: 'Event-Only' };
   const ticketBadge = (title) => { const k = kindOf(title || ''); return `<span class="${k === 'entry' ? 'ticket-nyc' : 'ticket-nyd'}">${KIND_LABEL[k]}</span>`; };
 
   $('login').addEventListener('submit', async (e) => {
@@ -165,7 +165,7 @@
     $('summaryBar').innerHTML = `
       <div class="stat"><div class="stat-val green">${ppl(paid)}</div><div class="stat-lbl">Confirmed people (paid)</div><div class="stat-sub">${paid.length} paid bookings</div></div>
       <div class="stat"><div class="stat-val saffron">${count('elite')}</div><div class="stat-lbl">Elite people</div></div>
-      <div class="stat"><div class="stat-val saffron">${count('premium')}</div><div class="stat-lbl">Premium people</div></div>
+      <div class="stat"><div class="stat-val saffron">${count('premium')}</div><div class="stat-lbl">Special people</div></div>
       <div class="stat"><div class="stat-val">${count('standard')}</div><div class="stat-lbl">Standard people</div></div>
       <div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>
       <div class="stat"><div class="stat-val">${direct}</div><div class="stat-lbl">People · Direct</div></div>
@@ -237,7 +237,7 @@
     });
     SRC_ROWS = Object.values(by).sort((a, b) => b.people - a.people);
     const max = Math.max(1, ...SRC_ROWS.map((o) => o.people));
-    $('srcTable').innerHTML = `<thead><tr><th>Type</th><th>Source</th><th>Campaign</th><th>Ad set</th><th>Ad</th><th>Bookings</th><th>People</th><th></th><th>Elite</th><th>Premium</th><th>Standard</th><th>Event-Only</th><th>Amount</th></tr></thead><tbody>${
+    $('srcTable').innerHTML = `<thead><tr><th>Type</th><th>Source</th><th>Campaign</th><th>Ad set</th><th>Ad</th><th>Bookings</th><th>People</th><th></th><th>Elite</th><th>Special</th><th>Standard</th><th>Event-Only</th><th>Amount</th></tr></thead><tbody>${
       SRC_ROWS.length ? SRC_ROWS.map((o) => `<tr><td>${o.type}</td><td>${esc(o.label)}</td><td class="wrap">${esc(o.campaign || '—')}</td><td class="wrap">${esc(o.adset || '—')}</td><td class="wrap">${esc(o.ad || '—')}</td>
         <td>${o.bookings}</td><td><b>${o.people}</b></td><td style="min-width:120px"><div class="bar" style="width:${Math.round(o.people / max * 100)}%"></div></td>
         <td>${o.elite}</td><td>${o.premium}</td><td>${o.standard}</td><td>${o.entry}</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('')
@@ -252,7 +252,7 @@
     const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
   };
   $('exportSrc').addEventListener('click', () => download(`ny2027-sources-${new Date().toISOString().slice(0, 10)}.csv`,
-    ['Type', 'Source', 'Campaign', 'Ad set', 'Ad', 'Paid bookings', 'People', 'Elite', 'Premium', 'Standard', 'Event-Only', 'Amount'],
+    ['Type', 'Source', 'Campaign', 'Ad set', 'Ad', 'Paid bookings', 'People', 'Elite', 'Special', 'Standard', 'Event-Only', 'Amount'],
     SRC_ROWS.map((o) => [o.type, o.label, o.campaign, o.adset, o.ad, o.bookings, o.people, o.elite, o.premium, o.standard, o.entry, o.amount])));
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));

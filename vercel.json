@@ -4,6 +4,17 @@
   "rewrites": [
     {
       "source": "/newyear2027",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": "b"
+        }
+      ],
+      "destination": "/newyear2027-b.html"
+    },
+    {
+      "source": "/newyear2027",
       "destination": "/newyear2027.html"
     },
     {
