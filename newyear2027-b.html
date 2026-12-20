@@ -663,7 +663,7 @@
     .sb-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
     .sb-text strong { font-size: 1.25rem; font-weight: 800; color: #FFD84D; white-space: nowrap; }
     .sb-text strong small { font-size: 0.76rem; font-weight: 600; color: rgba(255,255,255,0.8); }
-    .sb-text span { font-size: 0.78rem; font-weight: 600; color: #FCA5A5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-text span { font-size: 0.78rem; font-weight: 600; color: #4ADE80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sb-btn { flex: none; padding: 13px 30px; font-size: 0.95rem; animation: sbPulse 2.4s ease-in-out infinite; }
     @keyframes sbPulse { 0%, 100% { box-shadow: 0 4px 18px rgba(255,107,0,0.5); } 50% { box-shadow: 0 4px 30px rgba(255,215,0,0.85); } }
     body.has-sticky footer { padding-bottom: 110px; }
@@ -1053,10 +1053,10 @@
   <!-- STICKY BOOKING BAR -->
   <div class="sticky-bar" id="stickyCta" aria-hidden="true">
     <div class="sb-text">
-      <strong>₹499 <small>/ person · 15-item dinner</small></strong>
-      <span id="sbLeft">31 Dec · 8 PM · Limited seats</span>
+      <strong>₹499 <small>only</small></strong>
+      <span id="sbLeft">Including gala dinner</span>
     </div>
-    <a class="btn-gold sb-btn" href="/newyear2027/register?v=b" tabindex="-1">Book Now →</a>
+    <a class="btn-gold sb-btn" href="/newyear2027/register?v=b" tabindex="-1">Register Now →</a>
   </div>
 
   <footer>
@@ -1223,7 +1223,7 @@
   /* Countdown to 31 Dec 2026, 8 PM IST */
   (function () {
     var end = new Date('2026-12-31T20:00:00+05:30').getTime();
-    var boxes = document.querySelectorAll('[data-countdown]'), left = document.getElementById('sbLeft');
+    var boxes = document.querySelectorAll('[data-countdown]'), left = null;
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function tick() {
       var ms = Math.max(0, end - Date.now()), s = Math.floor(ms / 1000);
