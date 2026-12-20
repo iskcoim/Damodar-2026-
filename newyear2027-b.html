@@ -788,7 +788,7 @@
     }
 
     /* ═══ HERO v3: copy left, offer card right ═══ */
-    section.hero { min-height: 0 !important; padding: 96px 0 64px !important; }
+    section.hero { min-height: 100vh !important; min-height: 100svh !important; display: flex; align-items: center; padding: 96px 0 110px !important; }
     .hx { display: grid; grid-template-columns: 1fr 410px; gap: 48px; align-items: center; text-align: left; width: 100%; max-width: 1080px; margin: 0 auto; }
     .hx-eyebrow { display: inline-block; padding: 7px 14px; border-radius: 9999px; font-size: 0.82rem; font-weight: 600; color: #FFE08A; background: rgba(10,5,22,0.7); border: 1px solid rgba(255,201,77,0.5); }
     .hx-title { margin: 18px 0 12px; font-size: clamp(2.6rem, 5.6vw, 4.6rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; color: #fff; text-shadow: 0 3px 20px rgba(0,0,0,0.7); }
@@ -822,7 +822,7 @@
     footer p { margin: 4px 0; }
 
     @media (max-width: 860px) {
-      section.hero { padding: 72px 0 40px !important; }
+      section.hero { padding: 72px 0 100px !important; }
       .hx { grid-template-columns: 1fr; gap: 22px; text-align: center; }
       .hx-chips { justify-content: center; }
       .hx-venue { justify-content: center; }
@@ -1207,7 +1207,7 @@
     document.body.classList.add('has-sticky');
     var visible = new Set();
     function update() {
-      var show = visible.size === 0 && window.scrollY > 300;
+      var show = true; // always on screen, top to bottom
       bar.classList.toggle('show', show);
       bar.setAttribute('aria-hidden', show ? 'false' : 'true');
       bar.querySelector('a').tabIndex = show ? 0 : -1;
