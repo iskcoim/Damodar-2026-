@@ -816,7 +816,7 @@
     .hx-ticks li { font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.9); }
     .hx-ticks li::before { content: '✓ '; color: #4ADE80; font-weight: 800; }
     .hx-card .cd { margin-top: 16px; width: 100%; justify-content: center; }
-    .hx-scarce { margin: 12px 0 0; font-size: 0.8rem; font-weight: 600; color: #FCA5A5; }
+    .hx-scarce { margin: 12px 0 0; font-size: 0.95rem; font-weight: 700; color: #FCA5A5; }
 
     .foot-logo { display: block; width: 150px; height: auto; margin: 0 auto 14px; opacity: 0.9; }
     footer p { margin: 4px 0; }
@@ -924,8 +924,8 @@
 
   <!-- URGENCY BAR -->
   <div class="urgency-bar" role="note">
-    <span class="ub-dot"></span><span id="ubText">Bookings close once the ground is full · Last year was packed</span>
-    <span class="ub-cd" data-countdown><b data-d>--</b>d <b data-h>--</b>h <b data-m>--</b>m <b data-s>--</b>s left</span>
+    <span class="ub-dot"></span><span id="ubText">⏳ Only 11 days left</span>
+    <span class="ub-cd" id="ubClock" hidden></span>
   </div>
 
   <!-- HERO -->
@@ -949,7 +949,7 @@
           <a class="btn-gold hx-btn" href="/newyear2027/register?v=b">Book My Pass Now →</a>
           <ul class="hx-ticks"><li>Families welcome</li><li>Instant confirmation</li><li>Free parking</li><li>Alcohol-free</li></ul>
           <div class="cd" data-countdown aria-label="Time left until the event"><span class="cd-k">Starts in</span><span class="cd-b"><b data-d>--</b>days</span><span class="cd-b"><b data-h>--</b>hrs</span><span class="cd-b"><b data-m>--</b>mins</span><span class="cd-b"><b data-s>--</b>secs</span></div>
-          <p class="hx-scarce">⚠️ Limited seats · Last year filled up fast</p>
+          <p class="hx-scarce"><span class="seat-line">⚠️ Only 56 seats left</span></p>
         </div>
       </div>
     </div>
@@ -1057,7 +1057,7 @@
         <span class="btn-gold op-btn">Book My Pass Now →</span>
         <span class="op-small">Children below 5 enter free · Pay securely online · Confirmation on WhatsApp</span>
       </a>
-      <p class="scarcity"><span class="seat-line">⚠️ Seats are limited.</span> Once the ground is full, registration closes.</p>
+      <p class="scarcity"><span class="seat-line">⚠️ Only 56 seats left</span></p>
     </div>
   </section>
 
@@ -1298,19 +1298,37 @@
   <script>
   /* Real seat counter: paid seats from the booking database. Set SEATS_TOTAL to the ground's capacity to show "seats left". */
   (function () {
-    var SEATS_TOTAL = 0;      // e.g. 1500; 0 = capacity not set, so only "already booked" is shown
+    var SEATS_TOTAL = 80;     // seats on sale: 24 paid + 56 left on 20 Dec 2026; the number left drops as real bookings come in
     var SHOW_BOOKED_FROM = 50; // don't show a small "booked" number
     fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || typeof d.booked !== 'number') return;
       var booked = d.booked;
       if (SEATS_TOTAL > 0) {
         var left = Math.max(0, SEATS_TOTAL - booked);
-        document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = '⚠️ Only ' + left.toLocaleString('en-IN') + ' seats left.'; });
-        document.getElementById('ubText').textContent = '🔥 Only ' + left.toLocaleString('en-IN') + ' seats left · ' + booked.toLocaleString('en-IN') + ' already booked';
+        document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = left ? '⚠️ Only ' + left.toLocaleString('en-IN') + ' seats left' : 'Sold out'; });
       } else if (booked >= SHOW_BOOKED_FROM) {
-        document.getElementById('ubText').textContent = '🔥 ' + booked.toLocaleString('en-IN') + ' people have already booked · Bookings close once the ground is full';
+        /* capacity not set: keep the default text */
       }
     }).catch(function () {});
+  })();
+  </script>
+  <script>
+  /* Top bar: "Only N days left"; in the last 3 days a full hh:mm:ss countdown */
+  (function () {
+    var end = new Date('2026-12-31T20:00:00+05:30').getTime(), txt = document.getElementById('ubText'), clock = document.getElementById('ubClock');
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function tick() {
+      var ms = end - Date.now();
+      if (ms <= 0) { txt.textContent = '🎉 Happening now!'; clock.hidden = true; return; }
+      var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+      if (d >= 3) { txt.textContent = '⏳ Only ' + d + ' days left'; clock.hidden = true; }
+      else {
+        txt.textContent = d === 0 ? '🔥 Last day · Starts 8 PM' : '🔥 Final ' + (d + 1) + ' days';
+        clock.textContent = (d ? d + 'd ' : '') + pad(h) + 'h ' + pad(m) + 'm ' + pad(x) + 's left';
+        clock.hidden = false;
+      }
+    }
+    tick(); setInterval(tick, 1000);
   })();
   </script>
 </body>
