@@ -83,7 +83,6 @@
     [hidden] { display: none !important; }
     .hp { position: absolute; left: -9999px; opacity: 0; height: 0; }
     .secure { text-align: center; color: #777; font-size: 0.8rem; padding: 4px 16px 16px; }
-    .person label.f { margin-bottom: 10px; }
     @media (min-width: 700px) { body { background: #f6f6f8; } .shell { background: #fff; min-height: 100vh; box-shadow: 0 0 40px rgba(0,0,0,0.06); } }
 
     .scarce { margin: 0 16px 14px; padding: 10px 14px; border-radius: 12px; background: #fff3f0; border: 1px solid #ffd2c7; color: #b3341b; font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; gap: 8px; }
@@ -117,6 +116,15 @@
     .dots { display: flex; justify-content: center; gap: 6px; padding-top: 10px; }
     .dots i { width: 6px; height: 6px; border-radius: 50%; background: #d3d3da; transition: all .2s; }
     .dots i.on { background: #5B3FD6; width: 18px; border-radius: 999px; }
+
+    .faq { margin: 0 16px 20px; border: 1px solid #e6e6ea; border-radius: 14px; overflow: hidden; }
+    .faq details { border-bottom: 1px solid #eee; }
+    .faq details:last-child { border-bottom: 0; }
+    .faq summary { list-style: none; cursor: pointer; padding: 14px 40px 14px 14px; font-weight: 700; font-size: 0.94rem; position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: #5B3FD6; font-weight: 700; }
+    .faq details[open] summary::after { content: "−"; }
+    .faq p { padding: 0 14px 14px; color: #444; font-size: 0.9rem; line-height: 1.6; }
   </style>
   <script>
     // Remember which ad brought this visitor (utm_* tags), so the booking can record it.
@@ -220,6 +228,19 @@
       </ul>
     </div>
     <div class="trust"><span>🛕 ISKCON Coimbatore since 1991</span><span>🚗 Free parking</span><span>🔒 Secure payment</span></div>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details><summary>How much is the ticket?</summary><p>₹499 per person. It covers entry to the full celebration and the 15-item South Indian dinner. There is nothing extra to pay inside.</p></details>
+      <details><summary>Who needs a ticket?</summary><p>Everyone aged 5 and above. Children below 5 come free with their family.</p></details>
+      <details><summary>Is it suitable for kids and elderly parents?</summary><p>Yes. It is an alcohol-free, smoke-free family evening in a safe open-air venue, with games for children.</p></details>
+      <details><summary>Is the dinner really included?</summary><p>Yes. A 15-item South Indian dinner, pure vegetarian and sattvic (no onion, no garlic), is included in every ticket.</p></details>
+      <details><summary>Is parking available?</summary><p>Yes, free parking inside the campus.</p></details>
+      <details><summary>When is my booking confirmed?</summary><p>As soon as your payment goes through, you get your confirmation. Show it at the entrance on the day.</p></details>
+      <details><summary>How many tickets can I book at once?</summary><p>Up to 10 in one booking. Use the + button to add tickets, then pay once for everyone.</p></details>
+      <details><summary>What time and where?</summary><p>Thursday, 31 December, 7:00 PM to 1:15 AM at Kovai Chandra Open Ground, ISKCON Coimbatore.</p></details>
+      <details><summary>Need help with your booking?</summary><p>Call or WhatsApp +91 90422 16108.</p></details>
+    </div>
   </div>
 
   <!-- VIEW 2: CHECKOUT -->
@@ -243,7 +264,6 @@
       <input type="text" id="regName" autocomplete="name" placeholder="Your full name" maxlength="120">
       <div class="err" id="nameErr"></div>
     </label>
-    <div id="peopleList"></div>
     <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="form-err" id="regErr"></p>
     <p class="secure">🔒 Secure payment by Razorpay · UPI, cards, net banking</p>
@@ -261,7 +281,7 @@
   const PRICE = 499, TICKET = 'nyd';
   const $ = (id) => document.getElementById(id);
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
-  let seats = 0, view = 1, useSavedEmail = false, extraNames = [];
+  let seats = 0, view = 1, useSavedEmail = false;
   const known = {};
 
   function render() {
@@ -282,30 +302,20 @@
       $('cta').textContent = 'Pay ' + inr(t);
     }
   }
-  function renderPeople() {
-    const list = $('peopleList'); list.replaceChildren();
-    for (let i = 0; i < seats - 1; i++) {
-      const row = document.createElement('label'); row.className = 'f';
-      const tag = document.createElement('span'); tag.textContent = 'Person ' + (i + 2) + ' name';
-      const input = document.createElement('input'); input.type = 'text'; input.maxLength = 80; input.placeholder = 'Full name'; input.value = extraNames[i] || '';
-      input.addEventListener('input', () => { extraNames[i] = input.value; });
-      row.append(tag, input); list.append(row);
-    }
-  }
   function go(n) {
     view = n;
     $('v1').classList.toggle('on', n === 1); $('v2').classList.toggle('on', n === 2);
     $('back').classList.toggle('on', n === 2);
     $('topTitle').textContent = n === 2 ? 'New Year 2027 Celebrations' : 'ISKCON Coimbatore';
     window.scrollTo(0, 0);
-    if (n === 2) { renderPeople(); if (!$('regMobile').value) setTimeout(() => $('regMobile').focus(), 80); }
+    if (n === 2) { if (!$('regMobile').value) setTimeout(() => $('regMobile').focus(), 80); }
     render();
   }
   $('add').addEventListener('click', () => { seats = 1; render(); });
   $('minus').addEventListener('click', () => { if (seats > 1) { seats--; render(); } });
   $('plus').addEventListener('click', () => { if (seats < 10) { seats++; render(); } });
   $('back').addEventListener('click', () => go(1));
-  function bump(d) { const n = Math.min(10, Math.max(1, seats + d)); if (n === seats) return; seats = n; renderPeople(); render(); }
+  function bump(d) { const n = Math.min(10, Math.max(1, seats + d)); if (n === seats) return; seats = n; render(); }
   $('minus2').addEventListener('click', () => bump(-1));
   $('plus2').addEventListener('click', () => bump(1));
 
@@ -378,7 +388,7 @@
     if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
     if (name.replace(/\s+/g, ' ').length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
     if (!ok) return;
-    const participants = [name, ...extraNames.slice(0, seats - 1).map((n) => (n || '').trim())];
+    const participants = [name];  // one name per booking: the other guests are not asked for names
     try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * seats, currency: 'INR', num_items: seats, content_name: 'New Year 2027 Standard' }); } catch (_) {}
     const btn = $('cta');
     btn.disabled = true; btn.textContent = 'Opening secure payment…';
