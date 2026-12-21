@@ -18,6 +18,14 @@
       "destination": "/newyear2027.html"
     },
     {
+      "source": "/newyear2027/tickets",
+      "destination": "/newyear2027-tickets.html"
+    },
+    {
+      "source": "/newyear2027/book",
+      "destination": "/newyear2027-register.html"
+    },
+    {
       "source": "/newyear2027/register",
       "destination": "/newyear2027-register.html"
     },

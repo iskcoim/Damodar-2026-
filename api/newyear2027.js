@@ -271,8 +271,9 @@ module.exports = async function handler(req, res) {
     if (name.replace(/\s+/g, ' ').length < 3) return res.status(400).json({ error: 'Please enter your full name (at least 3 letters).' });
     if (hasLink(name))               return res.status(400).json({ error: 'Please check your name.' });
     if (!isMobile(phone) || !validIndian(phone)) return res.status(400).json({ error: 'Please enter a valid Indian mobile number.' });
-    if (!email)                      return res.status(400).json({ error: 'Please enter your email address.' });
-    if (!isEmail(email))             return res.status(400).json({ error: 'Please check your email.' });
+    // The ticket page (/newyear2027/tickets) does not ask for an email: it sends emailOptional. Other pages still require one.
+    if (!email && body.emailOptional !== true) return res.status(400).json({ error: 'Please enter your email address.' });
+    if (email && !isEmail(email))    return res.status(400).json({ error: 'Please check your email.' });
 
     const ticketKey = String(body.ticket || '').trim().toLowerCase();
     const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;

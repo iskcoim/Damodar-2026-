@@ -820,7 +820,10 @@
 
       // Start on step 1, unless a pass card on the event page already chose the pass
       // B variant (?v=b): only the ₹499 pass, so skip the pass step
-      if (new URLSearchParams(location.search).get('v') === 'b') {
+      // Direct booking page (/newyear2027/book, for ads) works the same way: straight to the ₹499 checkout form
+      if (new URLSearchParams(location.search).get('v') === 'b' || /\/newyear2027\/book\/?$/.test(location.pathname)) {
+        const bt = document.querySelector('.band-title'); if (bt) bt.textContent = 'New Year 2027 Celebrations';
+        const bs = document.querySelector('.band-sub'); if (bs) bs.textContent = 'Book your ₹499 pass · dinner included';
         PASSES.nyd.name = 'New Year Pass';
         document.querySelector('input[value="nyd"]').checked = true;
         document.querySelectorAll('.ticket-opt').forEach((o) => { if (!o.querySelector('input[value="nyd"]')) o.remove(); });

@@ -225,6 +225,12 @@ app.get('/newyear2027', (req, res) => {
   if (req.query.v === 'b') return res.sendFile(path.join(__dirname, 'newyear2027-b.html'));
   res.sendFile(path.join(__dirname, 'newyear2027.html'));
 });
+app.get('/newyear2027/tickets', (req, res) => {
+  res.sendFile(path.join(__dirname, 'newyear2027-tickets.html'));
+});
+app.get('/newyear2027/book', (req, res) => {
+  res.sendFile(path.join(__dirname, 'newyear2027-register.html'));
+});
 app.get('/newyear2027/register', (req, res) => {
   res.sendFile(path.join(__dirname, 'newyear2027-register.html'));
 });
