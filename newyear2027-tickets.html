@@ -264,6 +264,11 @@
       <input type="text" id="regName" autocomplete="name" placeholder="Your full name" maxlength="120">
       <div class="err" id="nameErr"></div>
     </label>
+    <label class="f"><span>Email <b style="color:#c4261d">*</b></span>
+      <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com" required>
+      <div class="saved-email" id="savedEmail" hidden><span>✉️ <b id="savedEmailText"></b> <small>(from our records)</small></span><button type="button" class="linkb" id="changeEmail">Change</button></div>
+      <div class="err" id="emailErr"></div>
+    </label>
     <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="form-err" id="regErr"></p>
     <p class="secure">🔒 Secure payment by Razorpay · UPI, cards, net banking</p>
@@ -319,9 +324,16 @@
   $('minus2').addEventListener('click', () => bump(-1));
   $('plus2').addEventListener('click', () => bump(1));
 
-  // No email box: if the temple already has an email for this person it is used quietly; otherwise none is sent (the gateway does not need one)
-  function showSavedEmail(nm) { useSavedEmail = !!known[nm]; }
-  function clearSavedEmail() { useSavedEmail = false; }
+  // Email is required. If the temple already has one for this person it is shown (masked) and used; they can change it.
+  function showSavedEmail(nm) {
+    const masked = known[nm], input = $('regEmail');
+    if (masked && (!input.value || useSavedEmail)) {
+      useSavedEmail = true; input.value = ''; input.hidden = true;
+      $('savedEmailText').textContent = masked; $('savedEmail').hidden = false; $('emailErr').style.display = 'none';
+    } else if (!masked && useSavedEmail) { clearSavedEmail(false); }
+  }
+  function clearSavedEmail(focus) { useSavedEmail = false; $('savedEmail').hidden = true; $('regEmail').hidden = false; if (focus) $('regEmail').focus(); }
+  $('changeEmail').addEventListener('click', () => clearSavedEmail(true));
 
   // Mobile first: names on the temple's records fill in
   (function () {
@@ -382,11 +394,12 @@
 
   async function pay() {
     if ($('regHp').value) return;
-    const mobile = $('regMobile').value.trim(), name = $('regName').value.trim();
-    ['mobileErr', 'nameErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
+    const mobile = $('regMobile').value.trim(), name = $('regName').value.trim(), email = $('regEmail').value.trim();
+    ['mobileErr', 'nameErr', 'emailErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
     let ok = true;
     if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
     if (name.replace(/\s+/g, ' ').length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
+    if (!useSavedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
     if (!ok) return;
     const participants = [name];  // one name per booking: the other guests are not asked for names
     try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * seats, currency: 'INR', num_items: seats, content_name: 'New Year 2027 Standard' }); } catch (_) {}
@@ -398,7 +411,7 @@
       try { const u = JSON.parse(localStorage.getItem('ny27Utm') || 'null'); if (u && Date.now() - (u.t || 0) < 30 * 24 * 3600 * 1000) utm = u; } catch (_) {}
       const res = await fetch('/api/newyear2027', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: TICKET, name, phone: mobile, email: '', emailOptional: true, useSavedEmail, seats, participants, utm, website: '' }),
+        body: JSON.stringify({ ticket: TICKET, name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, utm, website: '' }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
@@ -416,6 +429,7 @@
         err('regErr', 'Online payment could not start right now, and nothing was charged. Please try again in a while, or call / WhatsApp +91 90422 16108 with your reference ' + data.reference + '.');
       }
     } catch (e) {
+      if (useSavedEmail && /email/i.test(e.message || '')) { clearSavedEmail(true); err('emailErr', 'Please enter your email address.'); }
       err('regErr', e.message || 'Something went wrong. Please try again.');
       btn.disabled = false; render();
     }
