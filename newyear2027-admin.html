@@ -69,12 +69,32 @@
   <p class="error" id="error" role="alert"></p>
 
   <div id="records" hidden>
-    <div class="tabs"><button type="button" class="tab on" data-tab="dash">Dashboard</button><button type="button" class="tab" data-tab="ana">Source analytics</button></div>
+    <div class="tabs"><button type="button" class="tab on" data-tab="dash">Dashboard</button><button type="button" class="tab" data-tab="ana">Source analytics</button><button type="button" class="tab" data-tab="fu">Follow-up calls</button></div>
     <div class="summary-bar" id="summaryBar"></div>
     <div id="anaView" hidden>
       <div class="head"><h2>Where paid bookings came from (people)</h2><button class="btn-csv" type="button" id="exportSrc">Download source CSV</button></div>
       <div class="scroll"><table id="srcTable"></table></div>
       <p class="meta" style="margin-top:8px">Bookings with no ad tags (utm) count as Direct. Everything booked before ad tracking started is Direct.</p>
+    </div>
+    <div id="fuView" hidden>
+      <div class="head"><h2 id="fuTitle">People to call</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-csv" type="button" id="fuCopy">Copy list</button><button class="btn-csv" type="button" id="fuCsv">Download CSV</button></div></div>
+      <div class="search-bar">
+        <select id="fuRange">
+          <option value="y">Since yesterday (12:00 AM IST)</option>
+          <option value="24">Last 24 hours</option>
+          <option value="7">Last 7 days</option>
+          <option value="all">All time</option>
+        </select>
+        <select id="fuStatus">
+          <option value="">Failed, expired and pending</option>
+          <option value="failed">Failed only</option>
+          <option value="expired">Expired only</option>
+          <option value="created">Pending only</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem"><input type="checkbox" id="fuHideTest" checked> Hide test bookings</label>
+      </div>
+      <div class="scroll"><table id="fuTable"></table></div>
+      <p class="meta" style="margin-top:8px">One line per mobile number, showing the latest attempt. Anyone who has since paid is left out. Failed means the payment did not go through; Pending means they opened payment but did not finish.</p>
     </div>
     <div id="dashView">
 
@@ -256,8 +276,62 @@
     SRC_ROWS.map((o) => [o.type, o.label, o.campaign, o.adset, o.ad, o.bookings, o.people, o.elite, o.premium, o.standard, o.entry, o.amount])));
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
-    $('anaView').hidden = t.dataset.tab !== 'ana'; $('dashView').hidden = t.dataset.tab === 'ana';
+    $('anaView').hidden = t.dataset.tab !== 'ana'; $('fuView').hidden = t.dataset.tab !== 'fu'; $('dashView').hidden = t.dataset.tab !== 'dash';
+    if (t.dataset.tab === 'fu') renderFollowUp();
   }));
+
+
+  // People whose payment did not complete: one line per mobile number, latest attempt, never someone who paid later
+  function followUpRows() {
+    const range = $('fuRange').value, stSel = $('fuStatus').value, hideTest = $('fuHideTest').checked;
+    const now = new Date();
+    const ist = new Date(now.getTime() + 330 * 60000);
+    const startY = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() - 1) - 330 * 60000;
+    const from = range === 'y' ? startY : range === '24' ? now.getTime() - 86400000 : range === '7' ? now.getTime() - 7 * 86400000 : 0;
+    const paidPhones = new Set(ALL.filter((r) => r.status === 'paid').map((r) => String(r.phone)));
+    const by = new Map();
+    ALL.forEach((r) => {
+      if (r.status === 'paid') return;
+      if (stSel && r.status !== stSel) return;
+      if (hideTest && /test/i.test(r.name || '')) return;
+      const t = r.created_at ? new Date(r.created_at).getTime() : 0;
+      if (t < from) return;
+      const k = String(r.phone);
+      if (paidPhones.has(k)) return;
+      const cur = by.get(k);
+      if (!cur) by.set(k, { latest: r, attempts: 1 });
+      else { cur.attempts++; if (t > new Date(cur.latest.created_at).getTime()) cur.latest = r; }
+    });
+    return [...by.values()].sort((a, b) => new Date(b.latest.created_at) - new Date(a.latest.created_at));
+  }
+  function renderFollowUp() {
+    const rows = followUpRows();
+    $('fuTitle').textContent = `People to call (${rows.length})`;
+    const head = '<thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Tickets</th><th>Amount</th><th>Status</th><th>Why</th><th>Tries</th><th>Last attempt</th></tr></thead>';
+    const body = rows.length ? '<tbody>' + rows.map((o, i) => { const r = o.latest, ph = String(r.phone || '').replace(/\D/g, ''); return `<tr>
+      <td>${i + 1}</td><td class="wrap"><b>${esc(r.name)}</b></td>
+      <td><a href="tel:+91${ph}">${esc(r.phone)}</a> · <a href="https://wa.me/91${ph}" target="_blank" rel="noopener">WhatsApp</a></td>
+      <td class="wrap" style="font-size:0.8rem">${esc(r.email || '—')}</td><td>${esc(r.seats || 1)}</td><td>₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
+      <td>${pill(r.status)}</td><td class="wrap" style="font-size:0.8rem">${esc(r.failure_reason || '—')}</td><td>${o.attempts}</td>
+      <td style="font-size:0.8rem;color:var(--muted)">${fmt(r.created_at)}</td></tr>`; }).join('') + '</tbody>'
+      : '<tbody><tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">Nobody to follow up in this period.</td></tr></tbody>';
+    $('fuTable').innerHTML = head + body;
+  }
+  ['fuRange', 'fuStatus', 'fuHideTest'].forEach((id) => $(id).addEventListener('input', renderFollowUp));
+  const fuLines = () => followUpRows().map((o, i) => `${i + 1}. ${o.latest.name} - ${o.latest.phone} - ${o.latest.seats || 1} ticket(s), Rs ${o.latest.amount} - ${o.latest.status}`);
+  $('fuCopy').addEventListener('click', async () => {
+    const txt = fuLines().join('\n');
+    try { await navigator.clipboard.writeText(txt); $('fuCopy').textContent = 'Copied!'; } catch (_) { window.prompt('Copy this list', txt); }
+    setTimeout(() => { $('fuCopy').textContent = 'Copy list'; }, 1500);
+  });
+  $('fuCsv').addEventListener('click', () => {
+    const rows = followUpRows();
+    const csv = [['Name', 'Mobile', 'Email', 'Tickets', 'Amount', 'Status', 'Reason', 'Tries', 'Last attempt (IST)', 'Reference'], ...rows.map((o) => [o.latest.name, o.latest.phone, o.latest.email || '', o.latest.seats || 1, o.latest.amount, o.latest.status, o.latest.failure_reason || '', o.attempts, fmt(o.latest.created_at), o.latest.reference])]
+      .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `ny2027-followup-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  });
 
   ['search', 'filterStatus', 'filterTicket', 'filterSource'].forEach((id) => {
     $(id).addEventListener('input', render);
