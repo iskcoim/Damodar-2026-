@@ -626,6 +626,9 @@
       .hero .hero-sub { margin-bottom: 8px !important; }
       .hero .hero-meta { margin-bottom: 10px !important; }
     }
+
+    /* One pass only (₹499): a single centred card */
+    .s-tickets .ticket-grid { grid-template-columns: 1fr !important; max-width: 400px !important; margin-left: auto !important; margin-right: auto !important; }
   </style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
@@ -640,6 +643,8 @@
   </script>
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=129427133454332&ev=PageView&noscript=1"></noscript>
   <script>
+    // Note that this visit started on the main event page (the register page reads it to record where the lead came from)
+    try { sessionStorage.setItem('ny27Entry', 'main'); } catch (_) {}
     // Remember which ad brought this visitor (utm_* tags), so the booking can record it.
     (function () {
       try {
@@ -699,7 +704,7 @@
         <div class="inc"><span>🔥</span><h3>Campfire</h3><p>Songs and stories around the fire</p></div>
         <div class="inc"><span>🎯</span><h3>Games</h3><p>Fun for children, youth and families</p></div>
         <div class="inc"><span>💃</span><h3>Cultural Performances</h3><p>Dance, drama and devotional shows</p></div>
-        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>Dinner with every pass, and a specially curated menu for Special</p></div>
+        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>A full dinner prasadam, included in your pass</p></div>
         <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
       </div>
       <div class="sec-cta">
@@ -731,25 +736,14 @@
           <span class="card-book">Book Standard →</span>
         </a>
 
-        <!-- Special (2-55) -->
-        <a href="/newyear2027/register?ticket=nyp" aria-label="Book Special" class="ticket-card featured">
-          <div class="ticket-emoji">⭐</div>
-          <div class="ticket-name">Special</div>
-          <div class="ticket-price-row"><span class="ticket-price">₹799</span></div>
-          <ul class="pass-points">
-            <li class="yes">An enhanced event experience</li>
-            <li class="yes">Specially curated dinner menu</li>
-            <li class="yes">🪔 Your family’s name in the New Year 2027 sankalpa pooja</li>
-          </ul>
-          <span class="card-book">Book Special →</span>
-        </a>
+        <!-- Special pass (2-55, ₹799) is not shown: only the ₹499 pass is on sale -->
 
         <!-- Event-Only pass (scheme 2-53) is a reserve option: not shown until it is opened -->
 
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="sec-cta-line">Pick Standard or Special on the next page.</p>
+        <p class="sec-cta-line">Just ₹499 per person, dinner included.</p>
       </div>
     </div>
   </section>
@@ -841,7 +835,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div class="detail-val">Required for all aged 5 &amp; above<br>Standard ₹499 &nbsp;|&nbsp; Special ₹799</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>₹499 per person</div>
             </div>
           </div>
           <div class="detail-item">
@@ -873,7 +867,7 @@
       <div class="faq-list">
         <details class="faq-item"><summary>Who needs to register?</summary><p>Registration is mandatory for every participant aged 5 years and above.</p></details>
         <details class="faq-item"><summary>Are the prices per person?</summary><p>Yes. All pass prices are per person.</p></details>
-        <details class="faq-item"><summary>Is dinner included?</summary><p>Yes. All passes include event entry and dinner. Standard includes dinner prasadam; Special includes a specially curated dinner menu.</p></details>
+        <details class="faq-item"><summary>Is dinner included?</summary><p>Yes. Your ₹499 pass includes event entry and dinner prasadam.</p></details>
         <details class="faq-item"><summary>How is seating allocated?</summary><p>Seating is allocated according to the selected pass category.</p></details>
         <details class="faq-item"><summary>When is my registration confirmed?</summary><p>Registration is confirmed only after successful payment.</p></details>
         <details class="faq-item"><summary>What should I bring to the event?</summary><p>Please present your registration confirmation or QR ticket at the entrance.</p></details>

@@ -74,6 +74,9 @@
     <div id="anaView" hidden>
       <div class="head"><h2>Where paid bookings came from (people)</h2><button class="btn-csv" type="button" id="exportSrc">Download source CSV</button></div>
       <div class="scroll"><table id="srcTable"></table></div>
+      <div class="head" style="margin-top:26px"><h2>Which page the leads came from</h2></div>
+      <div class="scroll"><table id="pageTable"></table></div>
+      <p class="meta" style="margin-top:8px">Leads = everyone who tapped Pay on that page. Conversion = paid bookings out of leads. Bookings made before page tracking started show as "Before page tracking".</p>
       <p class="meta" style="margin-top:8px">Bookings with no ad tags (utm) count as Direct. Everything booked before ad tracking started is Direct.</p>
     </div>
     <div id="fuView" hidden>
@@ -100,6 +103,7 @@
 
     <div class="search-bar">
       <select id="filterSource"><option value="">All Sources</option></select>
+      <select id="filterPage"><option value="">All Pages</option></select>
       <input type="search" id="search" placeholder="Search name, phone, reference…">
       <select id="filterStatus">
         <option value="">All Statuses</option>
@@ -165,6 +169,7 @@
       if (st && r.status !== st) return false;
       if (tk && kindOf(r.ticket || '') !== tk) return false;
       const sf = $('filterSource').value; if (sf && channel(r).label !== sf) return false;
+      const pf = $('filterPage').value; if (pf && pageLabel(r) !== pf) return false;
       if (q && ![r.name, r.phone, r.reference, r.email].some((v) => String(v || '').toLowerCase().includes(q))) return false;
       return true;
     });
@@ -199,11 +204,11 @@
     // Table
     const thead = `<thead><tr>
       <th>#</th><th>Reference</th><th>Name</th><th>Phone</th><th>Email</th>
-      <th>Ticket</th><th>People</th><th>Participants</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Ad source</th><th>Registered</th>
+      <th>Ticket</th><th>People</th><th>Participants</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Page</th><th>Ad source</th><th>Registered</th>
     </tr></thead>`;
 
     const tbody = rows.length === 0
-      ? `<tbody><tr><td colspan="13" style="text-align:center;color:var(--muted);padding:32px">No records found.</td></tr></tbody>`
+      ? `<tbody><tr><td colspan="14" style="text-align:center;color:var(--muted);padding:32px">No records found.</td></tr></tbody>`
       : `<tbody>${rows.map((r, i) => `<tr>
           <td>${rows.length - i}</td>
           <td><code style="font-size:0.8rem">${esc(r.reference)}</code></td>
@@ -216,12 +221,17 @@
           <td>₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
           <td>${pill(r.status)}</td>
           <td style="font-size:0.8rem;color:var(--green)">${esc(r.receipt_id || '—')}</td>
+          <td class="wrap" style="font-size:0.8rem">${esc(pageLabel(r))}</td>
           <td class="wrap" style="font-size:0.8rem">${esc(adSource(r))}</td>
           <td style="font-size:0.8rem;color:var(--muted)">${fmt(r.created_at)}</td>
         </tr>`).join('')}</tbody>`;
 
     $('regTable').innerHTML = thead + tbody;
   }
+
+  // Which page the lead came from (saved with each booking since page tracking began)
+  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
+  const pageLabel = (r) => PAGE_LABEL[r.page_source] || 'Before page tracking';
 
   // Where the booker came from, from the utm_* tags saved with the booking.
   function sourceName(src) {
@@ -262,8 +272,14 @@
         <td>${o.bookings}</td><td><b>${o.people}</b></td><td style="min-width:120px"><div class="bar" style="width:${Math.round(o.people / max * 100)}%"></div></td>
         <td>${o.elite}</td><td>${o.premium}</td><td>${o.standard}</td><td>${o.entry}</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('')
       : '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:24px">No paid bookings yet.</td></tr>'}</tbody>`;
+    const pg = {};
+    ALL.forEach((r) => { const l = pageLabel(r); const o = pg[l] || (pg[l] = { label: l, leads: 0, paidB: 0, people: 0, amount: 0 }); o.leads++; if (r.status === 'paid') { o.paidB++; o.people += Number(r.seats) || 1; o.amount += Number(r.amount) || 0; } });
+    const PG = Object.values(pg).sort((a, b) => b.leads - a.leads);
+    $('pageTable').innerHTML = '<thead><tr><th>Page</th><th>Leads</th><th>Paid bookings</th><th>People paid</th><th>Conversion</th><th>Amount</th></tr></thead><tbody>' + (PG.length ? PG.map((o) => `<tr><td class="wrap"><b>${esc(o.label)}</b></td><td>${o.leads}</td><td>${o.paidB}</td><td><b>${o.people}</b></td><td>${o.leads ? Math.round(o.paidB / o.leads * 100) : 0}%</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No bookings yet.</td></tr>') + '</tbody>';
     const sel = $('filterSource'), cur = sel.value;
     const labels = [...new Set(ALL.map((r) => channel(r).label))].sort();
+    const ps = $('filterPage'), pcur = ps.value;
+    ps.innerHTML = '<option value="">All Pages</option>' + [...new Set(ALL.map(pageLabel))].sort().map((l) => `<option${l === pcur ? ' selected' : ''}>${esc(l)}</option>`).join('');
     sel.innerHTML = '<option value="">All Sources</option>' + labels.map((l) => `<option${l === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
   }
   const download = (name, header, rows) => {
@@ -307,14 +323,14 @@
   function renderFollowUp() {
     const rows = followUpRows();
     $('fuTitle').textContent = `People to call (${rows.length})`;
-    const head = '<thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Tickets</th><th>Amount</th><th>Status</th><th>Why</th><th>Tries</th><th>Last attempt</th></tr></thead>';
+    const head = '<thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Tickets</th><th>Amount</th><th>Status</th><th>Why</th><th>Page</th><th>Tries</th><th>Last attempt</th></tr></thead>';
     const body = rows.length ? '<tbody>' + rows.map((o, i) => { const r = o.latest, ph = String(r.phone || '').replace(/\D/g, ''); return `<tr>
       <td>${i + 1}</td><td class="wrap"><b>${esc(r.name)}</b></td>
       <td><a href="tel:+91${ph}">${esc(r.phone)}</a> · <a href="https://wa.me/91${ph}" target="_blank" rel="noopener">WhatsApp</a></td>
       <td class="wrap" style="font-size:0.8rem">${esc(r.email || '—')}</td><td>${esc(r.seats || 1)}</td><td>₹${Number(r.amount || 0).toLocaleString('en-IN')}</td>
-      <td>${pill(r.status)}</td><td class="wrap" style="font-size:0.8rem">${esc(r.failure_reason || '—')}</td><td>${o.attempts}</td>
+      <td>${pill(r.status)}</td><td class="wrap" style="font-size:0.8rem">${esc(r.failure_reason || '—')}</td><td class="wrap" style="font-size:0.8rem">${esc(pageLabel(r))}</td><td>${o.attempts}</td>
       <td style="font-size:0.8rem;color:var(--muted)">${fmt(r.created_at)}</td></tr>`; }).join('') + '</tbody>'
-      : '<tbody><tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">Nobody to follow up in this period.</td></tr></tbody>';
+      : '<tbody><tr><td colspan="11" style="text-align:center;color:var(--muted);padding:32px">Nobody to follow up in this period.</td></tr></tbody>';
     $('fuTable').innerHTML = head + body;
   }
   ['fuRange', 'fuStatus', 'fuHideTest'].forEach((id) => $(id).addEventListener('input', renderFollowUp));
@@ -326,20 +342,20 @@
   });
   $('fuCsv').addEventListener('click', () => {
     const rows = followUpRows();
-    const csv = [['Name', 'Mobile', 'Email', 'Tickets', 'Amount', 'Status', 'Reason', 'Tries', 'Last attempt (IST)', 'Reference'], ...rows.map((o) => [o.latest.name, o.latest.phone, o.latest.email || '', o.latest.seats || 1, o.latest.amount, o.latest.status, o.latest.failure_reason || '', o.attempts, fmt(o.latest.created_at), o.latest.reference])]
+    const csv = [['Name', 'Mobile', 'Email', 'Tickets', 'Amount', 'Status', 'Reason', 'Page', 'Tries', 'Last attempt (IST)', 'Reference'], ...rows.map((o) => [o.latest.name, o.latest.phone, o.latest.email || '', o.latest.seats || 1, o.latest.amount, o.latest.status, o.latest.failure_reason || '', pageLabel(o.latest), o.attempts, fmt(o.latest.created_at), o.latest.reference])]
       .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
     a.download = `ny2027-followup-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
   });
 
-  ['search', 'filterStatus', 'filterTicket', 'filterSource'].forEach((id) => {
+  ['search', 'filterStatus', 'filterTicket', 'filterSource', 'filterPage'].forEach((id) => {
     $(id).addEventListener('input', render);
   });
 
   $('exportCSV').addEventListener('click', () => {
     const rows = filtered();
-    const header = ['#', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'People', 'Participants', 'Amount', 'Status', 'Receipt', 'Source', 'Campaign', 'Ad set', 'Ad', 'Registered (IST)'];
+    const header = ['#', 'Reference', 'Name', 'Phone', 'Email', 'Ticket', 'People', 'Participants', 'Amount', 'Status', 'Receipt', 'Page', 'Source', 'Campaign', 'Ad set', 'Ad', 'Registered (IST)'];
     const csvRows = rows.map((r, i) => [
       rows.length - i,
       r.reference,
@@ -352,6 +368,7 @@
       r.amount,
       r.status,
       r.receipt_id || '',
+      pageLabel(r),
       channel(r).label,
       r.utm_campaign || '',
       r.utm_term || '',

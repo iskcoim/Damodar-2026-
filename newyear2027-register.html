@@ -516,15 +516,7 @@
               
             </div>
           </label>
-          <label class="ticket-opt t-premium">
-            <input type="radio" name="ticket" value="nyp">
-            <div class="ticket-opt-label">
-              <div class="tp-head"><span class="tp-name">Special</span><span class="tp-price">₹799</span></div>
-              <div class="tp-sub"><span class="tp-badge">Enhanced experience</span></div>
-              <ul class="tp-points"><li><span class="lg">An enhanced event experience</span><span class="sh">Enhanced experience</span></li><li><span class="lg">Specially curated dinner menu</span><span class="sh">Curated dinner</span></li><li><span class="lg">Your family’s name in the New Year 2027 sankalpa pooja</span><span class="sh">Sankalpa pooja</span></li></ul>
-              
-            </div>
-          </label>
+          <!-- Special pass (nyp, ₹799) is not offered: only the ₹499 pass is on sale -->
           <!-- Event-Only pass (nyc, scheme 2-53) is a reserve option: add it back here when it opens -->
         </div>
         <div class="incl-strip" aria-label="Every pass includes">
@@ -609,7 +601,7 @@
   <script>
     (function () {
       'use strict';
-      const PASSES = { nyd: { name: 'Standard', price: 499 }, nyp: { name: 'Special', price: 799 } };
+      const PASSES = { nyd: { name: 'Standard', price: 499 } };
       const $ = (id) => document.getElementById(id);
       const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
       let seats = 1;
@@ -777,6 +769,9 @@
         btn.disabled = true; btn.textContent = 'Opening secure payment…';
         try {
           const loaded = await loadRazorpay();
+          // Which page the lead came from: /book link, the main event page (it leaves a note), or the register page opened directly
+          let pageSource = 'register';
+          try { if (/\/newyear2027\/book\/?$/.test(location.pathname)) pageSource = 'book'; else if (sessionStorage.getItem('ny27Entry') === 'main') pageSource = 'main'; } catch (_) {}
           let utm = null;
           try {
             const u = JSON.parse(localStorage.getItem('ny27Utm') || 'null');
@@ -785,7 +780,7 @@
           const res = await fetch('/api/newyear2027', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ticket: pass(), name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, utm, website: '' }),
+            body: JSON.stringify({ ticket: pass(), name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, utm, pageSource, website: '' }),
           });
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
@@ -820,21 +815,21 @@
 
       // Start on step 1, unless a pass card on the event page already chose the pass
       // B variant (?v=b): only the ₹499 pass, so skip the pass step
-      // Direct booking page (/newyear2027/book, for ads) works the same way: straight to the ₹499 checkout form
-      if (new URLSearchParams(location.search).get('v') === 'b' || /\/newyear2027\/book\/?$/.test(location.pathname)) {
+      // Only the ₹499 pass is on sale, so every visit goes straight to the details and payment step
+      const direct = new URLSearchParams(location.search).get('v') === 'b' || /\/newyear2027\/book\/?$/.test(location.pathname);
+      if (direct) {
         const bt = document.querySelector('.band-title'); if (bt) bt.textContent = 'New Year 2027 Celebrations';
         const bs = document.querySelector('.band-sub'); if (bs) bs.textContent = 'Book your ₹499 pass · dinner included';
+      }
+      {
         PASSES.nyd.name = 'New Year Pass';
         document.querySelector('input[value="nyd"]').checked = true;
-        document.querySelectorAll('.ticket-opt').forEach((o) => { if (!o.querySelector('input[value="nyd"]')) o.remove(); });
         $('changePass').hidden = true;
         $('bIncl').hidden = false;
         const marks = document.querySelectorAll('.stepper li');
         if (marks[0]) marks[0].hidden = true;
         marks.forEach((li, i) => { if (i) li.querySelector('span').textContent = i; });
         show(2);
-      } else {
-        show(PASSES[fromUrl] ? 2 : 1);
       }
       updateTotal();
     })();

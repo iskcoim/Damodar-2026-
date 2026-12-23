@@ -39,6 +39,7 @@ const ensureTable = () => ready || (ready = (async () => {
      add column if not exists seats integer not null default 1, add column if not exists participants text`);
   await sql.query(`alter table ${TABLE} add column if not exists utm_source text, add column if not exists utm_medium text,
      add column if not exists utm_campaign text, add column if not exists utm_term text, add column if not exists utm_content text`);
+  await sql.query(`alter table ${TABLE} add column if not exists page_source text`);
 })().catch((err) => { ready = null; throw err; }));
 
 async function insert(row) {
@@ -46,10 +47,10 @@ async function insert(row) {
   await ensureTable();
   await sql.query(
     `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, seats, participants, reference, status,
-       utm_source, utm_medium, utm_campaign, utm_term, utm_content)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+       utm_source, utm_medium, utm_campaign, utm_term, utm_content, page_source)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
     [row.festival, row.ticket, row.scheme_id, row.name, row.phone, row.email, row.amount, row.seats, row.participants, row.reference, row.status,
-     row.utm_source || null, row.utm_medium || null, row.utm_campaign || null, row.utm_term || null, row.utm_content || null],
+     row.utm_source || null, row.utm_medium || null, row.utm_campaign || null, row.utm_term || null, row.utm_content || null, row.page_source || null],
   );
 }
 
@@ -297,8 +298,11 @@ module.exports = async function handler(req, res) {
     const utm = {};
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
 
+    // Which page the lead came from (main page, ?v=b link, tickets page, /book link, register page)
+    const pageSource = ['main', 'v-b', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
+
     const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-    const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, participants, reference, status: 'created', ...utm };
+    const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, participants, reference, status: 'created', page_source: pageSource, ...utm };
     await insert(row).catch((err) => console.error(`NY27 ${reference} could not be saved:`, err.message));
 
     let checkout = null;
