@@ -6,70 +6,106 @@
   <meta name="robots" content="noindex">
   <title>New Year 2027 — Admin | ISKCON Coimbatore</title>
   <style>
-    :root { --primary: #1A0840; --gold: #FFD700; --saffron: #FF6B00; --text: #0F172A; --muted: #64748B; --border: #E2E8F0; --green: #16A34A; --yellow: #A16207; --red: #DC2626; }
+    :root { --ink: #1B1230; --primary: #3B1F7A; --violet: #6D42D8; --gold: #F5B301; --saffron: #F26A1B; --text: #1B1230; --muted: #6B6682; --border: #E7E3F2; --bg: #F5F3FB; --card: #fff;
+            --green: #12875A; --yellow: #946200; --red: #D43B3B; --shadow: 0 1px 2px rgba(27,18,48,.05), 0 8px 24px rgba(59,31,122,.07); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #F8FAFC; color: var(--text); line-height: 1.5; }
-    main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
-    h1 { font-size: 1.3rem; color: var(--primary); }
-    .meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
-    form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    input[type="password"] { flex: 1; min-width: 200px; max-width: 320px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; }
-    button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: 600 0.9rem inherit; cursor: pointer; }
-    button:hover { opacity: 0.88; }
-    .btn-csv { background: linear-gradient(135deg, var(--saffron), var(--gold)); color: #0F172A; }
-    .error { margin-top: 12px; color: var(--red); font-weight: 600; }
+    body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
     [hidden] { display: none !important; }
 
+    /* Top bar */
+    .top { background: linear-gradient(135deg, #1B1230 0%, #3B1F7A 60%, #5B33B8 100%); color: #fff; }
+    .top-in { max-width: 1280px; margin: 0 auto; padding: 22px 20px 0; }
+    .eyebrow { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+    h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; margin-top: 4px; color: #fff; }
+    .meta { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+    .top .meta { color: rgba(255,255,255,.7); margin-top: 6px; }
+    main { max-width: 1280px; margin: 0 auto; padding: 22px 20px 64px; }
+
+    /* Login */
+    .login-wrap { max-width: 420px; margin: 8vh auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); }
+    .login-wrap h2 { font-size: 1.05rem; color: var(--ink); }
+    .login-wrap p { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    input[type="password"] { flex: 1; min-width: 180px; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; background: #FBFAFE; }
+    input:focus, select:focus { outline: 0; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(109,66,216,.15); }
+    button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font: 600 .88rem inherit; cursor: pointer; transition: transform .08s, background .15s; }
+    button:hover { background: var(--violet); }
+    button:active { transform: translateY(1px); }
+    .btn-csv { background: #fff; color: var(--primary); border: 1.5px solid var(--border); padding: 8px 14px; }
+    .btn-csv:hover { background: #F0ECFB; border-color: #D5CCF0; }
+    .error { margin-top: 12px; color: var(--red); font-weight: 600; font-size: .88rem; }
+
+    /* Tabs (sit on the top bar) */
+    .tabs { display: flex; gap: 4px; margin-top: 18px; overflow-x: auto; }
+    .tab { background: transparent; color: rgba(255,255,255,.72); border: 0; border-radius: 10px 10px 0 0; padding: 11px 18px; white-space: nowrap; font-weight: 600; }
+    .tab:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .tab.on { background: var(--bg); color: var(--primary); }
+
     /* Summary cards */
-    .summary-bar { display: flex; gap: 14px; flex-wrap: wrap; margin: 24px 0 20px; }
-    .stat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 22px; min-width: 140px; }
-    .stat-val { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
-    .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+    .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 4px 0 22px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #D9D0F2; }
+    .stat:has(.green)::before { background: var(--green); }
+    .stat:has(.saffron)::before { background: var(--saffron); }
+    .stat-val { font-size: 1.75rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; line-height: 1.15; }
+    .stat-lbl { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-top: 4px; font-weight: 600; }
+    .stat-sub { font-size: .74rem; color: var(--muted); margin-top: 2px; }
     .stat-val.green { color: var(--green); }
     .stat-val.saffron { color: var(--saffron); }
 
-    /* Table */
-    .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 0 10px; }
-    .head h2 { font-size: 1rem; color: var(--primary); }
-    .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
-    table { width: 100%; min-width: 800px; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
-    th, td { padding: 9px 13px; border-bottom: 1px solid var(--border); vertical-align: top; white-space: nowrap; }
-    tr:last-child td { border-bottom: none; }
-    th { background: #F8FAFC; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    td.wrap { white-space: normal; min-width: 160px; }
+    /* Section heads, filters */
+    .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 0 12px; }
+    .head h2 { font-size: 1.02rem; color: var(--ink); font-weight: 700; }
+    .search-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px; box-shadow: var(--shadow); }
+    .search-bar input[type="search"] { flex: 1; min-width: 200px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: .88rem; background: #FBFAFE; }
+    .search-bar select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: .86rem; background: #FBFAFE; color: var(--text); }
+    .search-bar label { color: var(--muted); }
 
-    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .pill-paid    { background: #DCFCE7; color: var(--green); }
-    .pill-created { background: #FEF9C3; color: var(--yellow); }
-    .pill-failed  { background: #FEE2E2; color: var(--red); }
-    .pill-expired { background: #F1F5F9; color: var(--muted); }
+    /* Tables */
+    .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); max-height: 70vh; }
+    table { width: 100%; min-width: 800px; border-collapse: separate; border-spacing: 0; font-size: .85rem; text-align: left; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid #F0EDF8; vertical-align: middle; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #FAF8FF; }
+    th { position: sticky; top: 0; z-index: 1; background: #F7F5FD; color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; border-bottom: 1px solid var(--border); }
+    td.wrap { white-space: normal; min-width: 150px; }
+    td:first-child { font-weight: 600; color: var(--primary); }
 
-    .ticket-nyc { background: #EFF6FF; color: #1D4ED8; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .ticket-nyd { background: #FFF7ED; color: var(--saffron); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; }
+    .pill-paid    { background: #DDF5EA; color: var(--green); }
+    .pill-created { background: #FFF1CC; color: var(--yellow); }
+    .pill-failed  { background: #FDE3E3; color: var(--red); }
+    .pill-expired { background: #EEEBF6; color: var(--muted); }
+    .ticket-nyc { background: #E8F0FF; color: #1D4ED8; padding: 3px 10px; border-radius: 999px; font-size: .7rem; font-weight: 700; }
+    .ticket-nyd { background: #FFF0E3; color: var(--saffron); padding: 3px 10px; border-radius: 999px; font-size: .7rem; font-weight: 700; }
+    .bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--violet), var(--gold)); }
 
-    .search-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .search-bar input { flex: 1; min-width: 200px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.88rem; }
-    .search-bar select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.88rem; background: #fff; }
-    .tabs { display: flex; gap: 8px; margin-top: 22px; }
-    .tab { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
-    .tab.on { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .stat-sub { font-size: 0.72rem; color: var(--muted); }
-    .bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--saffron), var(--gold)); }
+    @media (max-width: 640px) {
+      .top-in { padding: 16px 14px 0; } main { padding: 16px 12px 48px; } h1 { font-size: 1.15rem; }
+      .summary-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; } .stat { padding: 12px 14px; } .stat-val { font-size: 1.4rem; }
+      .tab { padding: 10px 13px; font-size: .82rem; }
+      .search-bar select, .search-bar input[type="search"] { flex: 1 1 100%; width: 100%; }
+    }
   </style>
 </head>
 <body>
-<main>
+<header class="top"><div class="top-in">
+  <p class="eyebrow">ISKCON Coimbatore · Staff</p>
   <h1>Welcome 2027 with Krishna — Registrations</h1>
   <p class="meta">31 December 2026 · Kovai Chandra Open Ground, ISKCON Coimbatore</p>
-
+  <div class="tabs" id="tabsBar" hidden><button type="button" class="tab on" data-tab="dash">Dashboard</button><button type="button" class="tab" data-tab="ana">Source analytics</button><button type="button" class="tab" data-tab="fu">Follow-up calls</button></div>
+</div></header>
+<main>
+  <div class="login-wrap" id="loginWrap">
+    <h2>Staff sign-in</h2><p>Enter the staff key to open the records.</p>
   <form id="login">
     <input type="password" id="key" placeholder="Staff key" required autocomplete="current-password" aria-label="Staff key">
     <button type="submit">Open records</button>
   </form>
   <p class="error" id="error" role="alert"></p>
+  </div>
 
   <div id="records" hidden>
-    <div class="tabs"><button type="button" class="tab on" data-tab="dash">Dashboard</button><button type="button" class="tab" data-tab="ana">Source analytics</button><button type="button" class="tab" data-tab="fu">Follow-up calls</button></div>
     <div class="summary-bar" id="summaryBar"></div>
     <div id="anaView" hidden>
       <div class="head"><h2>Where paid bookings came from (people)</h2><button class="btn-csv" type="button" id="exportSrc">Download source CSV</button></div>
@@ -154,7 +190,7 @@
       const data = await res.json();
       if (!res.ok) { $('error').textContent = data.error || 'Failed to load.'; return; }
       ALL = data.registrations || [];
-      $('records').hidden = false;
+      $('records').hidden = false; $('tabsBar').hidden = false; $('loginWrap').hidden = true;
       render();
     } catch {
       $('error').textContent = 'Network error. Please try again.';
@@ -189,10 +225,10 @@
 
     $('summaryBar').innerHTML = `
       <div class="stat"><div class="stat-val green">${ppl(paid)}</div><div class="stat-lbl">Confirmed people (paid)</div><div class="stat-sub">${paid.length} paid bookings</div></div>
-      <div class="stat"><div class="stat-val saffron">${count('elite')}</div><div class="stat-lbl">Elite people</div></div>
-      <div class="stat"><div class="stat-val saffron">${count('premium')}</div><div class="stat-lbl">Special people</div></div>
+      ${count('elite') ? `<div class="stat"><div class="stat-val saffron">${count('elite')}</div><div class="stat-lbl">Elite people</div></div>` : ''}
+      ${count('premium') ? `<div class="stat"><div class="stat-val saffron">${count('premium')}</div><div class="stat-lbl">Special people</div></div>` : ''}
       <div class="stat"><div class="stat-val">${count('standard')}</div><div class="stat-lbl">Standard people</div></div>
-      <div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>
+      ${count('entry') ? `<div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>` : ''}
       <div class="stat"><div class="stat-val">${direct}</div><div class="stat-lbl">People · Direct</div></div>
       <div class="stat"><div class="stat-val">${ads}</div><div class="stat-lbl">People · Ads</div>${other ? `<div class="stat-sub">+${other} other tagged links</div>` : ''}</div>
       <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total collected</div></div>
