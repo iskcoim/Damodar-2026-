@@ -630,6 +630,14 @@
     /* One pass only (₹499): a single centred card */
     .s-tickets .ticket-grid { grid-template-columns: 1fr !important; max-width: 400px !important; margin-left: auto !important; margin-right: auto !important; }
 
+
+    .how { padding: 56px 0 40px; background: linear-gradient(180deg, #12082E, #060A1E); text-align: center; }
+    .how-grid { display: grid; gap: 14px; max-width: 760px; margin: 26px auto 0; padding: 0 18px; }
+    .how-step { display: flex; gap: 14px; align-items: flex-start; text-align: left; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,215,0,0.3); border-radius: 16px; padding: 16px; }
+    .how-step i { flex: none; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#FFD700,#FF9A1F); color: #1A0840; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .how-step h3 { color: #FFD700; font-size: 1.05rem; margin-bottom: 4px; }
+    .how-step p { color: rgba(255,255,255,0.88); font-size: 0.95rem; line-height: 1.5; }
+    .how-step.pay { border-style: dashed; }
     /* ── Claim pop-up ── */
     .claim-sheet [hidden] { display: none !important; }
     .claim-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(4,8,16,0.78); display: none; align-items: flex-end; justify-content: center; padding: 0; }
@@ -704,12 +712,12 @@
     <div class="wrap hero-inner">
       <div class="hero-text">
         <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
-        <span class="hero-eyebrow">FREE ENTRY PASS · 31 December 2026</span>
+        <span class="hero-eyebrow">A GIFT FOR OUR DONORS · 31 DEC 2026</span>
         <h1 class="hero-title">
           Welcome 2027<br>
           <span>with Krishna</span>
         </h1>
-        <p class="hero-sub"><span class="lg">A Grand Spiritual New Year Celebration with kirtan, spiritual talks, a campfire, games, cultural performances and dinner, for the whole family.</span><span class="sh">Kirtan, campfire, games, performances and dinner for the whole family.</span></p>
+        <p class="hero-sub"><span class="lg">Thank you for your support! <b>You have a FREE pass</b> to our New Year celebration, with dinner included. Fill in your details to claim it. Need seats for family or friends? Each extra seat is ₹499.</span><span class="sh"><b>You have a FREE pass!</b> Claim it with your details. Dinner included. Extra seats ₹499 each.</span></p>
         <div class="hero-meta">
           <div class="hero-meta-row">
             <svg class="hero-meta-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -721,14 +729,31 @@
           </div>
         </div>
         <div class="hero-cta">
-          <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+          <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         </div>
-        <p class="hero-from"><span class="lg">Your first pass is FREE. Dinner included.</span><span class="sh"><b>FREE</b> pass · Dinner included</span></p>
+        <p class="hero-from"><span class="lg">Your pass: <b>FREE</b> · Each extra seat: ₹499</span><span class="sh">Your pass <b>FREE</b> · Extra seat ₹499</span></p>
       </div>
     </div>
   </section>
 
   <!-- WHAT'S IN THE EVENING -->
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="wrap">
+      <p class="section-eye">Dear Donor</p>
+      <h2 class="section-title">Your free pass, in 3 simple steps</h2>
+      <p class="section-sub">As a thank-you for your support, one pass for the New Year celebration is on us.</p>
+      <div class="how-grid">
+        <div class="how-step"><i>1</i><div><h3>Claim your FREE pass</h3><p>Tap the button and enter your mobile number, name and email. It takes less than a minute.</p></div></div>
+        <div class="how-step"><i>2</i><div><h3>Your pass is confirmed</h3><p>You get a reference number straight away. Entry and the 15-item dinner are included. Nothing to pay.</p></div></div>
+        <div class="how-step pay"><i>3</i><div><h3>Need extra seats? ₹499 each</h3><p>Bringing family or friends? Add extra seats in the same form and pay ₹499 per extra seat (dinner included). Your own pass stays free.</p></div></div>
+      </div>
+      <div class="sec-cta"><a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
+      <p class="sec-cta-line">One free pass per mobile number.</p></div>
+    </div>
+  </section>
+
   <section class="s-included fx" data-bokeh="12">
     <div class="wrap">
       <p class="section-eye">All in One Evening</p>
@@ -744,7 +769,7 @@
         <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         <p class="sec-cta-line">Kirtan, talks, campfire, games and dinner. Save your seat for the evening.</p>
       </div>
     </div>
@@ -772,7 +797,7 @@
         </a>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         <p class="sec-cta-line">One free pass per mobile number. Extra tickets ₹499 each.</p>
       </div>
     </div>
@@ -792,7 +817,7 @@
         <figure class="wide"><img src="/newyear/bhajan-celebration.webp" alt="A crowd celebrating together under purple lights" loading="lazy"><figcaption>Celebrating together</figcaption></figure>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         <p class="sec-cta-line">Be part of the kirtan under the stars this year.</p>
       </div>
     </div>
@@ -810,7 +835,7 @@
         <span class="ly-label">Watch the video on Instagram ↗</span>
       </a>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         <p class="sec-cta-line">Last year was packed. Book early for 2027!</p>
       </div>
     </div>
@@ -829,7 +854,7 @@
         <figure class="wide"><img src="/newyear/night-drone-campus.webp" alt="Drone view of the campus at dusk" loading="lazy"><figcaption>The campus at dusk</figcaption></figure>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         <p class="sec-cta-line">Celebrate the New Year at the temple with your family.</p>
       </div>
     </div>
@@ -878,7 +903,7 @@
         </div>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         <p class="sec-cta-line">Seats are limited. Claim your free pass today.</p>
       </div>
     </div>
@@ -903,7 +928,7 @@
         <details class="faq-item"><summary>What should I bring to the event?</summary><p>Please show your reference number or registered mobile number at the entrance.</p></details>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
       </div>
     </div>
   </section>
@@ -1073,8 +1098,8 @@
   <div class="claim-ov" id="claimOv" role="dialog" aria-modal="true" aria-label="Claim your free pass">
     <div class="claim-sheet">
       <button class="claim-x" id="claimX" type="button" aria-label="Close">×</button>
-      <h3>Claim your free pass</h3>
-      <p class="csub">Entry and 15-item dinner included. One free pass per mobile number.</p>
+      <h3>Claim your FREE pass</h3>
+      <p class="csub">Thank you for your support! Enter your details to confirm your free pass (entry + 15-item dinner). One free pass per mobile number.</p>
       <label class="f"><span>Mobile number</span>
         <input type="tel" id="regMobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
         <div id="lookupState"></div><div id="whoChips"></div>
@@ -1090,7 +1115,7 @@
         <div class="err" id="emailErr"></div>
       </label>
       <div class="xtra">
-        <div><b>Need more tickets?</b><small>Your first pass is free. Each extra ticket is ₹499 (dinner included).</small></div>
+        <div><b>Need extra seats?</b><small>Your own pass is free. Each extra seat is ₹499 (dinner included). Tap + to add.</small></div>
         <div class="stepper" id="stepper"><button type="button" id="minus" aria-label="One fewer extra ticket">−</button><span id="qty">0</span><button type="button" id="plus" aria-label="One more extra ticket">+</button></div>
       </div>
       <p class="pay-sum" id="paySum"></p>
