@@ -296,7 +296,7 @@ module.exports = async function handler(req, res) {
       const utm = {};
       for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
       const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Free Pass', scheme_id: null, name, phone: mobile, email, amount: 0, seats: 1, participants: name, reference, status: 'free', page_source: 'donor', ...utm };
+      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Reserved Seat', scheme_id: null, name, phone: mobile, email, amount: 0, seats: 1, participants: name, reference, status: 'free', page_source: 'donor', ...utm };
       try { await insert(row); } catch (err) {
         console.error(`NY27 ${reference} free pass could not be saved:`, err.message);
         return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });

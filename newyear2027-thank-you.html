@@ -180,7 +180,7 @@
         if (data) {
           $('rows').hidden = false;
           $('seva').textContent      = data.seva || '';
-          $('amount').textContent    = data.status === 'free' ? 'Free' : '₹' + Number(data.amount).toLocaleString('en-IN');
+          $('amount').textContent    = data.status === 'free' ? 'Complimentary' : '₹' + Number(data.amount).toLocaleString('en-IN');
           $('reference').textContent = data.reference || ref;
           $('receiptRow').hidden     = !data.receipt_id;
           $('receipt').textContent   = data.receipt_id || '';
