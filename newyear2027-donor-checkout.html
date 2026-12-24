@@ -235,8 +235,20 @@
     if (S.found) {
       const first = (S.names && S.names[0] ? S.names[0].split(' ')[0] : '');
       $('hello').innerHTML = 'Hare Krishna' + (first ? ', <span>' + first.replace(/[<>&]/g, '') + '</span>' : '') + '!';
-      $('resCount').textContent = S.reserved;
-      $('resNote').textContent = (S.reserved === 1 ? 'entitled seat' : 'entitled seats') + ' · dinner prasadam included';
+      const wl = document.querySelector('.welcome small');
+      if (S.remaining <= 0) {
+        wl.textContent = 'Your entitled seats';
+        $('resCount').textContent = 'All ' + S.reserved + ' booked ✓';
+        $('resNote').textContent = 'Your entitled seats are fully booked. You can add more seats below at ' + inr(PRICE) + ' each.';
+      } else if (S.claimed > 0) {
+        wl.textContent = S.claimed + ' of ' + S.reserved + ' entitled seats booked';
+        $('resCount').textContent = S.remaining + ' left';
+        $('resNote').textContent = 'You can book your remaining ' + (S.remaining === 1 ? 'seat' : 'seats') + ' now, or add more at ' + inr(PRICE) + ' each.';
+      } else {
+        wl.textContent = 'You are entitled to';
+        $('resCount').textContent = S.reserved;
+        $('resNote').textContent = (S.reserved === 1 ? 'entitled seat' : 'entitled seats') + ' · dinner prasadam included';
+      }
       const chips = $('chips'); chips.replaceChildren();
       $('claimBox').style.display = S.remaining > 0 ? '' : 'none';
       $('doneMsg').style.display = 'none';
@@ -251,11 +263,11 @@
           : 'Seats you do not book now stay available on this mobile number. You can book them later.';
       } else {
         S.take = 0;
-        $('doneMsg').style.display = ''; $('doneMsg').textContent = 'All ' + S.reserved + ' of your entitled seats are already booked. You can add more seats below.';
+        $('doneMsg').style.display = 'none';
       }
     } else { S.take = 0; }
     $('addSub').textContent = inr(PRICE) + ' per seat · dinner prasadam included';
-    $('addTitle').textContent = S.found ? 'Bringing more family or friends?' : 'How many seats would you like?';
+    $('addTitle').textContent = S.found ? (S.remaining <= 0 ? 'Need more seats?' : 'Bringing more family or friends?') : 'How many seats would you like?';
     renderSum();
   }
   function renderSum() {
