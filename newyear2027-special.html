@@ -638,6 +638,18 @@
     .how-step h3 { color: #FFD700; font-size: 1.05rem; margin-bottom: 4px; }
     .how-step p { color: rgba(255,255,255,0.88); font-size: 0.95rem; line-height: 1.5; }
     .how-step.pay { border-style: dashed; }
+
+    /* Make FREE impossible to miss */
+    .hero .hero-eyebrow { background: linear-gradient(90deg,#FFD54A,#FF9A1F) !important; color: #1A0840 !important; border: 0 !important; font-weight: 800 !important; letter-spacing: .08em; animation: freePulse 1.8s ease-in-out infinite; }
+    .hero .hero-eyebrow, .hero .hero-eyebrow * { color: #1A0840 !important; -webkit-text-fill-color: #1A0840 !important; text-shadow: none !important; font-size: 0.92rem !important; }
+    @keyframes freePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,213,74,.6); } 50% { box-shadow: 0 0 0 10px rgba(255,213,74,0); } }
+    .hero .hero-sub b { color: #FFD84D; font-size: 1.12em; }
+    .hero .hero-from { display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .hero .hero-from b { font-size: 3rem !important; line-height: 1; color: #FFD84D !important; font-weight: 900; letter-spacing: .02em; text-shadow: 0 0 22px rgba(255,200,40,.75), 0 2px 8px rgba(0,0,0,.9); }
+    .how-step:first-child { border: 2px solid #FFD700; background: rgba(255,215,0,0.12); }
+    .how-step:first-child h3 { font-size: 1.3rem; }
+    .claim-sheet h3 { font-size: 1.6rem; }
+    .stat-free { display:inline-block; background: linear-gradient(90deg,#FFD54A,#FF9A1F); color:#1A0840; font-weight:900; border-radius:8px; padding:0 8px; }
     /* ── Claim pop-up ── */
     .claim-sheet [hidden] { display: none !important; }
     .claim-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(4,8,16,0.78); display: none; align-items: flex-end; justify-content: center; padding: 0; }
@@ -712,7 +724,7 @@
     <div class="wrap hero-inner">
       <div class="hero-text">
         <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
-        <span class="hero-eyebrow">A GIFT FOR OUR DONORS · 31 DEC 2026</span>
+        <span class="hero-eyebrow">🎁 YOUR FREE PASS IS WAITING</span>
         <h1 class="hero-title">
           Welcome 2027<br>
           <span>with Krishna</span>
@@ -745,7 +757,7 @@
       <h2 class="section-title">Your free pass, in 3 simple steps</h2>
       <p class="section-sub">As a thank-you for your support, one pass for the New Year celebration is on us.</p>
       <div class="how-grid">
-        <div class="how-step"><i>1</i><div><h3>Claim your FREE pass</h3><p>Tap the button and enter your mobile number, name and email. It takes less than a minute.</p></div></div>
+        <div class="how-step"><i>1</i><div><h3>Claim your <span class="stat-free">FREE</span> pass</h3><p>Tap the button and enter your mobile number, name and email. It takes less than a minute.</p></div></div>
         <div class="how-step"><i>2</i><div><h3>Your pass is confirmed</h3><p>You get a reference number straight away. Entry and the 15-item dinner are included. Nothing to pay.</p></div></div>
         <div class="how-step pay"><i>3</i><div><h3>Need extra seats? ₹499 each</h3><p>Bringing family or friends? Add extra seats in the same form and pay ₹499 per extra seat (dinner included). Your own pass stays free.</p></div></div>
       </div>
@@ -910,7 +922,7 @@
   </section>
 
   <div class="sticky-cta" id="stickyCta" aria-hidden="true">
-    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>31 Dec · 7 PM · FREE pass</span></div>
+    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>🎁 Your <b style="color:#1A0840;background:#FFD54A;border-radius:6px;padding:0 6px">FREE</b> pass is waiting</span></div>
     <a class="btn-gold" href="#claim" data-claim tabindex="-1">Claim Free Pass</a>
   </div>
 
@@ -1098,7 +1110,7 @@
   <div class="claim-ov" id="claimOv" role="dialog" aria-modal="true" aria-label="Claim your free pass">
     <div class="claim-sheet">
       <button class="claim-x" id="claimX" type="button" aria-label="Close">×</button>
-      <h3>Claim your FREE pass</h3>
+      <h3>Claim your <span class="stat-free">FREE</span> pass</h3>
       <p class="csub">Thank you for your support! Enter your details to confirm your free pass (entry + 15-item dinner). One free pass per mobile number.</p>
       <label class="f"><span>Mobile number</span>
         <input type="tel" id="regMobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
