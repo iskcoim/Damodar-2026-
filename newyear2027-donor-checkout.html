@@ -112,7 +112,7 @@
         <input type="tel" id="mobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
         <div class="err" id="mobileErr"></div>
       </label>
-      <button class="btn" id="n1" type="button">Check my seats</button>
+      <button class="btn" id="n1" type="button">Show my seats</button>
       <p class="note">Welcome 2027 with Krishna · 31 Dec · 7 PM to 1:15 AM · Kovai Chandra Open Ground</p>
     </section>
 
@@ -139,7 +139,7 @@
         </div>
       </div>
       <p class="sum" id="sum1"></p>
-      <button class="btn" id="n2" type="button">Continue</button>
+      <button class="btn" id="n2" type="button">Reserve my seats</button>
     </section>
 
     <!-- STEP 3: details -->
@@ -158,7 +158,7 @@
         <div class="err" id="emailErr"></div>
       </label>
       <details id="guests"><summary>Add guest names (optional, can be done later)</summary><div id="guestList"></div></details>
-      <button class="btn" id="n3" type="button">Review</button>
+      <button class="btn" id="n3" type="button">Book Now</button>
     </section>
 
     <!-- STEP 4: review -->
@@ -225,7 +225,7 @@
       renderSeats();
       show(2);
     } catch (e) { err('mobileErr', e.message); }
-    btn.disabled = false; btn.textContent = 'Check my seats';
+    btn.disabled = false; btn.textContent = 'Show my seats';
   });
 
   // ---------- STEP 2 ----------
@@ -321,7 +321,7 @@
     const spans = $('rev').querySelectorAll('.r');
     rows.forEach((r, i) => { spans[i].children[0].textContent = r[0]; spans[i].children[1].textContent = r[1]; });
     spans[rows.length].children[1].textContent = pay ? inr(pay) : 'Nothing to pay';
-    $('confirm').textContent = pay ? 'Confirm & pay ' + inr(pay) : 'Confirm ' + total + ' seat' + (total === 1 ? '' : 's');
+    $('confirm').textContent = pay ? 'Pay ' + inr(pay) + ' & book' : 'Book ' + total + ' seat' + (total === 1 ? '' : 's') + ' now';
     $('payNote').style.display = pay ? '' : 'none';
     hide('formErr');
   }
