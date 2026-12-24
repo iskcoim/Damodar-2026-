@@ -627,7 +627,7 @@
       .hero .hero-meta { margin-bottom: 10px !important; }
     }
 
-    /* One pass only (₹499): a single centred card */
+    /* One pass only (₹799): a single centred card */
     .s-tickets .ticket-grid { grid-template-columns: 1fr !important; max-width: 400px !important; margin-left: auto !important; margin-right: auto !important; }
 
 
@@ -648,7 +648,7 @@
     .hero .hero-from b { font-size: 3rem !important; line-height: 1; color: #FFD84D !important; font-weight: 900; letter-spacing: .02em; text-shadow: 0 0 22px rgba(255,200,40,.75), 0 2px 8px rgba(0,0,0,.9); }
     .how-step:first-child { border: 2px solid #FFD700; background: rgba(255,215,0,0.12); }
     .how-step:first-child h3 { font-size: 1.3rem; }
-    .claim-sheet h3 { font-size: 1.6rem; }
+    .claim-sheet h3 { font-size: 1.6rem; text-align: center; padding: 0 36px !important; }
     .stat-free { display:inline-block; background: linear-gradient(90deg,#FFD54A,#FF9A1F); color:#1A0840; font-weight:900; border-radius:8px; padding:0 8px; }
 
     /* Hero readability: a dark glass panel behind the text, larger and brighter copy */
@@ -668,6 +668,21 @@
       .hero .hero-from { flex-direction: column; align-items: center; gap: 2px; }
       .hero .hero-from .sh { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     }
+
+    .grand-rib { display: inline-block; margin: 6px auto 0; padding: 7px 26px; font-weight: 700; font-size: 0.95rem; white-space: nowrap; color: #fff; background: linear-gradient(90deg,#5b1d9b,#a31a5c); clip-path: polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%); letter-spacing: .01em; }
+    .hero .hero-text { text-align: center; }
+    .agenda { max-width: 760px; margin: 26px auto 0; padding: 18px 16px 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(233,196,106,0.4); border-radius: 16px; text-align: left; }
+    .agenda h3 { color: #E9C46A; font-size: 1.25rem; text-align: center; margin-bottom: 8px; }
+    .agenda ul { list-style: none; margin: 0; padding: 0; }
+    .agenda li { display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,0.1); align-items: baseline; }
+    .agenda li:first-child { border-top: 0; }
+    .agenda li b { flex: none; width: 86px; color: #E9C46A; font-weight: 800; font-size: 0.95rem; }
+    .agenda li span { color: #fff; font-size: 1rem; line-height: 1.4; }
+
+    .s-agenda { padding: 56px 0 44px; background: linear-gradient(180deg, #12082E, #060A1E); text-align: center; }
+    .agenda-list { list-style: none; max-width: 560px; margin: 24px auto 0; padding: 0 18px; display: grid; gap: 10px; text-align: left; }
+    .agenda-list li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(233,196,106,0.35); border-radius: 14px; font-size: 1.08rem; font-weight: 600; color: #fff; }
+    .agenda-list li span { flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgba(233,196,106,0.16); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
     /* ── Claim pop-up ── */
     .claim-sheet [hidden] { display: none !important; }
     .claim-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(4,8,16,0.78); display: none; align-items: flex-end; justify-content: center; padding: 0; }
@@ -746,6 +761,7 @@
           Welcome 2027<br>
           <span>with Krishna</span>
         </h1>
+        <div class="grand-rib">A Grand New Year Celebration</div>
         <p class="hero-sub"><span class="lg"><b>A Special Invitation</b> Dear Well Wisher, as a token of our gratitude for your valuable support, special seats have been reserved for you and your family. Dinner prasadam included.</span><span class="sh"><b>A Special Invitation</b> Dear Well Wisher, special seats are reserved for you and your family.</span></p>
         <div class="hero-meta">
           <div class="hero-meta-row">
@@ -758,7 +774,7 @@
           </div>
         </div>
         <div class="hero-cta">
-          <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
+          <a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
         </div>
       </div>
     </div>
@@ -766,68 +782,50 @@
 
   <!-- WHAT'S IN THE EVENING -->
 
-  <!-- HOW IT WORKS -->
-  <section class="how" id="how">
+  <!-- EVENT AGENDA -->
+  <section class="s-agenda" id="agenda">
     <div class="wrap">
-      <p class="section-eye">Hare Krishna!</p>
-      <h2 class="section-title">A Special Invitation to You and Your Family</h2>
-      <p class="section-sub">Your valuable support and continued association have been an important part of ISKCON Coimbatore's journey. As we welcome the New Year, we would be delighted to celebrate with you and your family. As a token of our gratitude, we have reserved special seats for you at Welcome 2027 with Krishna.</p>
-      <div class="how-grid">
-        <div class="how-step"><i>1</i><div><h3>Confirm your reserved seat</h3><p>Tap the button and enter your mobile number, name and email. It takes less than a minute.</p></div></div>
-        <div class="how-step"><i>2</i><div><h3>Registration confirmed</h3><p>You get a booking reference straight away. Entry and the 15-item dinner prasadam are included. Nothing to pay.</p></div></div>
-        <div class="how-step pay"><i>3</i><div><h3>Bringing more family members?</h3><p>We would be happy to welcome them too! Reserve additional seats in the same form at ₹499 per person, dinner prasadam included. Your own reserved seat is on us.</p></div></div>
-      </div>
-      <p class="section-sub" style="margin-top:22px">With gratitude and best wishes,<br><b style="color:#FFD700">ISKCON Coimbatore</b></p>
-      <div class="sec-cta"><a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
-      <p class="sec-cta-line">One reserved seat per mobile number.</p></div>
+      <p class="section-eye">What to Expect</p>
+      <h2 class="section-title">Event Agenda</h2>
+      <p class="section-sub">Devotion, joy and new beginnings with Krishna.</p>
+      <ul class="agenda-list">
+        <li><span>🎶</span>Live Kirtan and Bhajan Jamming</li>
+        <li><span>🎤</span>Special Spiritual Talk</li>
+        <li><span>💃</span>Cultural Performances and Drama</li>
+        <li><span>🎯</span>Fun Games for the whole family</li>
+        <li><span>🔥</span>Campfire</li>
+        <li><span>🍽️</span>15-item Dinner Prasadam</li>
+        <li><span>🎆</span>Countdown to 2027 with Krishna</li>
+      </ul>
+      <div class="sec-cta"><a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a></div>
     </div>
   </section>
 
-  <section class="s-included fx" data-bokeh="12">
-    <div class="wrap">
-      <p class="section-eye">All in One Evening</p>
-      <h2 class="section-title">What Awaits You</h2>
-      <p class="section-sub">Over six hours of devotion and joy, from 7 PM until we welcome 2027 together.</p>
-      <div class="inc-grid">
-        <div class="inc"><span>🎶</span><h3>Kirtan</h3><p>Sing, chant and dance to live music</p></div>
-        <div class="inc"><span>🎤</span><h3>Spiritual Talks</h3><p>Inspiring wisdom to start the year right</p></div>
-        <div class="inc"><span>🔥</span><h3>Campfire</h3><p>Songs and stories around the fire</p></div>
-        <div class="inc"><span>🎯</span><h3>Games</h3><p>Fun for children, youth and families</p></div>
-        <div class="inc"><span>💃</span><h3>Cultural Performances</h3><p>Dance, drama and devotional shows</p></div>
-        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>A full dinner prasadam, included in your pass</p></div>
-        <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
-      </div>
-      <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
-        <p class="sec-cta-line">Kirtan, talks, campfire, games and dinner. Save your seat for the evening.</p>
-      </div>
-    </div>
-  </section>
 
   <!-- TICKETS -->
   <section class="s-tickets fx" id="tickets" data-garland data-bokeh="12">
     <div class="wrap">
       <p class="section-eye">Your Reserved Seats</p>
       <h2 class="section-title">Confirm your seats for Welcome 2027 with Krishna</h2>
-      <p class="section-sub">Your first seat is reserved with our compliments and includes entry to the full celebration and dinner prasadam. Everyone aged 5 and above needs a seat. Additional seats for family and friends are ₹499 each.</p>
+      <p class="section-sub">Your first seat is reserved with our compliments and includes entry to the full celebration and dinner prasadam. Everyone aged 5 and above needs a seat. Additional seats for family and friends are ₹799 each.</p>
       <p class="pass-when">📅 Thursday, 31 December 2026 · 7:00 PM – 1:15 AM<br>📍 Kovai Chandra Open Ground, ISKCON Coimbatore</p>
       <p class="full-house">Celebrate the arrival of 2027 with Krishna! Claim your pass early.</p>
       <div class="ticket-grid">
-        <a href="#claim" data-claim aria-label="Confirm your reserved seat" class="ticket-card">
+        <a href="/newyear2027/donor/donor-checkout" aria-label="Confirm your reserved seat" class="ticket-card">
           <div class="ticket-emoji">🎟️</div>
           <div class="ticket-name">Special Seat</div>
           <div class="ticket-price-row"><span class="ticket-price" style="font-size:1.6rem">Reserved for you</span></div>
           <ul class="pass-points">
             <li class="yes">Entry to the full celebration</li>
             <li class="yes">15-item dinner included</li>
-            <li class="yes">Additional seats ₹499 each</li>
+            <li class="yes">Additional seats ₹799 each</li>
           </ul>
           <span class="card-book">Confirm my seat →</span>
         </a>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
-        <p class="sec-cta-line">One reserved seat per mobile number. Additional seats ₹499 each.</p>
+        <a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
+        <p class="sec-cta-line">One reserved seat per mobile number. Additional seats ₹799 each.</p>
       </div>
     </div>
   </section>
@@ -846,7 +844,7 @@
         <figure class="wide"><img src="/newyear/bhajan-celebration.webp" alt="A crowd celebrating together under purple lights" loading="lazy"><figcaption>Celebrating together</figcaption></figure>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
+        <a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
         <p class="sec-cta-line">Be part of the kirtan under the stars this year.</p>
       </div>
     </div>
@@ -864,7 +862,7 @@
         <span class="ly-label">Watch the video on Instagram ↗</span>
       </a>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
+        <a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
         <p class="sec-cta-line">Last year was packed. Book early for 2027!</p>
       </div>
     </div>
@@ -883,7 +881,7 @@
         <figure class="wide"><img src="/newyear/night-drone-campus.webp" alt="Drone view of the campus at dusk" loading="lazy"><figcaption>The campus at dusk</figcaption></figure>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
+        <a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
         <p class="sec-cta-line">Celebrate the New Year at the temple with your family.</p>
       </div>
     </div>
@@ -919,7 +917,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div class="detail-val">Required for all aged 5 &amp; above<br>1st seat reserved · additional ₹499 each</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>1st seat reserved · additional ₹799 each</div>
             </div>
           </div>
           <div class="detail-item">
@@ -932,7 +930,7 @@
         </div>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
+        <a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
         <p class="sec-cta-line">Seats are limited. Confirm your seats today.</p>
       </div>
     </div>
@@ -940,7 +938,7 @@
 
   <div class="sticky-cta" id="stickyCta" aria-hidden="true">
     <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>Special seats reserved for you</span></div>
-    <a class="btn-gold" href="#claim" data-claim tabindex="-1">Confirm Seats</a>
+    <a class="btn-gold" href="/newyear2027/donor/donor-checkout" tabindex="-1">Confirm Seats</a>
   </div>
 
   <!-- FAQ -->
@@ -951,16 +949,34 @@
       <div class="faq-list">
         <details class="faq-item"><summary>Is there any charge for my reserved seat?</summary><p>No. Your first seat is reserved with our compliments and includes entry and dinner prasadam. You only pay for additional seats for others.</p></details>
         <details class="faq-item"><summary>How many seats are reserved for me?</summary><p>One seat per mobile number.</p></details>
-        <details class="faq-item"><summary>How much are additional seats?</summary><p>₹499 each, with dinner included. Add them in the claim form and pay once.</p></details>
+        <details class="faq-item"><summary>How much are additional seats?</summary><p>₹799 each, with dinner included. Add them in the claim form and pay once.</p></details>
         <details class="faq-item"><summary>Who needs to register?</summary><p>Registration is mandatory for every participant aged 5 years and above.</p></details>
         <details class="faq-item"><summary>When is my seat confirmed?</summary><p>Your reserved seat is confirmed as soon as you submit the form. Additional seats are confirmed after successful payment.</p></details>
         <details class="faq-item"><summary>What should I bring to the event?</summary><p>Please show your reference number or registered mobile number at the entrance.</p></details>
       </div>
       <div class="sec-cta">
-        <a class="btn-gold btn-register" href="#claim" data-claim>Confirm My Seats</a>
+        <a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
       </div>
     </div>
   </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="wrap">
+      <p class="section-eye">Hare Krishna!</p>
+      <h2 class="section-title">A Special Invitation to You and Your Family</h2>
+      <p class="section-sub">Your valuable support and continued association have been an important part of ISKCON Coimbatore's journey. As we welcome the New Year, we would be delighted to celebrate with you and your family. As a token of our gratitude, we have reserved special seats for you at Welcome 2027 with Krishna.</p>
+      <div class="how-grid">
+        <div class="how-step"><i>1</i><div><h3>Confirm your reserved seat</h3></div></div>
+        <div class="how-step"><i>2</i><div><h3>Registration confirmed</h3><p>You get a booking reference straight away. Entry and the 15-item dinner prasadam are included. Nothing to pay.</p></div></div>
+        <div class="how-step pay"><i>3</i><div><h3>Bringing more family members?</h3><p>We would be happy to welcome them too! Reserve additional seats in the same form at ₹799 per person, dinner prasadam included. Your own reserved seat is on us.</p></div></div>
+      </div>
+      <p class="section-sub" style="margin-top:22px">With gratitude and best wishes,<br><b style="color:#FFD700">ISKCON Coimbatore</b></p>
+      <div class="sec-cta"><a class="btn-gold btn-register" href="/newyear2027/donor/donor-checkout">Confirm My Seats</a>
+      <p class="sec-cta-line">One reserved seat per mobile number.</p></div>
+    </div>
+  </section>
+
 
   <footer>
     <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
@@ -1127,8 +1143,7 @@
   <div class="claim-ov" id="claimOv" role="dialog" aria-modal="true" aria-label="Confirm your reserved seat">
     <div class="claim-sheet">
       <button class="claim-x" id="claimX" type="button" aria-label="Close">×</button>
-      <h3>Confirm your reserved seat</h3>
-      <p class="csub">Thank you for your valuable support! As a token of our gratitude, a special seat is reserved for you and your family. Confirm your seat (entry + dinner prasadam) with your details. One reserved seat per mobile number.</p>
+      <h3>Book your spot</h3>
       <label class="f"><span>Mobile number</span>
         <input type="tel" id="regMobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
         <div id="lookupState"></div><div id="whoChips"></div>
@@ -1144,7 +1159,7 @@
         <div class="err" id="emailErr"></div>
       </label>
       <div class="xtra">
-        <div><b>Bringing more family members?</b><small>We would be happy to welcome them too! Additional seats are ₹499 per person, dinner included. Tap + to add.</small></div>
+        <div><b>Bringing more family members?</b><small>We would be happy to welcome them too! Additional seats are ₹799 per person, dinner included. Tap + to add.</small></div>
         <div class="stepper" id="stepper"><button type="button" id="minus" aria-label="One fewer extra ticket">−</button><span id="qty">0</span><button type="button" id="plus" aria-label="One more extra ticket">+</button></div>
       </div>
       <p class="pay-sum" id="paySum"></p>
@@ -1158,7 +1173,7 @@
 
 (function () {
   'use strict';
-  const PRICE = 499, TICKET = 'nyd';
+  const PRICE = 799, TICKET = 'nyp';
   const $ = (id) => document.getElementById(id);
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
   let extra = 0, useSavedEmail = false, firedLead = false, firedIC = false;
@@ -1273,7 +1288,7 @@
         return;
       }
       // 2. Extra tickets: the normal paid booking, same as the tickets page
-      if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * extra, currency: 'INR', num_items: extra, content_name: 'New Year 2027 Standard' }); } catch (_) {} }
+      if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * extra, currency: 'INR', num_items: extra, content_name: 'New Year 2027 Special Seating' }); } catch (_) {} }
       const loaded = await loadRazorpay();
       const data = await post({ ...who, ticket: TICKET, seats: extra, participants: [name], pageSource: 'donor' });
       try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}

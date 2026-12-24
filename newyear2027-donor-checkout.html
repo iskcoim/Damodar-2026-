@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Book your spot · Welcome 2027 with Krishna | ISKCON Coimbatore</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Meta Pixel (ISKCON dataset) -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '129427133454332');
+    fbq('track', 'PageView');
+  </script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{-webkit-text-size-adjust:100%}
+    body{font-family:'Poppins',system-ui,sans-serif;color:#fff;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#2a1260 0%,#140a2e 55%,#0b0620 100%);padding:0 0 40px}
+    .wrap{max-width:480px;margin:0 auto;padding:0 18px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px;min-height:64px}
+    header img{height:40px}
+    .back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(233,196,106,.4);color:#F1D58A;font:600 .92rem 'Poppins';padding:9px 14px;border-radius:999px;cursor:pointer;text-decoration:none}
+    .back:active{transform:scale(.97)}
+    .brand{font-weight:700;font-size:.95rem;color:#E9C46A}
+    .prog{margin:10px 0 4px}
+    .prog-top{display:flex;justify-content:space-between;font-size:.8rem;color:#CDBFE8;font-weight:600;margin-bottom:8px}
+    .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+    .bar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#E9C46A,#FF9A1F);border-radius:6px;transition:width .35s ease}
+    .card{margin-top:18px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));border:1px solid rgba(233,196,106,.35);border-radius:22px;padding:22px 18px 22px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+    .step{display:none;animation:in .3s ease}
+    .step.on{display:block}
+    @keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+    h1{font-size:1.55rem;font-weight:800;line-height:1.2;color:#fff}
+    h1 span{color:#E9C46A}
+    .lead{margin-top:8px;font-size:.98rem;line-height:1.55;color:#DCD0F2}
+    label.f{display:block;margin-top:18px}
+    label.f>span{display:block;font-size:.85rem;font-weight:700;color:#F1D58A;margin-bottom:7px}
+    input[type=tel],input[type=text],input[type=email]{width:100%;padding:15px 14px;font:500 1.05rem 'Poppins';border:1.5px solid rgba(233,196,106,.45);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;outline:none}
+    input::placeholder{color:rgba(255,255,255,.4)}
+    input:focus{border-color:#E9C46A;box-shadow:0 0 0 3px rgba(233,196,106,.2)}
+    .err{display:none;margin-top:8px;color:#FFA797;font-size:.86rem;line-height:1.4}
+    .note{margin-top:12px;font-size:.84rem;color:#B9A9D8;line-height:1.5}
+    .btn{width:100%;margin-top:22px;padding:16px;border:0;border-radius:999px;background:linear-gradient(180deg,#F1D58A,#D9A93A);color:#2a0b45;font:800 1.05rem 'Poppins';cursor:pointer;box-shadow:0 8px 24px rgba(217,169,58,.3)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn:active:not(:disabled){transform:scale(.99)}
+    .welcome{margin-top:14px;padding:16px;border-radius:16px;background:rgba(233,196,106,.12);border:1px solid rgba(233,196,106,.5);text-align:center}
+    .welcome small{display:block;color:#F1D58A;font-weight:600;font-size:.85rem}
+    .welcome b{display:block;font-size:2.4rem;font-weight:800;color:#E9C46A;line-height:1.1;margin:2px 0}
+    .welcome span{font-size:.95rem;color:#fff}
+    .sec{margin-top:20px;font-size:.92rem;font-weight:700;color:#F1D58A}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .chip{min-width:62px;padding:13px 0;text-align:center;border-radius:14px;border:2px solid rgba(233,196,106,.45);background:rgba(255,255,255,.06);color:#fff;font:800 1.2rem 'Poppins';cursor:pointer;flex:1}
+    .chip.on{background:linear-gradient(180deg,#F1D58A,#D9A93A);color:#2a0b45;border-color:#F1D58A}
+    .hint{margin-top:8px;font-size:.82rem;color:#B9A9D8;line-height:1.45}
+    .addbox{margin-top:20px;padding:14px;border:1.5px dashed rgba(233,196,106,.55);border-radius:16px;background:rgba(233,196,106,.06)}
+    .addrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .addrow b{display:block;font-size:.98rem}
+    .addrow small{display:block;color:#CDBFE8;font-size:.8rem;margin-top:2px;line-height:1.35}
+    .stepper{display:flex;flex:none;align-items:center;border:1.5px solid #E9C46A;border-radius:12px;overflow:hidden}
+    .stepper button{width:40px;height:42px;border:0;background:transparent;color:#E9C46A;font-size:1.3rem;font-weight:800;cursor:pointer}
+    .stepper button:disabled{color:rgba(255,255,255,.28)}
+    .stepper span{min-width:34px;text-align:center;font-weight:800;font-size:1.05rem}
+    .sum{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);font-size:.92rem;line-height:1.55}
+    .sum b{color:#E9C46A}
+    .saved{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;border:1.5px solid rgba(233,196,106,.45);border-radius:14px;font-size:.95rem}
+    .saved small{color:#B9A9D8}
+    .linkb{border:0;background:none;color:#E9C46A;font:700 .88rem 'Poppins';cursor:pointer}
+    .chipbtn{display:inline-block;margin:8px 8px 0 0;padding:7px 13px;border-radius:999px;border:1px solid #E9C46A;background:rgba(233,196,106,.12);color:#F1D58A;font:600 .85rem 'Poppins';cursor:pointer}
+    .found{margin-top:8px;font-size:.86rem;color:#8CF0B0;font-weight:600}
+    .guest{margin-top:10px}
+    details{margin-top:18px}
+    summary{cursor:pointer;color:#F1D58A;font-weight:700;font-size:.92rem}
+    details .f{margin-top:12px}
+    .rev{margin-top:16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+    .rev .r{display:flex;justify-content:space-between;gap:12px;padding:13px 14px;border-top:1px solid rgba(255,255,255,.1);font-size:.93rem}
+    .rev .r:first-child{border-top:0}
+    .rev .r span:first-child{color:#B9A9D8;flex:none}
+    .rev .r span:last-child{text-align:right;font-weight:600;word-break:break-word}
+    .rev .tot{background:rgba(233,196,106,.14);font-size:1.02rem}
+    .rev .tot span:last-child{color:#E9C46A;font-weight:800}
+    .form-err{display:none;margin-top:14px;padding:12px;border-radius:12px;background:rgba(255,90,70,.16);color:#FFB4A8;font-size:.9rem;line-height:1.45}
+    .hp{position:absolute;left:-9999px;opacity:0;height:0}
+    .nf{margin-top:14px;padding:16px;border-radius:16px;background:rgba(255,255,255,.07);line-height:1.55;font-size:.95rem}
+    .help{margin-top:22px;text-align:center;font-size:.85rem;color:#B9A9D8}
+    .help a{color:#E9C46A;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" id="back" href="/newyear2027/donor" aria-label="Go back">&#8592; Back</a>
+    <img src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" onerror="this.src='/logo.jpg'">
+  </header>
+  <div class="prog">
+    <div class="prog-top"><span id="stepLbl">Step 1 of 4</span><span id="stepName">Your mobile number</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <div class="card">
+    <!-- STEP 1: mobile -->
+    <section class="step on" id="s1">
+      <h1>Book your <span>spot</span></h1>
+      <p class="lead">Enter the mobile number linked with your support to ISKCON Coimbatore. We will show the seats reserved for you.</p>
+      <label class="f"><span>Mobile number</span>
+        <input type="tel" id="mobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
+        <div class="err" id="mobileErr"></div>
+      </label>
+      <button class="btn" id="n1" type="button">Check my seats</button>
+      <p class="note">Welcome 2027 with Krishna · 31 Dec · 7 PM to 1:15 AM · Kovai Chandra Open Ground</p>
+    </section>
+
+    <!-- STEP 2: seats -->
+    <section class="step" id="s2">
+      <div id="foundBox">
+        <h1 id="hello">Hare Krishna!</h1>
+        <div class="welcome"><small>Seats reserved for you and your family</small><b id="resCount">3</b><span id="resNote">Dinner prasadam included</span></div>
+        <div id="claimBox">
+          <p class="sec">How many reserved seats would you like to confirm?</p>
+          <div class="chips" id="chips"></div>
+          <p class="hint" id="chipHint">Seats you do not confirm now stay reserved for this mobile number. You can confirm them later.</p>
+        </div>
+        <p class="hint" id="doneMsg" style="display:none;margin-top:14px"></p>
+      </div>
+      <div id="nfBox" style="display:none">
+        <h1>No reserved seats found</h1>
+        <div class="nf">We could not find reserved seats for this mobile number. Please check the number, or call / WhatsApp us on <a href="tel:+919042216108" style="color:#E9C46A">+91 90422 16108</a>. You can still book seats below at ₹799 each.</div>
+      </div>
+      <div class="addbox">
+        <div class="addrow">
+          <div><b id="addTitle">Need additional seats?</b><small>₹799 per seat · dinner prasadam included</small></div>
+          <div class="stepper"><button type="button" id="minus" aria-label="One fewer additional seat">−</button><span id="qty">0</span><button type="button" id="plus" aria-label="One more additional seat">+</button></div>
+        </div>
+      </div>
+      <p class="sum" id="sum1"></p>
+      <button class="btn" id="n2" type="button">Continue</button>
+    </section>
+
+    <!-- STEP 3: details -->
+    <section class="step" id="s3">
+      <h1>Your <span>details</span></h1>
+      <p class="lead">So we can send your confirmation and keep your seats safe.</p>
+      <label class="f"><span>Full name</span>
+        <input type="text" id="name" autocomplete="name" placeholder="Your full name" maxlength="120">
+        <div id="whoChips"></div>
+        <div class="found" id="foundName" style="display:none"></div>
+        <div class="err" id="nameErr"></div>
+      </label>
+      <label class="f"><span>Email *</span>
+        <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="your@email.com">
+        <div class="saved" id="savedEmail" hidden><span>✉️ <b id="savedEmailText"></b> <small>(from our records)</small></span><button type="button" class="linkb" id="changeEmail">Change</button></div>
+        <div class="err" id="emailErr"></div>
+      </label>
+      <details id="guests"><summary>Add guest names (optional, can be done later)</summary><div id="guestList"></div></details>
+      <button class="btn" id="n3" type="button">Review</button>
+    </section>
+
+    <!-- STEP 4: review -->
+    <section class="step" id="s4">
+      <h1>Review &amp; <span>confirm</span></h1>
+      <div class="rev" id="rev"></div>
+      <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="form-err" id="formErr"></p>
+      <button class="btn" id="confirm" type="button">Confirm</button>
+      <p class="note" id="payNote" style="display:none">Additional seats are paid securely by Razorpay (UPI, card, net banking).</p>
+    </section>
+  </div>
+  <p class="help">Need help? Call or WhatsApp <a href="tel:+919042216108">+91 90422 16108</a></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const PRICE = 799, TICKET = 'nyp';
+  const $ = (id) => document.getElementById(id);
+  const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+  const NAMES = ['Your mobile number', 'Your seats', 'Your details', 'Review and confirm'];
+  const S = { step: 1, mobile: '', reserved: 0, claimed: 0, remaining: 0, found: false, take: 0, extra: 0, useSaved: false, known: {} };
+  let firedIC = false;
+
+  function show(n) {
+    S.step = n;
+    document.querySelectorAll('.step').forEach((el, i) => el.classList.toggle('on', i === n - 1));
+    $('stepLbl').textContent = 'Step ' + n + ' of 4';
+    $('stepName').textContent = NAMES[n - 1];
+    $('barFill').style.width = (n * 25) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (n === 4) renderReview();
+  }
+  // Back: one step at a time; from step 1 it returns to the invitation page
+  $('back').addEventListener('click', (e) => { if (S.step > 1) { e.preventDefault(); show(S.step - 1); } });
+  history.replaceState({ s: 1 }, '');
+
+  function err(id, msg) { const e = $(id); e.textContent = msg; e.style.display = 'block'; }
+  const hide = (...ids) => ids.forEach((i) => { $(i).style.display = 'none'; });
+  const post = async (payload) => {
+    const res = await fetch('/api/newyear2027', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+    return data;
+  };
+
+  // ---------- STEP 1 ----------
+  $('mobile').addEventListener('input', () => { $('mobile').value = $('mobile').value.replace(/\D/g, '').slice(0, 10); hide('mobileErr'); });
+  $('mobile').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('n1').click(); });
+  $('n1').addEventListener('click', async () => {
+    const m = $('mobile').value.trim();
+    if (!/^[6-9]\d{9}$/.test(m)) return err('mobileErr', 'Please enter a valid 10-digit mobile number.');
+    const btn = $('n1'); btn.disabled = true; btn.textContent = 'Checking…';
+    try {
+      const [ent, who] = await Promise.all([
+        post({ kind: 'entitlement', phone: m }),
+        post({ kind: 'lookup', phone: m }).catch(() => ({ names: [], emails: [] })),
+      ]);
+      S.mobile = m; S.found = !!ent.found; S.reserved = ent.seats || 0; S.claimed = ent.claimed || 0; S.remaining = ent.remaining || 0;
+      S.take = S.remaining; S.extra = 0;
+      S.known = {}; (who.names || []).forEach((n, i) => { if (who.emails && who.emails[i]) S.known[n] = who.emails[i]; });
+      S.names = who.names || [];
+      renderSeats();
+      show(2);
+    } catch (e) { err('mobileErr', e.message); }
+    btn.disabled = false; btn.textContent = 'Check my seats';
+  });
+
+  // ---------- STEP 2 ----------
+  function renderSeats() {
+    $('foundBox').style.display = S.found ? '' : 'none';
+    $('nfBox').style.display = S.found ? 'none' : '';
+    if (S.found) {
+      const first = (S.names && S.names[0] ? S.names[0].split(' ')[0] : '');
+      $('hello').innerHTML = 'Hare Krishna' + (first ? ', <span>' + first.replace(/[<>&]/g, '') + '</span>' : '') + '!';
+      $('resCount').textContent = S.reserved;
+      $('resNote').textContent = 'Dinner prasadam included';
+      const chips = $('chips'); chips.replaceChildren();
+      $('claimBox').style.display = S.remaining > 0 ? '' : 'none';
+      $('doneMsg').style.display = 'none';
+      if (S.remaining > 0) {
+        for (let i = 1; i <= S.remaining; i++) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (i === S.take ? ' on' : ''); b.textContent = i;
+          b.addEventListener('click', () => { S.take = i; renderSeats(); renderSum(); });
+          chips.append(b);
+        }
+        $('chipHint').textContent = S.claimed > 0
+          ? S.claimed + ' of ' + S.reserved + ' already confirmed. Seats you do not confirm now stay reserved for this number.'
+          : 'Seats you do not confirm now stay reserved for this mobile number. You can confirm them later.';
+      } else {
+        S.take = 0;
+        $('doneMsg').style.display = ''; $('doneMsg').textContent = 'All ' + S.reserved + ' of your reserved seats are already confirmed. You can add more seats below.';
+      }
+    } else { S.take = 0; }
+    $('addTitle').textContent = S.found ? 'Bringing more family or friends?' : 'How many seats would you like?';
+    renderSum();
+  }
+  function renderSum() {
+    $('qty').textContent = S.extra;
+    $('minus').disabled = S.extra <= 0; $('plus').disabled = S.extra >= 9;
+    const pay = S.extra * PRICE, parts = [];
+    if (S.take > 0) parts.push('<b>' + S.take + ' reserved seat' + (S.take === 1 ? '' : 's') + '</b>');
+    if (S.extra > 0) parts.push('<b>' + S.extra + ' additional seat' + (S.extra === 1 ? '' : 's') + '</b> × ' + inr(PRICE) + ' = <b>' + inr(pay) + '</b>');
+    $('sum1').innerHTML = parts.length ? parts.join(' + ') + (pay ? ' to pay' : ' · nothing to pay') : 'Choose at least one seat to continue.';
+    $('n2').disabled = S.take + S.extra < 1;
+  }
+  $('minus').addEventListener('click', () => { if (S.extra > 0) { S.extra--; renderSum(); } });
+  $('plus').addEventListener('click', () => { if (S.extra < 9) { S.extra++; renderSum(); } });
+  $('n2').addEventListener('click', () => { prepDetails(); show(3); });
+
+  // ---------- STEP 3 ----------
+  function prepDetails() {
+    const total = S.take + S.extra;
+    const list = $('guestList'); list.replaceChildren();
+    for (let i = 2; i <= Math.min(total, 10); i++) {
+      const l = document.createElement('label'); l.className = 'f';
+      l.innerHTML = '<span>Guest ' + (i - 1) + ' name</span><input type="text" class="gname" maxlength="80" placeholder="Name (optional)">';
+      list.append(l);
+    }
+    $('guests').style.display = total > 1 ? '' : 'none';
+    const nm = $('name');
+    if (!nm.value && S.names && S.names.length) {
+      nm.value = S.names[0]; $('foundName').style.display = 'block'; $('foundName').textContent = 'Welcome back! Details filled from our records.';
+      showSaved(S.names[0]);
+      const chips = $('whoChips'); chips.replaceChildren();
+      if (S.names.length > 1) S.names.forEach((n) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = n;
+        b.addEventListener('click', () => { nm.value = n; showSaved(n); }); chips.append(b);
+      });
+    }
+  }
+  function showSaved(n) {
+    const masked = S.known[n];
+    if (masked && (!$('email').value || S.useSaved)) { S.useSaved = true; $('email').value = ''; $('email').hidden = true; $('savedEmailText').textContent = masked; $('savedEmail').hidden = false; }
+    else if (!masked && S.useSaved) clearSaved(false);
+  }
+  function clearSaved(focus) { S.useSaved = false; $('savedEmail').hidden = true; $('email').hidden = false; if (focus) $('email').focus(); }
+  $('changeEmail').addEventListener('click', () => clearSaved(true));
+  $('name').addEventListener('input', () => { hide('nameErr'); const t = $('name').value.trim(); if (S.known[t]) showSaved(t); else if (S.useSaved) clearSaved(false); });
+  $('n3').addEventListener('click', () => {
+    hide('nameErr', 'emailErr');
+    const name = $('name').value.trim().replace(/\s+/g, ' '), email = $('email').value.trim();
+    let ok = true;
+    if (name.length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
+    if (!S.useSaved && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
+    if (ok) show(4);
+  });
+
+  // ---------- STEP 4 ----------
+  function renderReview() {
+    const pay = S.extra * PRICE, total = S.take + S.extra;
+    const rows = [['Mobile', S.mobile], ['Name', $('name').value.trim()], ['Email', S.useSaved ? $('savedEmailText').textContent : $('email').value.trim()]];
+    if (S.take) rows.push(['Reserved seats', String(S.take)]);
+    if (S.extra) rows.push(['Additional seats', S.extra + ' × ' + inr(PRICE)]);
+    rows.push(['Total seats', String(total)]);
+    const html = rows.map((r) => '<div class="r"><span></span><span></span></div>').join('') + '<div class="r tot"><span>To pay</span><span></span></div>';
+    $('rev').innerHTML = html;
+    const spans = $('rev').querySelectorAll('.r');
+    rows.forEach((r, i) => { spans[i].children[0].textContent = r[0]; spans[i].children[1].textContent = r[1]; });
+    spans[rows.length].children[1].textContent = pay ? inr(pay) : 'Nothing to pay';
+    $('confirm').textContent = pay ? 'Confirm & pay ' + inr(pay) : 'Confirm ' + total + ' seat' + (total === 1 ? '' : 's');
+    $('payNote').style.display = pay ? '' : 'none';
+    hide('formErr');
+  }
+
+  function loadRazorpay() {
+    return new Promise((res) => {
+      if (window.Razorpay) return res(true);
+      const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      sc.onload = () => res(true); sc.onerror = () => res(false); document.body.appendChild(sc);
+    });
+  }
+  $('confirm').addEventListener('click', async () => {
+    if ($('hp').value) return;
+    const btn = $('confirm'); const label = btn.textContent; btn.disabled = true; btn.textContent = 'Please wait…'; hide('formErr');
+    const name = $('name').value.trim();
+    const guests = [...document.querySelectorAll('.gname')].map((i) => i.value.trim());
+    let utm = null; try { const u = JSON.parse(localStorage.getItem('ny27Utm') || 'null'); if (u && Date.now() - (u.t || 0) < 30 * 24 * 3600 * 1000) utm = u; } catch (_) {}
+    const who = { name, phone: S.mobile, email: S.useSaved ? '' : $('email').value.trim(), useSavedEmail: S.useSaved, utm, website: '' };
+    try {
+      let ref = null;
+      if (S.take > 0 && !S.claimedNow) {
+        const r = await post({ ...who, kind: 'claim', seats: S.take, participants: [name, ...guests.slice(0, Math.max(0, S.take - 1))] });
+        ref = r.reference; S.claimedNow = r.reference;
+        try { if (window.fbq) fbq('track', 'Lead', { content_name: 'New Year 2027 Donor Seat' }, { eventID: String(ref) }); } catch (_) {}
+      } else if (S.claimedNow) ref = S.claimedNow;
+      if (S.extra === 0) {
+        try { localStorage.setItem('ny27Pending', JSON.stringify({ ref, t: Date.now() })); } catch (_) {}
+        location.href = '/newyear2027/thankyou?ref=' + encodeURIComponent(ref);
+        return;
+      }
+      if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * S.extra, currency: 'INR', num_items: S.extra, content_name: 'New Year 2027 Special Seating' }); } catch (_) {} }
+      const loaded = await loadRazorpay();
+      const extraNames = guests.slice(Math.max(0, S.take - 1));
+      const data = await post({ ...who, ticket: TICKET, seats: S.extra, participants: S.take ? extraNames : [name, ...extraNames], pageSource: 'donor' });
+      try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
+      if (data.checkout && data.checkout.url && !data.checkout.key_id) { location.href = data.checkout.url; }
+      else if (data.checkout && loaded && window.Razorpay) {
+        const { key_id, ...rest } = data.checkout;
+        new window.Razorpay({ ...rest, key: key_id, theme: { color: '#D9A93A' },
+          modal: { ondismiss: () => { btn.disabled = false; btn.textContent = label; err('formErr', (S.take ? 'Your reserved seats are saved. ' : '') + "Payment for the additional seats didn't go through. Tap the button to try again. If your UPI app didn't open, open this page in Chrome or Safari."); } } }).open();
+      } else {
+        btn.disabled = false; btn.textContent = label;
+        err('formErr', 'Online payment could not start right now, and nothing was charged.' + (S.take ? ' Your reserved seats are saved.' : '') + ' Please try again in a while, or call / WhatsApp +91 90422 16108.');
+      }
+    } catch (e) {
+      if (S.useSaved && /email/i.test(e.message || '')) { clearSaved(true); show(3); err('emailErr', 'Please enter your email address.'); }
+      else err('formErr', e.message || 'Something went wrong. Please try again.');
+      btn.disabled = false; btn.textContent = label;
+    }
+  });
+})();
+</script>
+</body>
+</html>

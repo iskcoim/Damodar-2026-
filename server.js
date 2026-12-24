@@ -227,6 +227,9 @@ app.get('/newyear2027', (req, res) => {
   if (req.query.v === 'special') return res.redirect(302, '/newyear2027/donor');
   res.sendFile(path.join(__dirname, 'newyear2027.html'));
 });
+app.get('/newyear2027/donor/donor-checkout', (req, res) => {
+  res.sendFile(path.join(__dirname, 'newyear2027-donor-checkout.html'));
+});
 app.get('/newyear2027/donor', (req, res) => {
   res.sendFile(path.join(__dirname, 'newyear2027-donor.html'));
 });

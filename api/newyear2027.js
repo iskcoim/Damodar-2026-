@@ -42,12 +42,27 @@ const ensureTable = () => ready || (ready = (async () => {
   await sql.query(`alter table ${TABLE} add column if not exists page_source text`);
 })().catch((err) => { ready = null; throw err; }));
 
-/** The reference of this mobile's free pass, if it already has one (one free pass per mobile number). */
-async function findFreePass(mobile) {
-  if (!sql) { const m = memory.find((d) => d.phone === mobile && d.status === 'free'); return m ? m.reference : null; }
+/**
+ * Reserved (complimentary) seats for a donor mobile number.
+ * Source: table ny27_donor_seats (phone, seats). Until the donation database is connected the table is filled by hand or by import;
+ * locally (no database) a few test numbers are built in. Returns null when the number has no reserved seats.
+ */
+const TEST_DONOR_SEATS = { '9876500001': 1, '9876500002': 2, '9876500003': 3, '9876500005': 5 };
+let donorTableReady = null;
+async function donorSeats(mobile) {
+  if (!sql) return TEST_DONOR_SEATS[mobile] || null;
   await ensureTable();
-  const r = await sql.query(`select reference from ${TABLE} where phone = $1 and status = 'free' order by created_at asc limit 1`, [mobile]);
-  return r[0] ? r[0].reference : null;
+  donorTableReady = donorTableReady || sql.query('create table if not exists ny27_donor_seats (phone text primary key, seats integer not null check (seats between 1 and 20), updated_at timestamptz not null default now())').catch((e) => { donorTableReady = null; throw e; });
+  await donorTableReady;
+  const r = await sql.query('select seats from ny27_donor_seats where phone = $1', [mobile]);
+  return r[0] ? Number(r[0].seats) : null;
+}
+/** Seats this mobile has already confirmed from its reserved seats. */
+async function claimedSeats(mobile) {
+  if (!sql) return memory.filter((d) => d.phone === mobile && d.status === 'free').reduce((a, d) => a + (d.seats || 1), 0);
+  await ensureTable();
+  const r = await sql.query(`select coalesce(sum(seats), 0)::int as n from ${TABLE} where phone = $1 and status = 'free'`, [mobile]);
+  return (r[0] && r[0].n) || 0;
 }
 
 async function insert(row) {
@@ -267,6 +282,22 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    // How many seats are reserved for this mobile, and how many are still to confirm. Shows seat counts only, never donation details.
+    if (body.kind === 'entitlement') {
+      const mobile = clean(body.phone, 20).replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ error: 'Invalid phone.' });
+      if ((await recentAttempts(mobile).catch(() => 0)) >= MAX_ATTEMPTS_PER_HOUR) return res.status(429).json({ error: 'Too many attempts. Please try again in an hour.' });
+      try {
+        const total = await donorSeats(mobile);
+        if (!total) return res.status(200).json({ found: false, seats: 0, claimed: 0, remaining: 0 });
+        const claimed = await claimedSeats(mobile);
+        return res.status(200).json({ found: true, seats: total, claimed, remaining: Math.max(0, total - claimed) });
+      } catch (err) {
+        console.error('NY27 entitlement lookup failed:', err.message);
+        return res.status(500).json({ error: 'Sorry, we could not check your seats right now. Please try again or WhatsApp us.' });
+      }
+    }
+
     const name  = clean(body.name, 120);
     const phone = clean(body.phone, 20);
     let email = clean(body.email, 200).toLowerCase();
@@ -284,24 +315,33 @@ module.exports = async function handler(req, res) {
     if (!email)                      return res.status(400).json({ error: 'Please enter your email address.' });
     if (!isEmail(email))             return res.status(400).json({ error: 'Please check your email.' });
 
-    // Free pass from the /donor page: no payment. One per mobile number; extra tickets are booked and paid separately.
+    // Confirm some or all of the seats reserved for this donor mobile (no payment). Extra seats are booked and paid separately.
     if (body.kind === 'claim') {
       const mobile = phone.replace(/\D/g, '').slice(-10);
-      const existing = await findFreePass(mobile).catch(() => null);
-      if (existing) return res.status(200).json({ ok: true, free: true, already: true, reference: existing });
       if ((await recentAttempts(mobile).catch(() => 0)) >= MAX_ATTEMPTS_PER_HOUR) {
         return res.status(429).json({ error: 'Too many attempts from this number. Please try again in an hour.' });
       }
+      let total, claimed;
+      try { total = await donorSeats(mobile); claimed = await claimedSeats(mobile); } catch (err) {
+        console.error('NY27 seat check failed:', err.message);
+        return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
+      }
+      if (!total) return res.status(403).json({ error: 'No reserved seats were found for this mobile number.' });
+      const remaining = Math.max(0, total - claimed);
+      const want = Math.floor(Number(body.seats) || 0);
+      if (want < 1) return res.status(400).json({ error: 'Please choose how many seats to confirm.' });
+      if (want > remaining) return res.status(400).json({ error: remaining ? `Only ${remaining} reserved seat${remaining === 1 ? ' is' : 's are'} left for this number.` : 'All reserved seats for this number are already confirmed.' });
       const utmIn = body.utm && typeof body.utm === 'object' ? body.utm : {};
       const utm = {};
       for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
+      const names = (Array.isArray(body.participants) ? body.participants : []).slice(0, want).map((n) => clean(n, 80)).filter((n) => n && !hasLink(n));
       const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Reserved Seat', scheme_id: null, name, phone: mobile, email, amount: 0, seats: 1, participants: name, reference, status: 'free', page_source: 'donor', ...utm };
+      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Reserved Seat', scheme_id: null, name, phone: mobile, email, amount: 0, seats: want, participants: names.length ? names.join('; ') : name, reference, status: 'free', page_source: 'donor', ...utm };
       try { await insert(row); } catch (err) {
-        console.error(`NY27 ${reference} free pass could not be saved:`, err.message);
+        console.error(`NY27 ${reference} reserved seats could not be saved:`, err.message);
         return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
       }
-      return res.status(200).json({ ok: true, free: true, reference });
+      return res.status(200).json({ ok: true, free: true, reference, seats: want, remaining: remaining - want });
     }
 
     const ticketKey = String(body.ticket || '').trim().toLowerCase();
