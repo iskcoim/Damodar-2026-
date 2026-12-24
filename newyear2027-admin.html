@@ -251,6 +251,9 @@
     const direct = ppl(paid.filter((r) => channel(r).type === 'Direct'));
     const ads    = ppl(paid.filter((r) => channel(r).type === 'Ad'));
     const other  = ppl(paid) - direct - ads;
+    const t1all  = VIEW.filter((r) => r.page_source === 't1');
+    const t1paid = t1all.filter((r) => r.status === 'paid');
+    const t1ppl  = ppl(t1paid), t1amt = t1paid.reduce((x, r) => x + (Number(r.amount) || 0), 0), t1leads = t1all.length;
 
     $('summaryBar').innerHTML = `
       <div class="stat"><div class="stat-val green">${ppl(paid)}</div><div class="stat-lbl">Confirmed people (paid)</div><div class="stat-sub">${paid.length} paid bookings</div></div>
@@ -260,6 +263,7 @@
       ${count('entry') ? `<div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>` : ''}
       <div class="stat"><div class="stat-val">${direct}</div><div class="stat-lbl">People · Direct</div></div>
       <div class="stat"><div class="stat-val">${ads}</div><div class="stat-lbl">People · Ads</div>${other ? `<div class="stat-sub">+${other} other tagged links</div>` : ''}</div>
+      <div class="stat"><div class="stat-val saffron">${t1ppl}</div><div class="stat-lbl">Sales · ?v=t1 link</div><div class="stat-sub">${t1paid.length} paid booking${t1paid.length === 1 ? '' : 's'} · ₹${t1amt.toLocaleString('en-IN')} · ${t1leads} lead${t1leads === 1 ? '' : 's'}</div></div>
       <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total collected</div></div>
       <div class="stat"><div class="stat-val">${VIEW.length}</div><div class="stat-lbl">All registrations</div><div class="stat-sub">incl. unpaid</div></div>
     `;
