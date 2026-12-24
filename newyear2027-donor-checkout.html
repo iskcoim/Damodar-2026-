@@ -107,7 +107,7 @@
     <!-- STEP 1: mobile -->
     <section class="step on" id="s1">
       <h1>Book your <span>spot</span></h1>
-      <p class="lead">Enter the mobile number linked with your support to ISKCON Coimbatore. We will show the seats reserved for you.</p>
+      <p class="lead">Enter the mobile number linked with your support to ISKCON Coimbatore. We will show the seats you are entitled to.</p>
       <label class="f"><span>Mobile number</span>
         <input type="tel" id="mobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
         <div class="err" id="mobileErr"></div>
@@ -120,17 +120,17 @@
     <section class="step" id="s2">
       <div id="foundBox">
         <h1 id="hello">Hare Krishna!</h1>
-        <div class="welcome"><small>Seats reserved for you and your family</small><b id="resCount">3</b><span id="resNote">Dinner prasadam included</span></div>
+        <div class="welcome"><small>You are entitled to</small><b id="resCount">3</b><span id="resNote">Dinner prasadam included</span></div>
         <div id="claimBox">
-          <p class="sec">How many reserved seats would you like to confirm?</p>
+          <p class="sec">How many of your entitled seats would you like to book?</p>
           <div class="chips" id="chips"></div>
-          <p class="hint" id="chipHint">Seats you do not confirm now stay reserved for this mobile number. You can confirm them later.</p>
+          <p class="hint" id="chipHint">Seats you do not book now stay available on this mobile number. You can book them later.</p>
         </div>
         <p class="hint" id="doneMsg" style="display:none;margin-top:14px"></p>
       </div>
       <div id="nfBox" style="display:none">
-        <h1>No reserved seats found</h1>
-        <div class="nf">We could not find reserved seats for this mobile number. Please check the number, or call / WhatsApp us on <a href="tel:+919042216108" style="color:#E9C46A">+91 90422 16108</a>. You can still book seats below at ₹499 each.</div>
+        <h1>No entitled seats found</h1>
+        <div class="nf">We could not find entitled seats for this mobile number. Please check the number, or call / WhatsApp us on <a href="tel:+919042216108" style="color:#E9C46A">+91 90422 16108</a>. You can still book seats below at ₹499 each.</div>
       </div>
       <div class="addbox">
         <div class="addrow">
@@ -236,7 +236,7 @@
       const first = (S.names && S.names[0] ? S.names[0].split(' ')[0] : '');
       $('hello').innerHTML = 'Hare Krishna' + (first ? ', <span>' + first.replace(/[<>&]/g, '') + '</span>' : '') + '!';
       $('resCount').textContent = S.reserved;
-      $('resNote').textContent = 'Dinner prasadam included';
+      $('resNote').textContent = (S.reserved === 1 ? 'entitled seat' : 'entitled seats') + ' · dinner prasadam included';
       const chips = $('chips'); chips.replaceChildren();
       $('claimBox').style.display = S.remaining > 0 ? '' : 'none';
       $('doneMsg').style.display = 'none';
@@ -247,11 +247,11 @@
           chips.append(b);
         }
         $('chipHint').textContent = S.claimed > 0
-          ? S.claimed + ' of ' + S.reserved + ' already confirmed. Seats you do not confirm now stay reserved for this number.'
-          : 'Seats you do not confirm now stay reserved for this mobile number. You can confirm them later.';
+          ? S.claimed + ' of ' + S.reserved + ' already booked. Seats you do not book now stay available on this number.'
+          : 'Seats you do not book now stay available on this mobile number. You can book them later.';
       } else {
         S.take = 0;
-        $('doneMsg').style.display = ''; $('doneMsg').textContent = 'All ' + S.reserved + ' of your reserved seats are already confirmed. You can add more seats below.';
+        $('doneMsg').style.display = ''; $('doneMsg').textContent = 'All ' + S.reserved + ' of your entitled seats are already booked. You can add more seats below.';
       }
     } else { S.take = 0; }
     $('addSub').textContent = inr(PRICE) + ' per seat · dinner prasadam included';
@@ -262,7 +262,7 @@
     $('qty').textContent = S.extra;
     $('minus').disabled = S.extra <= 0; $('plus').disabled = S.extra >= 9;
     const pay = S.extra * PRICE, parts = [];
-    if (S.take > 0) parts.push('<b>' + S.take + ' reserved seat' + (S.take === 1 ? '' : 's') + '</b>');
+    if (S.take > 0) parts.push('<b>' + S.take + ' entitled seat' + (S.take === 1 ? '' : 's') + '</b>');
     if (S.extra > 0) parts.push('<b>' + S.extra + ' additional seat' + (S.extra === 1 ? '' : 's') + '</b> × ' + inr(PRICE) + ' = <b>' + inr(pay) + '</b>');
     $('sum1').innerHTML = parts.length ? parts.join(' + ') + (pay ? ' to pay' : ' · nothing to pay') : 'Choose at least one seat to continue.';
     $('n2').disabled = S.take + S.extra < 1;
@@ -313,7 +313,7 @@
   function renderReview() {
     const pay = S.extra * PRICE, total = S.take + S.extra;
     const rows = [['Mobile', S.mobile], ['Name', $('name').value.trim()], ['Email', S.useSaved ? $('savedEmailText').textContent : $('email').value.trim()]];
-    if (S.take) rows.push(['Reserved seats', String(S.take)]);
+    if (S.take) rows.push(['Entitled seats', String(S.take)]);
     if (S.extra) rows.push(['Additional seats', S.extra + ' × ' + inr(PRICE)]);
     rows.push(['Total seats', String(total)]);
     const html = rows.map((r) => '<div class="r"><span></span><span></span></div>').join('') + '<div class="r tot"><span>To pay</span><span></span></div>';
@@ -361,10 +361,10 @@
       else if (data.checkout && loaded && window.Razorpay) {
         const { key_id, ...rest } = data.checkout;
         new window.Razorpay({ ...rest, key: key_id, theme: { color: '#D9A93A' },
-          modal: { ondismiss: () => { btn.disabled = false; btn.textContent = label; err('formErr', (S.take ? 'Your reserved seats are saved. ' : '') + "Payment for the additional seats didn't go through. Tap the button to try again. If your UPI app didn't open, open this page in Chrome or Safari."); } } }).open();
+          modal: { ondismiss: () => { btn.disabled = false; btn.textContent = label; err('formErr', (S.take ? 'Your entitled seats are saved. ' : '') + "Payment for the additional seats didn't go through. Tap the button to try again. If your UPI app didn't open, open this page in Chrome or Safari."); } } }).open();
       } else {
         btn.disabled = false; btn.textContent = label;
-        err('formErr', 'Online payment could not start right now, and nothing was charged.' + (S.take ? ' Your reserved seats are saved.' : '') + ' Please try again in a while, or call / WhatsApp +91 90422 16108.');
+        err('formErr', 'Online payment could not start right now, and nothing was charged.' + (S.take ? ' Your entitled seats are saved.' : '') + ' Please try again in a while, or call / WhatsApp +91 90422 16108.');
       }
     } catch (e) {
       if (S.useSaved && /email/i.test(e.message || '')) { clearSaved(true); show(3); err('emailErr', 'Please enter your email address.'); }

@@ -363,11 +363,11 @@ module.exports = async function handler(req, res) {
         console.error('NY27 seat check failed:', err.message);
         return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
       }
-      if (!total) return res.status(403).json({ error: 'No reserved seats were found for this mobile number.' });
+      if (!total) return res.status(403).json({ error: 'No entitled seats were found for this mobile number.' });
       const remaining = Math.max(0, total - claimed);
       const want = Math.floor(Number(body.seats) || 0);
       if (want < 1) return res.status(400).json({ error: 'Please choose how many seats to confirm.' });
-      if (want > remaining) return res.status(400).json({ error: remaining ? `Only ${remaining} reserved seat${remaining === 1 ? ' is' : 's are'} left for this number.` : 'All reserved seats for this number are already confirmed.' });
+      if (want > remaining) return res.status(400).json({ error: remaining ? `Only ${remaining} entitled seat${remaining === 1 ? ' is' : 's are'} left for this number.` : 'All entitled seats for this number are already booked.' });
       const utmIn = body.utm && typeof body.utm === 'object' ? body.utm : {};
       const utm = {};
       for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
