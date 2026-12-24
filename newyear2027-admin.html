@@ -60,6 +60,8 @@
     .search-bar input[type="search"] { flex: 1; min-width: 200px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: .88rem; background: #FBFAFE; }
     .search-bar select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: .86rem; background: #FBFAFE; color: var(--text); }
     .search-bar label { color: var(--muted); }
+    .search-bar input[type="date"] { padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: .85rem; background: #FBFAFE; color: var(--text); }
+    #dateBar { margin-top: 4px; }
 
     /* Tables */
     .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); max-height: 70vh; }
@@ -106,6 +108,17 @@
   </div>
 
   <div id="records" hidden>
+    <div class="search-bar" id="dateBar">
+      <select id="dateRange" aria-label="Date range">
+        <option value="all">All dates</option>
+        <option value="today">Today</option>
+        <option value="yesterday">Yesterday</option>
+        <option value="7">Last 7 days</option>
+        <option value="custom">Custom dates…</option>
+      </select>
+      <span id="dateCustom" hidden style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="font-size:.82rem">From <input type="date" id="dateFrom"></label><label style="font-size:.82rem">To <input type="date" id="dateTo"></label></span>
+      <span class="meta" id="dateNote" style="margin:0 0 0 auto">India time</span>
+    </div>
     <div class="summary-bar" id="summaryBar"></div>
     <div id="anaView" hidden>
       <div class="head"><h2>Where paid bookings came from (people)</h2><button class="btn-csv" type="button" id="exportSrc">Download source CSV</button></div>
@@ -169,7 +182,7 @@
 <script>
 (function () {
   'use strict';
-  let ALL = [];
+  let ALL = [], VIEW = [];
   let adminKey = '';
 
   const $ = (id) => document.getElementById(id);
@@ -201,7 +214,7 @@
     const q = $('search').value.trim().toLowerCase();
     const st = $('filterStatus').value;
     const tk = $('filterTicket').value;
-    return ALL.filter((r) => {
+    return VIEW.filter((r) => {
       if (st && r.status !== st) return false;
       if (tk && kindOf(r.ticket || '') !== tk) return false;
       const sf = $('filterSource').value; if (sf && channel(r).label !== sf) return false;
@@ -211,11 +224,27 @@
     });
   }
 
+  // Date filter (India time): today, yesterday, last 7 days or a custom range. Applies to the dashboard and analytics.
+  function dateRange() {
+    const v = $('dateRange').value, IST = 330 * 60000;
+    const dayStart = (off) => { const ist = new Date(Date.now() + IST); return Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + off) - IST; };
+    if (v === 'today') return [dayStart(0), dayStart(1)];
+    if (v === 'yesterday') return [dayStart(-1), dayStart(0)];
+    if (v === '7') return [dayStart(-6), dayStart(1)];
+    if (v === 'custom') {
+      const f = $('dateFrom').value, t = $('dateTo').value;
+      const at = (d, add) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3] + add) - IST : null; };
+      return [f ? at(f, 0) : -Infinity, t ? at(t, 1) : Infinity];
+    }
+    return [-Infinity, Infinity];
+  }
   function render() {
+    const [dFrom, dTo] = dateRange();
+    VIEW = ALL.filter((r) => { const t = r.created_at ? new Date(r.created_at).getTime() : 0; return t >= dFrom && t < dTo; });
     const rows = filtered();
 
     // Summary: confirmed = paid only, counted in people
-    const paid   = ALL.filter((r) => r.status === 'paid');
+    const paid   = VIEW.filter((r) => r.status === 'paid');
     const ppl    = (list) => list.reduce((s, r) => s + (Number(r.seats) || 1), 0);
     const count  = (k) => ppl(paid.filter((r) => kindOf(r.ticket || '') === k));
     const total  = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
@@ -232,7 +261,7 @@
       <div class="stat"><div class="stat-val">${direct}</div><div class="stat-lbl">People · Direct</div></div>
       <div class="stat"><div class="stat-val">${ads}</div><div class="stat-lbl">People · Ads</div>${other ? `<div class="stat-sub">+${other} other tagged links</div>` : ''}</div>
       <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total collected</div></div>
-      <div class="stat"><div class="stat-val">${ALL.length}</div><div class="stat-lbl">All registrations</div><div class="stat-sub">incl. unpaid</div></div>
+      <div class="stat"><div class="stat-val">${VIEW.length}</div><div class="stat-lbl">All registrations</div><div class="stat-sub">incl. unpaid</div></div>
     `;
     renderSources(paid, ppl);
     $('tableTitle').textContent = `Registrations (${rows.length})`;
@@ -266,7 +295,7 @@
   }
 
   // Which page the lead came from (saved with each booking since page tracking began)
-  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
+  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', t1: '?v=t1 link', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
   const pageLabel = (r) => PAGE_LABEL[r.page_source] || 'Before page tracking';
 
   // Where the booker came from, from the utm_* tags saved with the booking.
@@ -309,13 +338,13 @@
         <td>${o.elite}</td><td>${o.premium}</td><td>${o.standard}</td><td>${o.entry}</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('')
       : '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:24px">No paid bookings yet.</td></tr>'}</tbody>`;
     const pg = {};
-    ALL.forEach((r) => { const l = pageLabel(r); const o = pg[l] || (pg[l] = { label: l, leads: 0, paidB: 0, people: 0, amount: 0 }); o.leads++; if (r.status === 'paid') { o.paidB++; o.people += Number(r.seats) || 1; o.amount += Number(r.amount) || 0; } });
+    VIEW.forEach((r) => { const l = pageLabel(r); const o = pg[l] || (pg[l] = { label: l, leads: 0, paidB: 0, people: 0, amount: 0 }); o.leads++; if (r.status === 'paid') { o.paidB++; o.people += Number(r.seats) || 1; o.amount += Number(r.amount) || 0; } });
     const PG = Object.values(pg).sort((a, b) => b.leads - a.leads);
     $('pageTable').innerHTML = '<thead><tr><th>Page</th><th>Leads</th><th>Paid bookings</th><th>People paid</th><th>Conversion</th><th>Amount</th></tr></thead><tbody>' + (PG.length ? PG.map((o) => `<tr><td class="wrap"><b>${esc(o.label)}</b></td><td>${o.leads}</td><td>${o.paidB}</td><td><b>${o.people}</b></td><td>${o.leads ? Math.round(o.paidB / o.leads * 100) : 0}%</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No bookings yet.</td></tr>') + '</tbody>';
     const sel = $('filterSource'), cur = sel.value;
-    const labels = [...new Set(ALL.map((r) => channel(r).label))].sort();
+    const labels = [...new Set(VIEW.map((r) => channel(r).label))].sort();
     const ps = $('filterPage'), pcur = ps.value;
-    ps.innerHTML = '<option value="">All Pages</option>' + [...new Set(ALL.map(pageLabel))].sort().map((l) => `<option${l === pcur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    ps.innerHTML = '<option value="">All Pages</option>' + [...new Set(VIEW.map(pageLabel))].sort().map((l) => `<option${l === pcur ? ' selected' : ''}>${esc(l)}</option>`).join('');
     sel.innerHTML = '<option value="">All Sources</option>' + labels.map((l) => `<option${l === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
   }
   const download = (name, header, rows) => {
@@ -326,9 +355,12 @@
   $('exportSrc').addEventListener('click', () => download(`ny2027-sources-${new Date().toISOString().slice(0, 10)}.csv`,
     ['Type', 'Source', 'Campaign', 'Ad set', 'Ad', 'Paid bookings', 'People', 'Elite', 'Special', 'Standard', 'Event-Only', 'Amount'],
     SRC_ROWS.map((o) => [o.type, o.label, o.campaign, o.adset, o.ad, o.bookings, o.people, o.elite, o.premium, o.standard, o.entry, o.amount])));
+  $('dateRange').addEventListener('input', () => { $('dateCustom').hidden = $('dateRange').value !== 'custom'; render(); });
+  ['dateFrom', 'dateTo'].forEach((id) => $(id).addEventListener('input', render));
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
     $('anaView').hidden = t.dataset.tab !== 'ana'; $('fuView').hidden = t.dataset.tab !== 'fu'; $('dashView').hidden = t.dataset.tab !== 'dash';
+    $('dateBar').hidden = t.dataset.tab === 'fu';
     if (t.dataset.tab === 'fu') renderFollowUp();
   }));
 

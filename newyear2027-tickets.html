@@ -475,7 +475,7 @@
       try { const u = JSON.parse(localStorage.getItem('ny27Utm') || 'null'); if (u && Date.now() - (u.t || 0) < 30 * 24 * 3600 * 1000) utm = u; } catch (_) {}
       const res = await fetch('/api/newyear2027', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pageSource: /\/tickets\/?$/.test(location.pathname) ? 'tickets' : 'v-b', ticket: TICKET, name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, utm, website: '' }),
+        body: JSON.stringify({ pageSource: /\/tickets\/?$/.test(location.pathname) ? 'tickets' : (new URLSearchParams(location.search).get('v') === 't1' ? 't1' : 'v-b'), ticket: TICKET, name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, utm, website: '' }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');

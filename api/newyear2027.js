@@ -299,7 +299,7 @@ module.exports = async function handler(req, res) {
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
 
     // Which page the lead came from (main page, ?v=b link, tickets page, /book link, register page)
-    const pageSource = ['main', 'v-b', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
+    const pageSource = ['main', 'v-b', 't1', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
 
     const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
     const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, participants, reference, status: 'created', page_source: pageSource, ...utm };
