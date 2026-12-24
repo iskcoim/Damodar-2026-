@@ -253,7 +253,7 @@
     const direct = ppl(paid.filter((r) => channel(r).type === 'Direct'));
     const ads    = ppl(paid.filter((r) => channel(r).type === 'Ad'));
     const other  = ppl(paid) - direct - ads;
-    const spAll  = VIEW.filter((r) => r.page_source === 'special');
+    const spAll  = VIEW.filter((r) => r.page_source === 'donor' || r.page_source === 'special');
     const spFree = spAll.filter((r) => r.status === 'free').length;
     const spPaid = spAll.filter((r) => r.status === 'paid');
     const spPpl  = ppl(spPaid), spAmt = spPaid.reduce((x, r) => x + (Number(r.amount) || 0), 0);
@@ -269,7 +269,7 @@
       ${count('entry') ? `<div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>` : ''}
       <div class="stat"><div class="stat-val">${direct}</div><div class="stat-lbl">People · Direct</div></div>
       <div class="stat"><div class="stat-val">${ads}</div><div class="stat-lbl">People · Ads</div>${other ? `<div class="stat-sub">+${other} other tagged links</div>` : ''}</div>
-      <div class="stat"><div class="stat-val saffron">${spFree}</div><div class="stat-lbl">Free passes · special page</div><div class="stat-sub">${spPpl} paid extra ticket${spPpl === 1 ? '' : 's'} · ₹${spAmt.toLocaleString('en-IN')}</div></div>
+      <div class="stat"><div class="stat-val saffron">${spFree}</div><div class="stat-lbl">Free passes · donor page</div><div class="stat-sub">${spPpl} paid extra ticket${spPpl === 1 ? '' : 's'} · ₹${spAmt.toLocaleString('en-IN')}</div></div>
       <div class="stat"><div class="stat-val saffron">${t1ppl}</div><div class="stat-lbl">Sales · ?v=t1 link</div><div class="stat-sub">${t1paid.length} paid booking${t1paid.length === 1 ? '' : 's'} · ₹${t1amt.toLocaleString('en-IN')} · ${t1leads} lead${t1leads === 1 ? '' : 's'}</div></div>
       <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total collected</div></div>
       <div class="stat"><div class="stat-val">${VIEW.length}</div><div class="stat-lbl">All registrations</div><div class="stat-sub">incl. unpaid</div></div>
@@ -306,7 +306,7 @@
   }
 
   // Which page the lead came from (saved with each booking since page tracking began)
-  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', t1: '?v=t1 link', special: 'Special page (?v=special)', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
+  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page (/newyear2027/donor)', special: 'Donor page (/newyear2027/donor)', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
   const pageLabel = (r) => PAGE_LABEL[r.page_source] || 'Before page tracking';
 
   // Where the booker came from, from the utm_* tags saved with the booking.

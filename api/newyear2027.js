@@ -284,7 +284,7 @@ module.exports = async function handler(req, res) {
     if (!email)                      return res.status(400).json({ error: 'Please enter your email address.' });
     if (!isEmail(email))             return res.status(400).json({ error: 'Please check your email.' });
 
-    // Free pass from the /special page: no payment. One per mobile number; extra tickets are booked and paid separately.
+    // Free pass from the /donor page: no payment. One per mobile number; extra tickets are booked and paid separately.
     if (body.kind === 'claim') {
       const mobile = phone.replace(/\D/g, '').slice(-10);
       const existing = await findFreePass(mobile).catch(() => null);
@@ -296,7 +296,7 @@ module.exports = async function handler(req, res) {
       const utm = {};
       for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
       const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Free Pass', scheme_id: null, name, phone: mobile, email, amount: 0, seats: 1, participants: name, reference, status: 'free', page_source: 'special', ...utm };
+      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Free Pass', scheme_id: null, name, phone: mobile, email, amount: 0, seats: 1, participants: name, reference, status: 'free', page_source: 'donor', ...utm };
       try { await insert(row); } catch (err) {
         console.error(`NY27 ${reference} free pass could not be saved:`, err.message);
         return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
@@ -327,7 +327,7 @@ module.exports = async function handler(req, res) {
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
 
     // Which page the lead came from (main page, ?v=b link, tickets page, /book link, register page)
-    const pageSource = ['main', 'v-b', 't1', 'special', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
+    const pageSource = ['main', 'v-b', 't1', 'donor', 'special', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
 
     const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
     const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, participants, reference, status: 'created', page_source: pageSource, ...utm };

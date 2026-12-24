@@ -1259,7 +1259,7 @@
       // 2. Extra tickets: the normal paid booking, same as the tickets page
       if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * extra, currency: 'INR', num_items: extra, content_name: 'New Year 2027 Standard' }); } catch (_) {} }
       const loaded = await loadRazorpay();
-      const data = await post({ ...who, ticket: TICKET, seats: extra, participants: [name], pageSource: 'special' });
+      const data = await post({ ...who, ticket: TICKET, seats: extra, participants: [name], pageSource: 'donor' });
       try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
       if (data.checkout && data.checkout.url && !data.checkout.key_id) {
         window.location.href = data.checkout.url;

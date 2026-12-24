@@ -223,12 +223,14 @@ app.get('/hhbvsm-admin', (req, res) => {
 app.get('/newyear2027', (req, res) => {
   // A/B test: ?v=b serves the B landing page; everyone else gets the original
   if (req.query.v === 'b') return res.sendFile(path.join(__dirname, 'newyear2027-tickets.html'));
-  if (req.query.v === 'special') return res.sendFile(path.join(__dirname, 'newyear2027-special.html'));
+  if (req.query.v === 'donor') return res.sendFile(path.join(__dirname, 'newyear2027-donor.html'));
+  if (req.query.v === 'special') return res.redirect(302, '/newyear2027/donor');
   res.sendFile(path.join(__dirname, 'newyear2027.html'));
 });
-app.get('/newyear2027/special', (req, res) => {
-  res.sendFile(path.join(__dirname, 'newyear2027-special.html'));
+app.get('/newyear2027/donor', (req, res) => {
+  res.sendFile(path.join(__dirname, 'newyear2027-donor.html'));
 });
+app.get('/newyear2027/special', (req, res) => res.redirect(302, '/newyear2027/donor'));
 app.get('/newyear2027/tickets', (req, res) => {
   res.sendFile(path.join(__dirname, 'newyear2027-tickets.html'));
 });
