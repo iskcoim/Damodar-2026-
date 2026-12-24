@@ -378,6 +378,16 @@ module.exports = async function handler(req, res) {
         console.error(`NY27 ${reference} reserved seats could not be saved:`, err.message);
         return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
       }
+      // Two taps at the same moment can both pass the check above. Count again after saving: if the number now has more seats
+      // booked than it is entitled to, take this booking back out so the limit can never be exceeded.
+      try {
+        const after = await claimedSeats(mobile);
+        if (after > total) {
+          if (!sql) { const i = memory.findIndex((d) => d.reference === reference); if (i >= 0) memory.splice(i, 1); }
+          else await sql.query(`delete from ${TABLE} where reference = $1 and status = 'free'`, [reference]);
+          return res.status(409).json({ error: 'These seats were just booked from this number. Please check your seats again.' });
+        }
+      } catch (err) { console.error(`NY27 ${reference} seat re-check failed:`, err.message); }
       return res.status(200).json({ ok: true, free: true, reference, seats: want, remaining: remaining - want });
     }
 
