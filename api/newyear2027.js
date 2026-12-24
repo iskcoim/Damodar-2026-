@@ -42,6 +42,14 @@ const ensureTable = () => ready || (ready = (async () => {
   await sql.query(`alter table ${TABLE} add column if not exists page_source text`);
 })().catch((err) => { ready = null; throw err; }));
 
+/** The reference of this mobile's free pass, if it already has one (one free pass per mobile number). */
+async function findFreePass(mobile) {
+  if (!sql) { const m = memory.find((d) => d.phone === mobile && d.status === 'free'); return m ? m.reference : null; }
+  await ensureTable();
+  const r = await sql.query(`select reference from ${TABLE} where phone = $1 and status = 'free' order by created_at asc limit 1`, [mobile]);
+  return r[0] ? r[0].reference : null;
+}
+
 async function insert(row) {
   if (!sql) { memory.unshift({ ...row, created_at: new Date().toISOString() }); return; }
   await ensureTable();
@@ -276,6 +284,26 @@ module.exports = async function handler(req, res) {
     if (!email)                      return res.status(400).json({ error: 'Please enter your email address.' });
     if (!isEmail(email))             return res.status(400).json({ error: 'Please check your email.' });
 
+    // Free pass from the /special page: no payment. One per mobile number; extra tickets are booked and paid separately.
+    if (body.kind === 'claim') {
+      const mobile = phone.replace(/\D/g, '').slice(-10);
+      const existing = await findFreePass(mobile).catch(() => null);
+      if (existing) return res.status(200).json({ ok: true, free: true, already: true, reference: existing });
+      if ((await recentAttempts(mobile).catch(() => 0)) >= MAX_ATTEMPTS_PER_HOUR) {
+        return res.status(429).json({ error: 'Too many attempts from this number. Please try again in an hour.' });
+      }
+      const utmIn = body.utm && typeof body.utm === 'object' ? body.utm : {};
+      const utm = {};
+      for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
+      const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Free Pass', scheme_id: null, name, phone: mobile, email, amount: 0, seats: 1, participants: name, reference, status: 'free', page_source: 'special', ...utm };
+      try { await insert(row); } catch (err) {
+        console.error(`NY27 ${reference} free pass could not be saved:`, err.message);
+        return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
+      }
+      return res.status(200).json({ ok: true, free: true, reference });
+    }
+
     const ticketKey = String(body.ticket || '').trim().toLowerCase();
     const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;
     if (!ticket) return res.status(400).json({ error: 'Please choose a pass.' });
@@ -299,7 +327,7 @@ module.exports = async function handler(req, res) {
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
 
     // Which page the lead came from (main page, ?v=b link, tickets page, /book link, register page)
-    const pageSource = ['main', 'v-b', 't1', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
+    const pageSource = ['main', 'v-b', 't1', 'special', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
 
     const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
     const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, participants, reference, status: 'created', page_source: pageSource, ...utm };

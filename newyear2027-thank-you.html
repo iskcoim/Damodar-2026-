@@ -154,6 +154,7 @@
     (function () {
       'use strict';
       const COPY = {
+        free:    ['🙏', 'Hare Krishna! Your free pass is confirmed.', 'Your free New Year celebration pass is confirmed. See you on 31 December 2026 at Kovai Chandra Open Ground, ISKCON Coimbatore! Keep your reference number and show it, or your mobile number, at the entrance.'],
         paid:    ['🙏', 'Hare Krishna! You are registered.', 'Your registration is confirmed. See you on 31 December 2026 at Kovai Chandra Open Ground, ISKCON Coimbatore!'],
         created: ['⏳', 'Confirming your payment…',    'This takes a few seconds. The page updates by itself.'],
         failed:  ['⚠️', 'Payment did not go through',  'No amount was charged. Please try again or contact the temple.'],
@@ -179,7 +180,7 @@
         if (data) {
           $('rows').hidden = false;
           $('seva').textContent      = data.seva || '';
-          $('amount').textContent    = '₹' + Number(data.amount).toLocaleString('en-IN');
+          $('amount').textContent    = data.status === 'free' ? 'Free' : '₹' + Number(data.amount).toLocaleString('en-IN');
           $('reference').textContent = data.reference || ref;
           $('receiptRow').hidden     = !data.receipt_id;
           $('receipt').textContent   = data.receipt_id || '';

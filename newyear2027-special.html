@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Claim your free pass · Welcome 2027 with Krishna | ISKCON Coimbatore</title>
+  <meta name="description" content="Claim your free New Year celebration pass for 31 Dec 2026, 7 PM at Kovai Chandra Open Ground, ISKCON Coimbatore. Dinner included.">
+  <meta property="og:title" content="Welcome 2027 with Krishna | ISKCON Coimbatore">
+  <meta property="og:description" content="Kirtan, spiritual talks, campfire, games, cultural performances &amp; dinner. 31 December 2026 · 7:00 PM – 1:15 AM · Kovai Chandra Open Ground.">
+  <meta property="og:image" content="https://events.iskconcoimbatore.com/logo.jpg">
+  <meta property="og:url" content="https://events.iskconcoimbatore.com/newyear2027">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night:   #040810;
+      --navy:    #080D28;
+      --navy2:   #0D1035;
+      --purple:  #1A0840;
+      --gold:    #FFD700;
+      --gold2:   #FFEC52;
+      --saffron: #FF6B00;
+      --cyan:    #22D3EE;
+      --magenta: #E040FB;
+      --white:   #FFFFFF;
+      --muted:   rgba(255,255,255,0.58);
+      --border:  rgba(255,215,0,0.22);
+      --fh: 'Poppins', sans-serif;
+      --fb: 'Poppins', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--fb); background: var(--night); color: var(--white); line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap    { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .wrap-sm { max-width: 760px;  margin: 0 auto; padding: 0 24px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(7,9,26,0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { height: 36px; width: auto; border-radius: 50%; }
+    .nav-brand { font-family: var(--fb); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: rgba(255,255,255,0.75); display: none; }
+    @media (min-width: 480px) { .nav-brand { display: block; } }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 22px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.85rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--gold) 100%);
+      color: #040810;
+      box-shadow: 0 4px 20px rgba(255,107,0,0.45);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .nav-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(255,215,0,0.6); }
+
+    /* ── STARS BACKGROUND ── */
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(255,215,0,0.07) 0%, transparent 50%),
+        radial-gradient(circle at 85% 20%, rgba(224,64,251,0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(34,211,238,0.05) 0%, transparent 55%);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh;
+      display: flex; align-items: center;
+      position: relative;
+      padding-top: 80px;
+      background: linear-gradient(145deg, #040810 0%, #0A0D2E 25%, #200850 55%, #0D0520 80%, #040810 100%);
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 70% 35%, rgba(255,107,0,0.1) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 65%, rgba(34,211,238,0.07) 0%, transparent 50%);
+    }
+    .hero-inner {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0;
+    }
+    .hero-text { width: 100%; max-width: 720px; }
+    .hero-eyebrow {
+      display: inline-block;
+      font-family: var(--fb); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      border: 1px solid rgba(255,215,0,0.3);
+      padding: 6px 14px; border-radius: 9999px;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-family: var(--fh); font-weight: 600;
+      font-size: clamp(2.8rem, 8vw, 6.5rem);
+      line-height: 1.0; color: var(--white);
+      margin-bottom: 20px;
+    }
+    .hero-title span {
+      display: block;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--saffron) 60%, var(--magenta) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-family: var(--fb); font-size: 1.05rem; color: var(--muted);
+      line-height: 1.65; margin-bottom: 32px; max-width: 540px; margin-left: auto; margin-right: auto;
+    }
+    .hero-meta {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      margin-bottom: 36px;
+    }
+    .hero-meta-row {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--fb); font-size: 0.88rem; color: rgba(255,255,255,0.8);
+    }
+    .hero-meta-icon { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 2; flex: none; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 15px 32px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--gold) 60%, var(--gold2) 100%);
+      color: #040810;
+      box-shadow: 0 6px 28px rgba(255,107,0,0.5);
+      transition: transform .2s, box-shadow .2s; text-decoration: none;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(255,215,0,0.6); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 9999px;
+      border: 1.5px solid rgba(34,211,238,0.5);
+      font-family: var(--fb); font-size: 0.9rem; font-weight: 700; color: var(--cyan);
+      background: transparent; transition: border-color .2s, background .2s;
+      text-decoration: none;
+    }
+    .btn-outline:hover { border-color: var(--cyan); background: rgba(34,211,238,0.08); }
+
+@media (max-width: 480px) { .hero-title { font-size: 2.6rem; } }
+
+    /* ── WHAT AWAITS YOU ── */
+    .s-included { padding: 80px 0 70px; background: linear-gradient(180deg, #060A1E 0%, #12082E 100%); text-align: center; }
+    .inc-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 36px; }
+    .inc-grid .inc { flex: 0 1 calc(25% - 11px); }
+    .inc { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,215,0,0.18); border-radius: 18px; padding: 22px 14px 18px; transition: transform .2s, border-color .2s; }
+    .inc:hover { transform: translateY(-3px); border-color: rgba(255,215,0,0.5); }
+    .inc span { font-size: 2rem; display: block; margin-bottom: 8px; }
+    .inc h3 { font-family: var(--fb); font-size: 1rem; font-weight: 700; color: #FFC233; margin-bottom: 4px; }
+    .inc p { font-family: var(--fb); font-size: 0.8rem; color: rgba(255,255,255,0.72); line-height: 1.5; }
+    @media (max-width: 960px) { .inc-grid .inc { flex-basis: calc(33.333% - 10px); } }
+    @media (max-width: 600px) {
+      .s-included { padding: 60px 0 50px; }
+      .inc-grid { gap: 10px; margin-top: 26px; }
+      .inc-grid .inc { flex-basis: calc(50% - 5px); }
+      .inc { padding: 16px 10px 14px; border-radius: 14px; }
+      .inc span { font-size: 1.6rem; }
+      .inc h3 { font-size: 0.9rem; }
+      .inc p { font-size: 0.74rem; }
+    }
+
+    /* ── TICKETS SECTION ── */
+    .s-tickets {
+      padding: 80px 0 90px;
+      background: linear-gradient(180deg, #060A1E 0%, #1A0840 50%, #060A1E 100%);
+    }
+    .section-eye {
+      font-family: var(--fb); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.35em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 10px; text-align: center;
+    }
+    .section-title {
+      font-family: var(--fh); font-weight: 600;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      color: var(--white); text-align: center;
+      margin-bottom: 10px;
+    }
+    .section-sub {
+      font-family: var(--fb); font-size: 0.9rem; color: var(--muted);
+      text-align: center; margin-bottom: 48px;
+    }
+
+    .ticket-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px; max-width: 740px; margin: 0 auto;
+    }
+    @media (max-width: 580px) { .ticket-grid { grid-template-columns: 1fr; max-width: 400px; } }
+
+    .ticket-card {
+      position: relative;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(212,168,32,0.2);
+      border-radius: 24px;
+      padding: 32px 28px 28px;
+      display: flex; flex-direction: column;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+      overflow: hidden;
+    }
+    .ticket-card:hover { transform: translateY(-4px); border-color: rgba(212,168,32,0.5); box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+    .ticket-card.featured {
+      background: rgba(255,107,0,0.07);
+      border-color: rgba(255,215,0,0.5);
+      box-shadow: 0 0 40px rgba(255,107,0,0.12);
+    }
+    .ticket-card.featured::before {
+      content: 'ENHANCED EXPERIENCE';
+      position: absolute; top: 16px; right: 16px;
+      font-family: var(--fb); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em;
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      color: #040810; padding: 4px 10px; border-radius: 9999px;
+    }
+    .ticket-emoji { font-size: 2rem; margin-bottom: 14px; }
+    .ticket-name {
+      font-family: var(--fh); font-size: 1.5rem; font-weight: 600;
+      color: var(--white); margin-bottom: 8px; line-height: 1.2;
+    }
+    .ticket-desc {
+      font-family: var(--fb); font-size: 0.82rem; color: var(--muted);
+      line-height: 1.6; margin-bottom: 20px; flex: 1;
+    }
+    .ticket-includes {
+      list-style: none; margin-bottom: 24px;
+    }
+    .ticket-includes li {
+      font-family: var(--fb); font-size: 0.8rem; color: rgba(255,255,255,0.75);
+      padding: 4px 0; display: flex; align-items: center; gap: 8px;
+    }
+    .ticket-includes li::before { content: '✓'; color: var(--gold2); font-weight: 700; flex: none; }
+    .ticket-price-row {
+      display: flex; align-items: baseline; gap: 6px;
+      margin-bottom: 20px;
+    }
+    .ticket-price {
+      font-family: var(--fb); font-size: 2.4rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--gold), var(--saffron));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.03em; line-height: 1;
+    }
+    .ticket-price-label {
+      font-family: var(--fb); font-size: 0.75rem; color: var(--muted);
+    }
+    .ticket-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: 9999px; border: none; cursor: pointer;
+      font-family: var(--fb); font-size: 0.88rem; font-weight: 700;
+      text-decoration: none; transition: transform .15s, box-shadow .15s;
+    }
+    .ticket-btn-gold {
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--gold) 100%);
+      color: #040810;
+      box-shadow: 0 4px 18px rgba(255,107,0,0.5);
+    }
+    .ticket-btn-gold:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(255,215,0,0.6); }
+    .ticket-btn-outline {
+      background: transparent;
+      border: 1.5px solid rgba(34,211,238,0.45);
+      color: var(--cyan);
+    }
+    .ticket-btn-outline:hover { border-color: var(--cyan); background: rgba(34,211,238,0.08); }
+
+    /* ── ABOUT/INFO SECTION ── */
+    .s-about {
+      padding: 80px 0;
+      background: linear-gradient(135deg, #080D28 0%, #200850 50%, #080D28 100%);
+      border-top: 1px solid rgba(34,211,238,0.12);
+    }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: center;
+    }
+    @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; gap: 36px; } }
+    .about-text .label {
+      font-family: var(--fb); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+    }
+    .about-text h2 {
+      font-family: var(--fh); font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 600;
+      background: linear-gradient(90deg, var(--white) 0%, var(--gold2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1.15; margin-bottom: 16px;
+    }
+    .about-text p {
+      font-family: var(--fb); font-size: 0.9rem; color: var(--muted); line-height: 1.75;
+      margin-bottom: 12px;
+    }
+    .detail-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(212,168,32,0.18);
+      border-radius: 20px; padding: 28px 28px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .detail-item { display: flex; gap: 14px; align-items: flex-start; }
+    .detail-icon {
+      flex: none; width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(212,168,32,0.1); display: flex; align-items: center;
+      justify-content: center; font-size: 1.1rem; margin-top: 2px;
+    }
+    .detail-label {
+      font-family: var(--fb); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 3px;
+    }
+    .detail-val {
+      font-family: var(--fb); font-size: 0.9rem; color: var(--white); line-height: 1.4;
+    }
+
+    /* ── LOGO AND THE ONE BUTTON ── */
+    .hero { padding-top: 32px; }
+    .hero-logo { display: block; width: 280px; max-width: 72vw; height: auto; margin: 0 auto 26px; filter: drop-shadow(0 4px 18px rgba(0,0,0,0.6)); }
+    .btn-register { padding: 16px 44px; font-size: 1rem; }
+    .ticket-card { padding-bottom: 24px; }
+    .ticket-card .ticket-price-row { margin-bottom: 0; }
+
+    /* ── PHOTO HERO ── */
+    .hero { background: linear-gradient(180deg, rgba(4,8,16,0.30) 0%, rgba(4,8,16,0.22) 30%, rgba(13,5,32,0.55) 70%, #060A1E 100%), url(/newyear/hero-desktop.webp) center 40% / cover no-repeat; }
+    @media (max-width: 700px) {
+      .hero { background: linear-gradient(180deg, rgba(4,8,16,0.32) 0%, rgba(4,8,16,0.25) 35%, rgba(13,5,32,0.62) 72%, #060A1E 100%), url(/newyear/hero-phone.webp) center 30% / cover no-repeat; }
+    }
+    /* Readable hero: a dark band behind the words, solid colours, Poppins */
+    .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 75% 55% at 50% 52%, rgba(4,6,18,0.72) 0%, rgba(4,6,18,0.45) 55%, transparent 100%); }
+    .hero-inner { z-index: 2; }
+    .hero-logo { filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9)) drop-shadow(0 0 22px rgba(0,0,0,0.7)) brightness(1.15); }
+    .hero-eyebrow { background: rgba(4,6,18,0.7); -webkit-text-fill-color: #FFD966; color: #FFD966; border-color: rgba(255,215,0,0.55); letter-spacing: 0.22em; font-weight: 600; }
+    .hero-title { font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; text-shadow: 0 3px 18px rgba(0,0,0,0.85), 0 1px 3px rgba(0,0,0,0.9); font-size: clamp(2.6rem, 7vw, 5.4rem); }
+    .hero-title span { background: none; -webkit-text-fill-color: #FFC233; color: #FFC233; }
+    .hero-sub { color: rgba(255,255,255,0.92); font-weight: 400; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+    .hero-meta, .hero-meta * { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+    @media (max-width: 480px) { .hero-title { font-size: 2.35rem; } .hero-sub { font-size: 0.95rem; } }
+
+    /* ── SIMPLE PASS CARDS ── */
+    .ticket-grid { grid-template-columns: 1fr 1fr; max-width: 640px; gap: 14px; }
+    @media (max-width: 580px) { .ticket-grid { grid-template-columns: 1fr 1fr; max-width: none; gap: 10px; } }
+    .ticket-card { align-items: center; text-align: center; padding: 30px 20px 22px; }
+    .ticket-card .ticket-emoji { margin-bottom: 8px; }
+    .ticket-card .ticket-name { font-size: 1.35rem; margin-bottom: 14px; }
+    .ticket-card .ticket-price-row { justify-content: center; margin-bottom: 16px; }
+    .ticket-card .ticket-btn { width: 100%; }
+    .ticket-card.featured::before { top: 10px; right: 50%; transform: translateX(50%); }
+    @media (max-width: 580px) {
+      .ticket-card { padding: 30px 10px 14px; border-radius: 18px; }
+      .ticket-card .ticket-emoji { font-size: 1.6rem; }
+      .ticket-card .ticket-name { font-size: 1.05rem; margin-bottom: 10px; }
+      .ticket-card .ticket-price { font-size: 1.9rem; }
+      .ticket-card .ticket-btn { padding: 11px 8px; font-size: 0.8rem; }
+    }
+
+    /* ── PHOTO GALLERIES ── */
+    .s-gallery { padding: 72px 0; background: linear-gradient(180deg, #060A1E 0%, #12062E 100%); }
+    .s-gallery.alt { background: linear-gradient(180deg, #12062E 0%, #080D28 100%); }
+    .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; grid-auto-flow: dense; gap: 12px; }
+    .gallery figure { position: relative; overflow: hidden; border-radius: 16px; margin: 0; background: #0A0D2E; }
+    .gallery figure.big { grid-column: span 2; grid-row: span 2; }
+    .gallery figure.wide { grid-column: span 2; }
+    .gallery figure.tall { grid-row: span 2; }
+    .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+    .gallery figure:hover img { transform: scale(1.05); }
+    .gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; font-family: var(--fb); font-size: 0.78rem; font-weight: 700; color: #fff; background: linear-gradient(to top, rgba(4,8,16,0.85), transparent); }
+    .gallery-night figure:last-child { grid-column: 1 / -1; }
+    @media (max-width: 700px) {
+      .gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; gap: 8px; }
+      .gallery figure.big { grid-column: span 2; grid-row: span 2; }
+      .gallery figure.tall { grid-row: span 2; }
+      .gallery figcaption { font-size: 0.7rem; padding: 20px 10px 8px; }
+    }
+    .about-photo { width: 100%; border-radius: 20px; margin-bottom: 18px; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid rgba(212,168,32,0.25); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 36px 24px; text-align: center;
+      border-top: 1px solid rgba(212,168,32,0.1);
+      font-family: var(--fb); font-size: 0.82rem; color: var(--muted);
+      background: var(--night);
+    }
+    footer a { color: var(--gold); }
+
+    /* ── LOGO: small, white, at the top ── */
+    /* In the normal flow, just above the date, so it can never overlap the text on any screen */
+    .hero .hero-logo { position: static; transform: none; display: block; width: 170px; max-width: 46vw; height: auto; margin: 0 auto 22px;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.7)); }
+    .hero { padding-top: 150px; }
+    @media (max-width: 600px) { .hero .hero-logo { width: 138px; margin-bottom: 18px; } }
+
+    /* ── PASSES OVER THE FULL-HOUSE PHOTO ── */
+    section.s-tickets { background:
+        linear-gradient(180deg, rgba(26,11,61,0.88) 0%, rgba(26,11,61,0.30) 28%, rgba(26,11,61,0.30) 62%, rgba(36,16,79,0.95) 100%),
+        url(/newyear/full-house.webp) center 72% / cover no-repeat; }
+    @media (min-width: 900px) and (hover: hover) { section.s-tickets { background-attachment: scroll, fixed; } }
+    .s-tickets .section-title, .s-tickets .section-sub { text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
+    .s-tickets .section-sub { color: rgba(255,255,255,0.92); }
+    .full-house { display: inline-block; margin: 4px auto 0; padding: 8px 18px; border-radius: 9999px; font-weight: 600; font-size: 0.9rem;
+      color: #FFE08A; background: rgba(10,4,26,0.65); border: 1px solid rgba(255,215,0,0.45); backdrop-filter: blur(6px); }
+    .s-tickets .wrap { text-align: center; }
+    .s-tickets .ticket-card { background: rgba(20,8,48,0.78); backdrop-filter: blur(10px); }
+    @media (max-width: 600px) { .full-house { font-size: 0.8rem; padding: 7px 14px; } }
+
+    /* ── PASS DETAILS + REGISTRATION NOTE ── */
+    .pass-points { list-style: none; margin: 0; padding: 0; text-align: left; display: grid; gap: 6px; }
+    .pass-points li { display: flex; gap: 8px; font-size: 0.82rem; line-height: 1.45; color: rgba(255,255,255,0.88); }
+    .pass-points li::before { flex: none; font-weight: 800; }
+    .pass-points li.yes::before { content: '✓'; color: #4ADE80; }
+    .pass-points li.no::before { content: '✕'; color: #F87171; }
+    .reg-note { max-width: 640px; margin: 22px auto 0; text-align: left; padding: 18px 22px; border-radius: 18px;
+      background: rgba(12,5,30,0.82); border: 1px solid rgba(255,215,0,0.45); backdrop-filter: blur(10px); }
+    .reg-note-title { font-weight: 700; color: #FFD966; margin: 0 0 10px; font-size: 1rem; }
+    .reg-note ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+    .reg-note li { font-size: 0.86rem; line-height: 1.5; color: rgba(255,255,255,0.92); }
+    @media (max-width: 600px) { .pass-points li { font-size: 0.74rem; } .reg-note { padding: 16px 16px; } .reg-note li { font-size: 0.8rem; } }
+
+    /* Hero: room below the string lights for the logo */
+    section.hero { padding-top: 100px; padding-bottom: 40px; }
+    @media (max-width: 700px) { section.hero { padding-top: 96px; } }
+
+    /* Phones: the crowd photo is busy behind the subheadline, so darken the text area and set the words heavier */
+    @media (max-width: 700px) {
+      .hero::after { background: linear-gradient(180deg, rgba(10,4,26,0.10) 0%, rgba(10,4,26,0.55) 26%, rgba(10,4,26,0.70) 50%, rgba(10,4,26,0.62) 78%, rgba(10,4,26,0.35) 100%) !important; }
+      .hero-sub { color: #fff !important; font-weight: 500 !important; font-size: 1rem !important; line-height: 1.6;
+        text-shadow: 0 1px 2px rgba(0,0,0,1), 0 2px 12px rgba(0,0,0,0.95) !important; }
+      .hero-meta-row { font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,1), 0 2px 10px rgba(0,0,0,0.95) !important; }
+    }
+
+    .pass-when { margin: -26px auto 16px; font-weight: 600; font-size: 0.92rem; line-height: 1.7; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+    @media (max-width: 600px) { .pass-when { font-size: 0.82rem; margin-top: -30px; } }
+
+    /* ── THREE SEATING PASSES ── */
+    .ticket-grid { grid-template-columns: repeat(2, 1fr) !important; max-width: 680px !important; }
+    .ticket-card.elite { border-color: rgba(255,215,0,0.75); box-shadow: 0 0 0 1px rgba(255,215,0,0.35), 0 12px 40px rgba(255,190,40,0.18); }
+    .ticket-card.elite::before { content: 'EXCLUSIVE EXPERIENCE'; position: absolute; top: 10px; right: 50%; transform: translateX(50%);
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em; color: #040810; padding: 4px 10px; border-radius: 9999px;
+      background: linear-gradient(135deg, #FFE08A, #FFC233); }
+    .ticket-card .pass-points { margin-top: 14px; }
+    .hero-from { margin-top: 14px; font-weight: 600; color: #FFE08A; text-shadow: 0 2px 8px rgba(0,0,0,0.9); font-size: 0.95rem; }
+    @media (max-width: 760px) {
+      .ticket-grid { grid-template-columns: 1fr !important; max-width: 420px !important; gap: 12px !important; }
+      .ticket-card { padding: 30px 18px 18px !important; }
+      .ticket-card .pass-points { width: 100%; max-width: 280px; margin-left: auto; margin-right: auto; }
+      .ticket-card .pass-points li { font-size: 0.86rem; }
+    }
+
+    /* ── LAST YEAR ── */
+    .s-lastyear { padding: 72px 0; text-align: center; background:
+        radial-gradient(circle at 20% 30%, rgba(255,138,31,0.26), transparent 42%),
+        radial-gradient(circle at 80% 70%, rgba(255,79,163,0.26), transparent 42%),
+        linear-gradient(180deg, #24104F 0%, #2B0F58 100%); }
+    .ly-card { position: relative; display: block; max-width: 760px; margin: 32px auto 0; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 9;
+      border: 1px solid rgba(255,215,0,0.4); box-shadow: 0 0 40px rgba(255,170,60,0.25), 0 20px 50px rgba(0,0,0,0.4); }
+    .ly-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; filter: brightness(0.8); }
+    .ly-card:hover img { transform: scale(1.04); }
+    .ly-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 82px; height: 82px; border-radius: 50%;
+      display: grid; place-items: center; background: linear-gradient(135deg, var(--saffron), var(--gold)); box-shadow: 0 0 0 10px rgba(255,200,60,0.25), 0 10px 30px rgba(0,0,0,0.5);
+      animation: lyPulse 2s ease-in-out infinite; }
+    .ly-play svg { width: 34px; height: 34px; fill: #1A0B3D; margin-left: 4px; }
+    @keyframes lyPulse { 0%, 100% { box-shadow: 0 0 0 8px rgba(255,200,60,0.25), 0 10px 30px rgba(0,0,0,0.5); } 50% { box-shadow: 0 0 0 18px rgba(255,200,60,0.08), 0 10px 30px rgba(0,0,0,0.5); } }
+    .ly-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 16px; font-weight: 700; font-size: 0.95rem; color: #fff;
+      background: linear-gradient(to top, rgba(10,4,26,0.9), transparent); }
+    @media (max-width: 600px) { .s-lastyear { padding: 56px 0; } .ly-card { aspect-ratio: 4 / 3; border-radius: 16px; margin-top: 24px; } .ly-play { width: 64px; height: 64px; } .ly-play svg { width: 26px; height: 26px; } .ly-label { font-size: 0.85rem; } }
+    @media (prefers-reduced-motion: reduce) { .ly-play { animation: none; } }
+
+    /* ═══ PARTY LIGHTS: brighter colours, string lights, bokeh, fireworks ═══ */
+    .hero { background: linear-gradient(180deg, rgba(20,6,40,0.05) 0%, rgba(20,6,40,0.0) 30%, rgba(30,8,60,0.40) 75%, #1A0B3D 100%), url(/newyear/hero-desktop.webp) center 55% / cover no-repeat; padding-top: 78px; }
+    @media (max-width: 700px) {
+      .hero { background: linear-gradient(180deg, rgba(20,6,40,0.05) 0%, rgba(20,6,40,0.0) 35%, rgba(30,8,60,0.45) 75%, #1A0B3D 100%), url(/newyear/hero-phone.webp) center 40% / cover no-repeat; padding-top: 70px; }
+    }
+    .hero::before { background:
+        radial-gradient(ellipse at 15% 20%, rgba(255,79,163,0.28) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 25%, rgba(255,200,60,0.26) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 100%, rgba(63,224,255,0.18) 0%, transparent 55%); mix-blend-mode: screen; }
+    .hero::after { background: radial-gradient(ellipse 66% 42% at 50% 54%, rgba(10,4,26,0.55) 0%, rgba(10,4,26,0.28) 55%, transparent 100%); }
+    body { background: #1A0B3D; }
+    .s-included { background:
+        radial-gradient(circle at 12% 18%, rgba(255,79,163,0.30), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(63,224,255,0.24), transparent 42%),
+        radial-gradient(circle at 50% 0%, rgba(255,200,60,0.22), transparent 50%),
+        linear-gradient(180deg, #1A0B3D 0%, #2B0F58 100%); }
+    .s-tickets { background:
+        radial-gradient(circle at 85% 15%, rgba(255,138,31,0.30), transparent 40%),
+        radial-gradient(circle at 10% 85%, rgba(181,123,255,0.30), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(255,79,163,0.16), transparent 55%),
+        linear-gradient(180deg, #2B0F58 0%, #3A1170 50%, #2B0F58 100%); }
+    .s-gallery { background:
+        radial-gradient(circle at 90% 10%, rgba(63,224,255,0.24), transparent 40%),
+        radial-gradient(circle at 8% 60%, rgba(255,200,60,0.22), transparent 40%),
+        linear-gradient(180deg, #2B0F58 0%, #24104F 100%); }
+    .s-gallery.alt { background:
+        radial-gradient(circle at 12% 15%, rgba(255,79,163,0.26), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(124,255,107,0.14), transparent 40%),
+        linear-gradient(180deg, #24104F 0%, #1C0C45 100%); }
+    .s-about { background:
+        radial-gradient(circle at 85% 20%, rgba(255,200,60,0.26), transparent 42%),
+        radial-gradient(circle at 15% 80%, rgba(63,224,255,0.20), transparent 42%),
+        linear-gradient(135deg, #1C0C45 0%, #3A1170 50%, #1C0C45 100%); }
+    footer { background: #140833; }
+    .stars { opacity: 1; }
+    .inc { background: rgba(255,255,255,0.07); border-color: rgba(255,215,0,0.32); box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 10px 30px rgba(255,79,163,0.10); }
+    .inc:hover { box-shadow: 0 0 26px rgba(255,200,60,0.35); }
+    .inc span { filter: drop-shadow(0 0 10px rgba(255,210,80,0.55)); }
+    .section-title { text-shadow: 0 0 28px rgba(255,190,60,0.35); }
+
+    .fx { position: relative; overflow: hidden; }
+    .fx > .wrap, .fx > .hero-inner { position: relative; z-index: 2; }
+    .garland { position: absolute; left: 0; right: 0; top: 0; height: 80px; z-index: 3; pointer-events: none; }
+    .garland svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .garland .wire { fill: none; stroke: #2a1d10; stroke-width: 2.5; }
+    .garland .bulb { filter: drop-shadow(0 0 6px currentColor); }
+    .garland .halo { opacity: 0.55; animation: twinkle 2.6s ease-in-out infinite; }
+    .garland .bulb { animation: twinkle 2.6s ease-in-out infinite; }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .bokeh { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .bokeh i { position: absolute; border-radius: 50%; opacity: 0; animation: bokeh linear infinite; mix-blend-mode: screen; }
+    @keyframes bokeh { 0% { transform: translateY(30px) scale(0.8); opacity: 0; } 15% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translateY(-120px) scale(1.1); opacity: 0; } }
+    .fireworks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .garland .bulb, .garland .halo, .bokeh i { animation: none; opacity: 0.6; } .fireworks { display: none; } }
+
+    /* Info note: teal, not gold, so it never looks like a pass card */
+    .reg-note { background: rgba(34,211,238,0.07) !important; border: 1px solid rgba(34,211,238,0.30) !important; border-left: 4px solid #22D3EE !important; border-radius: 14px !important; box-shadow: none !important; }
+    .reg-note-title { color: #67E8F9 !important; display: flex; align-items: center; gap: 8px; }
+    .reg-note-title::before { content: 'ℹ️'; font-size: 1rem; }
+    .reg-note li { color: rgba(255,255,255,0.86) !important; }
+    .reg-note li::marker { color: #67E8F9; }
+
+    /* ── BOOKING BUTTONS IN EVERY SECTION ── */
+    .sec-cta { text-align: center; margin-top: 40px; position: relative; z-index: 2; }
+    .sec-cta .btn-gold { padding: 15px 40px; }
+    .sec-cta-line { margin-top: 12px; font-size: 0.88rem; color: rgba(255,255,255,0.80); text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
+    a.ticket-card { color: inherit; text-decoration: none; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+    a.ticket-card:hover { transform: translateY(-4px); border-color: #FFD700; }
+    .card-book { margin-top: 16px; font-weight: 700; font-size: 0.85rem; color: #FFD966; }
+    a.ticket-card:hover .card-book { color: #FFD700; }
+
+    /* ── STICKY BOOKING BAR ── */
+    .sticky-cta { position: fixed; left: 50%; bottom: 16px; z-index: 900; transform: translate(-50%, 140%); transition: transform .35s ease;
+      width: min(720px, calc(100% - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 10px 10px 10px 22px; border-radius: 9999px; background: rgba(20,8,48,0.88); border: 1px solid rgba(255,215,0,0.45);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .sticky-cta.show { transform: translate(-50%, 0); }
+    .sticky-cta-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .sticky-cta-text strong { color: #fff; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-cta-text span { color: #FFD966; font-size: 0.78rem; font-weight: 600; }
+    .sticky-cta .btn-gold { flex: none; padding: 12px 24px; font-size: 0.9rem; }
+    body.has-sticky footer { padding-bottom: 100px; }
+    @media (max-width: 480px) {
+      .sticky-cta { bottom: 10px; padding: 8px 8px 8px 16px; }
+      .sticky-cta-text strong { font-size: 0.82rem; }
+      .sticky-cta-text span { font-size: 0.72rem; }
+      .sticky-cta .btn-gold { padding: 11px 18px; font-size: 0.85rem; }
+    }
+
+    /* Longer badges: one line, with room above the emoji */
+    .ticket-card.featured::before, .ticket-card.elite::before { white-space: nowrap; letter-spacing: 0.16em !important; font-size: 0.58rem !important; top: 12px !important; }
+    .ticket-card.featured, .ticket-card.elite { padding-top: 46px !important; }
+
+    /* ── ELITE EXTRAS: photo, "worth", early-bird ── */
+    .elite-photo { margin: 0 0 14px; width: 100%; border-radius: 14px; overflow: hidden; position: relative; border: 1px solid rgba(255,215,0,0.35); }
+    .elite-photo img { display: block; width: 100%; height: 130px; object-fit: cover; object-position: center 30%; }
+    .elite-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; font-size: 0.72rem; font-weight: 600; color: #fff;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.8)); text-align: center; }
+    .worth { margin: -4px 0 10px; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.75); }
+    .worth::before { content: ''; }
+    .early-bird { margin-top: 14px; width: 100%; padding: 9px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; line-height: 1.45; text-align: center;
+      color: #1A0B3D; background: linear-gradient(135deg, #FFE680, #FFC233); box-shadow: 0 6px 18px rgba(255,190,40,0.25); }
+    .ticket-card.elite .ticket-price-row { margin-bottom: 8px !important; }
+
+    /* ── FAQ ── */
+    .s-faq { padding: 80px 0 90px; background: linear-gradient(180deg, #120630, #1A0B3D); }
+    .faq-wrap { max-width: 760px; }
+    .faq-eye { text-align: center; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #FFD36B; margin: 0 0 8px; }
+    .faq-title { text-align: center; color: #fff; font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 800; margin: 0 0 28px; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item { border: 1px solid rgba(255,211,107,0.22); border-radius: 14px; background: rgba(255,255,255,0.03); padding: 0 18px; }
+    .faq-item summary { cursor: pointer; list-style: none; padding: 16px 28px 16px 0; position: relative; color: #fff; font-weight: 600; font-size: 0.98rem; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: '+'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: #FFD36B; font-size: 1.3rem; font-weight: 400; }
+    .faq-item[open] summary::after { content: '–'; }
+    .faq-item p { margin: 0 0 16px; color: rgba(255,255,255,0.78); font-size: 0.9rem; line-height: 1.6; }
+    .faq-item[open] { border-color: rgba(255,211,107,0.5); }
+
+    /* ══ PHONES: short first screen, price and Book button well above the fold ══ */
+    .hero .sh { display: none; }
+    @media (max-width: 700px) {
+      .hero .lg { display: none; }
+      .hero .sh { display: inline; }
+      section.hero { padding-top: 66px !important; padding-bottom: 36px !important; min-height: 0 !important; }
+      .hero .fireworks, .hero .bokeh { display: none !important; }
+      .hero .hero-text { display: flex; flex-direction: column; align-items: center; }
+      .hero .hero-logo { width: 130px !important; margin: 0 auto 10px !important; }
+      .hero .hero-eyebrow { margin-bottom: 10px !important; }
+      .hero .hero-title { margin-bottom: 10px !important; }
+      .hero .hero-sub { font-size: 0.92rem !important; line-height: 1.5 !important; margin: 0 0 12px !important; }
+      .hero .hero-meta { margin: 0 0 14px !important; gap: 6px !important; }
+      .hero .hero-meta-row { font-size: 0.88rem !important; }
+      .hero .hero-from { order: 1; margin: 0 0 10px !important; font-size: 1rem !important; color: #fff !important; }
+      .hero .hero-from b { color: #FFD84D; font-size: 1.35rem; }
+      .hero .hero-cta { order: 2; margin: 0 !important; width: 100%; display: flex; justify-content: center; }
+      .hero .hero-cta .btn-gold { width: 100%; max-width: 320px; text-align: center; justify-content: center; }
+    }
+
+    /* ══ HERO = exactly one screen: fills the first view, content scales with screen height ══ */
+    section.hero { height: 100vh; height: 100svh; min-height: 520px !important; box-sizing: border-box;
+      display: flex !important; flex-direction: column; justify-content: center; align-items: stretch;
+      padding: clamp(52px, 10vh, 96px) 0 clamp(14px, 3vh, 36px) !important; }
+    section.hero .hero-inner { width: 100%; margin-left: auto; margin-right: auto; }
+    @media (min-width: 701px) {
+      .hero .hero-logo { width: clamp(110px, 19vh, 200px) !important; height: auto; margin: 0 auto 1.6vh !important; }
+      .hero .hero-eyebrow { margin-bottom: 1.4vh !important; }
+      .hero .hero-title { font-size: min(5vw, 9.6vh, 4.8rem) !important; line-height: 1.08 !important; margin: 0 0 1.6vh !important; }
+      .hero .hero-sub { font-size: clamp(0.88rem, 2.1vh, 1.1rem) !important; line-height: 1.55 !important; margin-bottom: 1.8vh !important; }
+      .hero .hero-meta { margin-bottom: 2.2vh !important; gap: 0.8vh !important; }
+      .hero .hero-meta-row { font-size: clamp(0.82rem, 1.9vh, 1rem) !important; }
+      .hero .hero-cta { margin: 0 !important; }
+      .hero .hero-cta .btn-gold { padding-top: clamp(11px, 1.9vh, 18px) !important; padding-bottom: clamp(11px, 1.9vh, 18px) !important; }
+      .hero .hero-from { margin: 1.4vh 0 0 !important; }
+    }
+    /* Short phones (in-app browsers) */
+    @media (max-width: 700px) and (max-height: 640px) {
+      section.hero { padding-top: 56px !important; padding-bottom: 14px !important; }
+      .hero .hero-logo { width: 108px !important; margin-bottom: 6px !important; }
+      .hero .hero-eyebrow, .hero .hero-title { margin-bottom: 6px !important; }
+      .hero .hero-sub { margin-bottom: 8px !important; }
+      .hero .hero-meta { margin-bottom: 10px !important; }
+    }
+
+    /* One pass only (₹499): a single centred card */
+    .s-tickets .ticket-grid { grid-template-columns: 1fr !important; max-width: 400px !important; margin-left: auto !important; margin-right: auto !important; }
+
+    /* ── Claim pop-up ── */
+    .claim-sheet [hidden] { display: none !important; }
+    .claim-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(4,8,16,0.78); display: none; align-items: flex-end; justify-content: center; padding: 0; }
+    .claim-ov.open { display: flex; }
+    .claim-sheet { width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto; background: linear-gradient(180deg, #1D0E47, #120A33); border: 1px solid rgba(255,215,0,0.35); border-radius: 22px 22px 0 0; padding: 22px 20px 26px; color: #fff; position: relative; }
+    @media (min-width: 600px) { .claim-ov { align-items: center; padding: 20px; } .claim-sheet { border-radius: 22px; } }
+    .claim-x { position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); color: #fff; font-size: 1.3rem; cursor: pointer; }
+    .claim-sheet h3 { font-size: 1.35rem; font-weight: 800; color: #FFD700; padding-right: 36px; }
+    .claim-sheet .csub { margin-top: 4px; font-size: 0.88rem; color: rgba(255,255,255,0.8); line-height: 1.45; }
+    .claim-sheet label.f { display: block; margin-top: 14px; }
+    .claim-sheet label.f > span { display: block; font-size: 0.8rem; font-weight: 700; color: #FFE08A; margin-bottom: 6px; }
+    .claim-sheet input[type=tel], .claim-sheet input[type=text], .claim-sheet input[type=email] { width: 100%; padding: 13px 14px; font-size: 1rem; border: 1.5px solid rgba(255,215,0,0.4); border-radius: 12px; background: rgba(255,255,255,0.08); color: #fff; outline: none; font-family: inherit; }
+    .claim-sheet input::placeholder { color: rgba(255,255,255,0.45); }
+    .claim-sheet input:focus { border-color: #FFD700; box-shadow: 0 0 0 3px rgba(255,215,0,0.18); }
+    .claim-sheet .err { display: none; color: #FF9B8A; font-size: 0.82rem; margin-top: 6px; }
+    #lookupState { display: none; font-size: 0.82rem; margin-top: 6px; color: rgba(255,255,255,0.7); } #lookupState.found { color: #7CFFA0; font-weight: 600; }
+    #whoChips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { border: 1px solid #FFD700; background: rgba(255,215,0,0.12); color: #FFE08A; border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .saved-email { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border: 1.5px solid rgba(255,215,0,0.4); border-radius: 12px; font-size: 0.9rem; }
+    .saved-email small { color: rgba(255,255,255,0.6); }
+    .linkb { border: 0; background: none; color: #FFD700; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .xtra { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px dashed rgba(255,215,0,0.5); border-radius: 12px; background: rgba(255,215,0,0.08); margin-top: 16px; }
+    .xtra b { display: block; font-size: 0.95rem; } .xtra small { color: rgba(255,255,255,0.75); font-size: 0.8rem; line-height: 1.4; display: block; margin-top: 2px; }
+    .stepper { display: flex; flex: none; align-items: center; border: 1.5px solid #FFD700; border-radius: 10px; overflow: hidden; }
+    .stepper button { width: 36px; height: 38px; border: 0; background: transparent; color: #FFD700; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+    .stepper button:disabled { color: rgba(255,255,255,0.3); }
+    .stepper span { min-width: 30px; text-align: center; font-weight: 800; }
+    .pay-sum { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.06); font-size: 0.9rem; line-height: 1.5; }
+    .pay-sum b { color: #FFD700; }
+    .form-err { display: none; margin-top: 12px; padding: 12px; border-radius: 10px; background: rgba(255,90,70,0.15); color: #FFB4A8; font-size: 0.88rem; line-height: 1.45; }
+    .claim-sheet .hp { position: absolute; left: -9999px; opacity: 0; height: 0; }
+    #claimBtn { width: 100%; margin-top: 16px; padding: 15px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #FFD700, #FF9A1F); color: #1A0840; font-weight: 800; font-size: 1.02rem; cursor: pointer; font-family: inherit; }
+    #claimBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .claim-note { margin-top: 10px; text-align: center; font-size: 0.76rem; color: rgba(255,255,255,0.6); }
+  </style>
+  <!-- Meta Pixel (ISKCON dataset) -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '129427133454332');
+    fbq('track', 'PageView');
+    fbq('track', 'ViewContent', { content_name: 'New Year 2027', content_category: 'Event' });
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=129427133454332&ev=PageView&noscript=1"></noscript>
+  <script>
+    // Note that this visit started on the main event page (the register page reads it to record where the lead came from)
+    // ?v=t1 is a tracking label on the main page: bookings from this visit are recorded as page source t1
+    try { sessionStorage.setItem('ny27Entry', new URLSearchParams(location.search).get('v') === 't1' ? 't1' : 'main'); } catch (_) {}
+    // Remember which ad brought this visitor (utm_* tags), so the booking can record it.
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search), o = {}, found = false;
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
+          var v = q.get(k); if (v) { o[k] = v.slice(0, 150); found = true; }
+        });
+        // Meta adds fbclid to ad clicks even when the link has no utm tags: count those as Meta ads
+        if (!found && q.get('fbclid')) { o.utm_source = 'meta'; o.utm_medium = 'fbclid'; found = true; }
+        if (found) { o.t = Date.now(); localStorage.setItem('ny27Utm', JSON.stringify(o)); }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <div class="stars"></div>
+
+  <!-- HERO -->
+  <section class="hero fx" data-garland data-bokeh="16"><canvas class="fireworks" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <img class="hero-logo" src="/prabhupada/iskcon-logo-gold.png" alt="ISKCON Coimbatore" width="1031" height="334">
+        <span class="hero-eyebrow">FREE ENTRY PASS · 31 December 2026</span>
+        <h1 class="hero-title">
+          Welcome 2027<br>
+          <span>with Krishna</span>
+        </h1>
+        <p class="hero-sub"><span class="lg">A Grand Spiritual New Year Celebration with kirtan, spiritual talks, a campfire, games, cultural performances and dinner, for the whole family.</span><span class="sh">Kirtan, campfire, games, performances and dinner for the whole family.</span></p>
+        <div class="hero-meta">
+          <div class="hero-meta-row">
+            <svg class="hero-meta-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="lg">Thursday, 31 December 2026 · 7:00 PM – 1:15 AM</span><span class="sh">31 Dec · 7 PM – 1:15 AM</span>
+          </div>
+          <div class="hero-meta-row">
+            <svg class="hero-meta-icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.9-7-12a7 7 0 0114 0c0 5.1-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            <span class="lg">Kovai Chandra Open Ground, ISKCON Coimbatore</span><span class="sh">Kovai Chandra Open Ground</span>
+          </div>
+        </div>
+        <div class="hero-cta">
+          <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        </div>
+        <p class="hero-from"><span class="lg">Your first pass is FREE. Dinner included.</span><span class="sh"><b>FREE</b> pass · Dinner included</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT'S IN THE EVENING -->
+  <section class="s-included fx" data-bokeh="12">
+    <div class="wrap">
+      <p class="section-eye">All in One Evening</p>
+      <h2 class="section-title">What Awaits You</h2>
+      <p class="section-sub">Over six hours of devotion and joy, from 7 PM until we welcome 2027 together.</p>
+      <div class="inc-grid">
+        <div class="inc"><span>🎶</span><h3>Kirtan</h3><p>Sing, chant and dance to live music</p></div>
+        <div class="inc"><span>🎤</span><h3>Spiritual Talks</h3><p>Inspiring wisdom to start the year right</p></div>
+        <div class="inc"><span>🔥</span><h3>Campfire</h3><p>Songs and stories around the fire</p></div>
+        <div class="inc"><span>🎯</span><h3>Games</h3><p>Fun for children, youth and families</p></div>
+        <div class="inc"><span>💃</span><h3>Cultural Performances</h3><p>Dance, drama and devotional shows</p></div>
+        <div class="inc"><span>🍽️</span><h3>Dinner</h3><p>A full dinner prasadam, included in your pass</p></div>
+        <div class="inc"><span>🎆</span><h3>New Year Countdown</h3><p>Welcome 2027 with Krishna at midnight</p></div>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <p class="sec-cta-line">Kirtan, talks, campfire, games and dinner. Save your seat for the evening.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKETS -->
+  <section class="s-tickets fx" id="tickets" data-garland data-bokeh="12">
+    <div class="wrap">
+      <p class="section-eye">Your Free Pass</p>
+      <h2 class="section-title">Claim your free pass for Welcome 2027 with Krishna</h2>
+      <p class="section-sub">Your first pass is free and includes entry to the full celebration and dinner. Everyone aged 5 and above needs a pass. Extra tickets for family and friends are ₹499 each.</p>
+      <p class="pass-when">📅 Thursday, 31 December 2026 · 7:00 PM – 1:15 AM<br>📍 Kovai Chandra Open Ground, ISKCON Coimbatore</p>
+      <p class="full-house">Celebrate the arrival of 2027 with Krishna! Claim your pass early.</p>
+      <div class="ticket-grid">
+        <a href="#claim" data-claim aria-label="Claim your free pass" class="ticket-card">
+          <div class="ticket-emoji">🎟️</div>
+          <div class="ticket-name">Free Pass</div>
+          <div class="ticket-price-row"><span class="ticket-price">FREE</span></div>
+          <ul class="pass-points">
+            <li class="yes">Entry to the full celebration</li>
+            <li class="yes">15-item dinner included</li>
+            <li class="yes">Extra tickets are ₹499 each</li>
+          </ul>
+          <span class="card-book">Claim free pass →</span>
+        </a>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <p class="sec-cta-line">One free pass per mobile number. Extra tickets ₹499 each.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- A GLIMPSE OF THE EVENING -->
+  <section class="s-gallery fx" data-bokeh="8">
+    <div class="wrap">
+      <p class="section-eye">A Glimpse of the Evening</p>
+      <h2 class="section-title">Kirtan, Music &amp; Joy Under the Stars</h2>
+      <p class="section-sub">Moments from our open-air kirtan evenings at ISKCON Coimbatore.</p>
+      <div class="gallery">
+        <figure class="big"><img src="/newyear/bhajan-stage.webp" alt="Devotees singing bhajans on stage with harmonium and mridanga" loading="lazy"><figcaption>Live bhajans on stage</figcaption></figure>
+        <figure><img src="/newyear/bhajan-kirtan-lead.webp" alt="A monk leading kirtan on stage" loading="lazy"><figcaption>Kirtan</figcaption></figure>
+        <figure><img src="/newyear/bhajan-dancing.webp" alt="Devotees dancing in kirtan under festive lights" loading="lazy"><figcaption>Dancing in kirtan</figcaption></figure>
+        <figure class="wide"><img src="/newyear/bhajan-aerial.webp" alt="Aerial view of the lit-up open-air venue at night" loading="lazy"><figcaption>The open-air venue at night</figcaption></figure>
+        <figure class="wide"><img src="/newyear/bhajan-celebration.webp" alt="A crowd celebrating together under purple lights" loading="lazy"><figcaption>Celebrating together</figcaption></figure>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <p class="sec-cta-line">Be part of the kirtan under the stars this year.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAST YEAR -->
+  <section class="s-lastyear fx" data-bokeh="8">
+    <div class="wrap">
+      <p class="section-eye">New Year 2026</p>
+      <h2 class="section-title">Last Year's Celebration</h2>
+      <p class="section-sub">See how ISKCON Coimbatore welcomed 2026 with Krishna.</p>
+      <a class="ly-card" href="https://www.instagram.com/p/DTDjl1zkmd9/" target="_blank" rel="noopener">
+        <img src="/newyear/bhajan-celebration.webp" alt="Devotees celebrating in kirtan at ISKCON Coimbatore" loading="lazy">
+        <span class="ly-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="ly-label">Watch the video on Instagram ↗</span>
+      </a>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <p class="sec-cta-line">Last year was packed. Book early for 2027!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FESTIVALS AT THE TEMPLE -->
+  <section class="s-gallery alt">
+    <div class="wrap">
+      <p class="section-eye">The Temple by Night</p>
+      <h2 class="section-title">Sri Jagannath Mandir from Above</h2>
+      <p class="section-sub">Drone views of the temple lit up at night, where the evening takes place.</p>
+      <div class="gallery gallery-night">
+        <figure class="big"><img src="/newyear/night-drone-complex.webp" alt="Drone view of the illuminated temple complex" loading="lazy"><figcaption>The temple complex, lit up</figcaption></figure>
+        <figure class="tall"><img src="/newyear/night-drone-lights.webp" alt="Drone view of the colourful festival lights" loading="lazy"><figcaption>Festival lights</figcaption></figure>
+        <figure class="tall"><img src="/newyear/night-drone-temple.webp" alt="Drone view of the temple and the city at night" loading="lazy"><figcaption>Above the city</figcaption></figure>
+        <figure class="wide"><img src="/newyear/night-drone-campus.webp" alt="Drone view of the campus at dusk" loading="lazy"><figcaption>The campus at dusk</figcaption></figure>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <p class="sec-cta-line">Celebrate the New Year at the temple with your family.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / DETAILS -->
+  <section class="s-about fx" data-garland data-bokeh="10">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-text">
+          <img class="about-photo" src="/newyear/temple-golden-hour.webp" alt="The ISKCON Coimbatore campus at golden hour" loading="lazy">
+          <p class="label">About the Event</p>
+          <h2>Welcome the New Year with Devotion</h2>
+          <p>Join the ISKCON Coimbatore family for a beautiful evening of Hare Krishna kirtan, spiritual talks, a campfire, games and cultural performances, with dinner for everyone, as we welcome 2027 in Krishna consciousness.</p>
+          <p>Come, let us welcome the New Year together with devotion, joy and a renewed commitment to a Krishna-conscious life.</p>
+        </div>
+        <div class="detail-box">
+          <div class="detail-item">
+            <div class="detail-icon">📅</div>
+            <div>
+              <div class="detail-label">Date & Time</div>
+              <div class="detail-val">Thursday, 31 December 2026<br>7:00 PM – 1:15 AM</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">📍</div>
+            <div>
+              <div class="detail-label">Venue</div>
+              <div class="detail-val">Kovai Chandra Open Ground<br>ISKCON Coimbatore</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">🎟️</div>
+            <div>
+              <div class="detail-label">Registration</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>1st pass free · extra ₹499 each</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">📞</div>
+            <div>
+              <div class="detail-label">Contact</div>
+              <div class="detail-val"><a href="tel:+919042216108" style="color:var(--gold)">+91 90422 16108</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+        <p class="sec-cta-line">Seats are limited. Claim your free pass today.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="sticky-cta" id="stickyCta" aria-hidden="true">
+    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>31 Dec · 7 PM · FREE pass</span></div>
+    <a class="btn-gold" href="#claim" data-claim tabindex="-1">Claim Free Pass</a>
+  </div>
+
+  <!-- FAQ -->
+  <section class="s-faq" id="faq">
+    <div class="wrap faq-wrap">
+      <p class="faq-eye">Important Registration Information</p>
+      <h2 class="faq-title">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Is the pass really free?</summary><p>Yes. Your first pass is free and includes entry to the celebration and dinner prasadam. You only pay if you want extra tickets for others.</p></details>
+        <details class="faq-item"><summary>How many free passes can I get?</summary><p>One free pass per mobile number.</p></details>
+        <details class="faq-item"><summary>How much are extra tickets?</summary><p>₹499 each, with dinner included. Add them in the claim form and pay once.</p></details>
+        <details class="faq-item"><summary>Who needs to register?</summary><p>Registration is mandatory for every participant aged 5 years and above.</p></details>
+        <details class="faq-item"><summary>When is my pass confirmed?</summary><p>Your free pass is confirmed as soon as you submit the form. Extra tickets are confirmed after successful payment.</p></details>
+        <details class="faq-item"><summary>What should I bring to the event?</summary><p>Please show your reference number or registered mobile number at the entrance.</p></details>
+      </div>
+      <div class="sec-cta">
+        <a class="btn-gold btn-register" href="#claim" data-claim>Claim Your Free Pass</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
+  </footer>
+
+  <script>
+  /* Party lights: string lights, floating bokeh and fireworks in the hero */
+  (function () {
+    var COLORS = ['#FFD34D', '#FF4FA3', '#3FE0FF', '#FF8A1F', '#7CFF6B', '#B57BFF'];
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var NS = 'http://www.w3.org/2000/svg';
+    function mk(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+    function drawGarland(host) {
+      var g = host.querySelector(':scope > .garland');
+      if (!g) { g = document.createElement('div'); g.className = 'garland'; g.setAttribute('aria-hidden', 'true'); host.prepend(g); }
+      var w = host.clientWidth || 1200, h = 80, swags = Math.max(2, Math.round(w / 360));
+      var svg = mk('svg', { viewBox: '0 0 ' + w + ' ' + h });
+      var seg = w / swags, k = 0;
+      for (var i = 0; i < swags; i++) {
+        var x0 = i * seg, x1 = x0 + seg, cx = x0 + seg / 2, sag = 34;
+        svg.appendChild(mk('path', { class: 'wire', d: 'M' + x0 + ',4 Q' + cx + ',' + (4 + sag * 2) + ' ' + x1 + ',4' }));
+        var n = Math.max(5, Math.round(seg / 30));
+        for (var j = 1; j < n; j++, k++) {
+          var t = j / n, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+          var y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * (4 + sag * 2) + t * t * 4;
+          var c = COLORS[k % COLORS.length], d = (-(Math.random() * 2.6)).toFixed(2) + 's';
+          svg.appendChild(mk('circle', { class: 'halo', cx: x, cy: y + 12, r: 20, fill: c, opacity: 0.5, style: 'animation-delay:' + d + ';filter:blur(7px)' }));
+          svg.appendChild(mk('rect', { x: x - 3.5, y: y, width: 7, height: 6, rx: 1, fill: '#2a2018' }));
+          svg.appendChild(mk('ellipse', { class: 'bulb', cx: x, cy: y + 14, rx: 6.5, ry: 9, fill: c, style: 'animation-delay:' + d }));
+        }
+      }
+      g.replaceChildren(svg);
+    }
+
+    function addBokeh(host) {
+      var count = Number(host.dataset.bokeh) || 0;
+      if (window.innerWidth < 600) count = Math.ceil(count * 0.6);
+      var layer = document.createElement('div'); layer.className = 'bokeh'; layer.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < count; i++) {
+        var b = document.createElement('i'), size = 14 + Math.random() * 70, c = COLORS[i % COLORS.length];
+        b.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;' +
+          'background:radial-gradient(circle, ' + c + ' 0%, ' + c + '55 40%, transparent 70%);' +
+          '--o:' + (0.35 + Math.random() * 0.45).toFixed(2) + ';animation-duration:' + (7 + Math.random() * 9).toFixed(1) + 's;animation-delay:-' + (Math.random() * 10).toFixed(1) + 's';
+        layer.appendChild(b);
+      }
+      host.insertBefore(layer, host.firstChild);
+    }
+
+    var hosts = document.querySelectorAll('[data-garland]');
+    hosts.forEach(drawGarland);
+    document.querySelectorAll('[data-bokeh]').forEach(addBokeh);
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { hosts.forEach(drawGarland); }, 200); });
+
+    // Two big rockets on page load: they launch from the bottom corners, cross, burst once, and that's it
+    var cv = document.querySelector('.hero .fireworks');
+    if (!cv || reduce) return;
+    var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+    var W = cv.width, H = cv.height, small = window.innerWidth < 600, parts = [], trail = [], flashes = [];
+    var size = small ? 1 : 1.35;
+    function rocket(fromX, toX, toY, delay, colors) {
+      return { x: W * fromX, y: H + 20 * dpr, sx: W * fromX, sy: H + 20 * dpr, tx: W * toX, ty: H * toY, t: 0, delay: delay, done: false, colors: colors };
+    }
+    var rockets = [
+      rocket(0.08, 0.68, small ? 0.2 : 0.22, 0, ['#FFD34D', '#FF4FA3', '#FFF3B0']),
+      rocket(0.92, 0.32, small ? 0.15 : 0.17, 220, ['#3FE0FF', '#B57BFF', '#7CFF6B'])
+    ];
+
+    function burst(x, y, colors) {
+      [[colors[0], 1], [colors[1], 0.7], [colors[2], 0.42]].forEach(function (r) {
+        var n = small ? 60 : 80;
+        for (var i = 0; i < n; i++) {
+          var a = (Math.PI * 2 * i) / n + Math.random() * 0.05, v = (6.4 * r[1] * size + Math.random() * 0.7) * dpr;
+          parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.0058 + Math.random() * 0.0025, c: r[0], size: 3.2 });
+        }
+      });
+      for (var j = 0; j < 90; j++) {
+        var a2 = Math.random() * Math.PI * 2, v2 = Math.random() * 5.5 * size * dpr;
+        parts.push({ x: x, y: y, vx: Math.cos(a2) * v2, vy: Math.sin(a2) * v2, life: 1, decay: 0.0042 + Math.random() * 0.003, c: '#FFF3B0', size: 1.8, glitter: true });
+      }
+      flashes.push({ x: x, y: y, f: 1 });
+    }
+
+    var t0 = null;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+
+      rockets.forEach(function (r) {
+        if (r.done || now - t0 < r.delay) return;
+        r.t = Math.min(1, r.t + 0.018);
+        var e = 1 - Math.pow(1 - r.t, 2.2);                       // fast launch, slowing near the top
+        var px = r.x, py = r.y;
+        r.x = r.sx + (r.tx - r.sx) * e;
+        r.y = r.sy + (r.ty - r.sy) * e + Math.sin(e * Math.PI) * -18 * dpr;
+        var dx = r.x - px, dy = r.y - py;
+        for (var k = 0; k < 5; k++) trail.push({ x: r.x - dx * Math.random() + (Math.random() - 0.5) * 6 * dpr, y: r.y - dy * Math.random() + 6 * dpr,
+          vx: -dx * 0.05 + (Math.random() - 0.5) * 1.2 * dpr, vy: (0.8 + Math.random() * 1.6) * dpr, life: 1, c: k % 2 ? '#FFB347' : '#FFF3B0', size: 2.8 * size });
+        ctx.globalAlpha = 0.4; ctx.fillStyle = r.colors[0];
+        ctx.beginPath(); ctx.arc(r.x, r.y, 16 * size * dpr, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#FFFBEA';
+        ctx.beginPath(); ctx.arc(r.x, r.y, 5 * size * dpr, 0, 6.283); ctx.fill();
+        if (r.t >= 1) { r.done = true; burst(r.x, r.y, r.colors); }
+      });
+
+      for (var i = trail.length - 1; i >= 0; i--) {
+        var p = trail[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+        if (p.life <= 0) { trail.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life * 0.85; ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * dpr * p.life + 0.5, 0, 6.283); ctx.fill();
+      }
+
+      flashes.forEach(function (fl) {
+        if (fl.f <= 0) return;
+        var R = 220 * size * dpr, g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, R);
+        g.addColorStop(0, 'rgba(255,240,200,' + (0.6 * fl.f) + ')'); g.addColorStop(1, 'rgba(255,200,120,0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(fl.x - R, fl.y - R, R * 2, R * 2);
+        fl.f -= 0.045;
+      });
+
+      for (var m = parts.length - 1; m >= 0; m--) {
+        var q = parts[m];
+        q.x += q.vx; q.y += q.vy; q.vx *= 0.976; q.vy = q.vy * 0.976 + (q.glitter ? 0.022 : 0.05) * dpr; q.life -= q.decay;
+        if (q.life <= 0) { parts.splice(m, 1); continue; }
+        var tw = q.glitter ? (Math.random() > 0.5 ? 1 : 0.25) : 1;
+        ctx.globalAlpha = q.life * tw; ctx.fillStyle = q.c;
+        ctx.beginPath(); ctx.arc(q.x, q.y, q.size * dpr, 0, 6.283); ctx.fill();
+        if (!q.glitter) { ctx.globalAlpha = q.life * 0.22; ctx.beginPath(); ctx.arc(q.x, q.y, q.size * 3 * dpr, 0, 6.283); ctx.fill(); }
+      }
+
+      var live = rockets.some(function (r) { return !r.done; }) || parts.length || trail.length || flashes.some(function (f) { return f.f > 0; });
+      if (!live) { cv.remove(); return; }
+      requestAnimationFrame(frame);
+    }
+    setTimeout(function () { requestAnimationFrame(frame); }, 450);
+  })();
+  </script>
+  <script>
+  /* Sticky booking bar: stays on screen for the whole page once the hero button has scrolled away */
+  (function () {
+    var bar = document.getElementById('stickyCta'); if (!bar || !('IntersectionObserver' in window)) return;
+    document.body.classList.add('has-sticky');
+    var visible = new Set();
+    var targets = document.querySelectorAll('.hero-cta');
+    function update() {
+      var show = visible.size === 0 && window.scrollY > 200;
+      bar.classList.toggle('show', show);
+      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+      bar.querySelector('a').tabIndex = show ? 0 : -1;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); });
+      update();
+    });
+    targets.forEach(function (t) { io.observe(t); });
+    window.addEventListener('scroll', update, { passive: true });
+  })();
+  </script>
+
+  <!-- CLAIM POP-UP -->
+  <div class="claim-ov" id="claimOv" role="dialog" aria-modal="true" aria-label="Claim your free pass">
+    <div class="claim-sheet">
+      <button class="claim-x" id="claimX" type="button" aria-label="Close">×</button>
+      <h3>Claim your free pass</h3>
+      <p class="csub">Entry and 15-item dinner included. One free pass per mobile number.</p>
+      <label class="f"><span>Mobile number</span>
+        <input type="tel" id="regMobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" maxlength="10">
+        <div id="lookupState"></div><div id="whoChips"></div>
+        <div class="err" id="mobileErr"></div>
+      </label>
+      <label class="f"><span>Full name</span>
+        <input type="text" id="regName" autocomplete="name" placeholder="Your full name" maxlength="120">
+        <div class="err" id="nameErr"></div>
+      </label>
+      <label class="f"><span>Email *</span>
+        <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com" required>
+        <div class="saved-email" id="savedEmail" hidden><span>✉️ <b id="savedEmailText"></b> <small>(from our records)</small></span><button type="button" class="linkb" id="changeEmail">Change</button></div>
+        <div class="err" id="emailErr"></div>
+      </label>
+      <div class="xtra">
+        <div><b>Need more tickets?</b><small>Your first pass is free. Each extra ticket is ₹499 (dinner included).</small></div>
+        <div class="stepper" id="stepper"><button type="button" id="minus" aria-label="One fewer extra ticket">−</button><span id="qty">0</span><button type="button" id="plus" aria-label="One more extra ticket">+</button></div>
+      </div>
+      <p class="pay-sum" id="paySum"></p>
+      <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="form-err" id="regErr"></p>
+      <button id="claimBtn" type="button">Claim my free pass</button>
+      <p class="claim-note">Extra tickets are paid securely by Razorpay (UPI, card, net banking).</p>
+    </div>
+  </div>
+  <script>
+
+(function () {
+  'use strict';
+  const PRICE = 499, TICKET = 'nyd';
+  const $ = (id) => document.getElementById(id);
+  const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+  let extra = 0, useSavedEmail = false, firedLead = false, firedIC = false;
+  const known = {};
+
+  function render() {
+    $('qty').textContent = extra;
+    $('minus').disabled = extra <= 0; $('plus').disabled = extra >= 9;
+    const pay = PRICE * extra;
+    $('paySum').innerHTML = extra === 0
+      ? '<b>1 free pass</b> · nothing to pay'
+      : '<b>1 free pass</b> + <b>' + extra + ' extra ticket' + (extra === 1 ? '' : 's') + '</b> × ' + inr(PRICE) + ' = <b>' + inr(pay) + '</b> to pay';
+    $('claimBtn').textContent = extra === 0 ? 'Claim my free pass' : 'Claim free pass + pay ' + inr(pay);
+  }
+  $('minus').addEventListener('click', () => { if (extra > 0) { extra--; render(); } });
+  $('plus').addEventListener('click', () => { if (extra < 9) { extra++; render(); } });
+
+  // Email is required. If the temple already has one for this person it is shown (masked) and used; they can change it.
+  function showSavedEmail(nm) {
+    const masked = known[nm], input = $('regEmail');
+    if (masked && (!input.value || useSavedEmail)) {
+      useSavedEmail = true; input.value = ''; input.hidden = true;
+      $('savedEmailText').textContent = masked; $('savedEmail').hidden = false; $('emailErr').style.display = 'none';
+    } else if (!masked && useSavedEmail) { clearSavedEmail(false); }
+  }
+  function clearSavedEmail(focus) { useSavedEmail = false; $('savedEmail').hidden = true; $('regEmail').hidden = false; if (focus) $('regEmail').focus(); }
+  $('changeEmail').addEventListener('click', () => clearSavedEmail(true));
+
+  // Mobile first: names on the temple's records fill in
+  (function () {
+    const mobile = $('regMobile'), state = $('lookupState'), chips = $('whoChips'), name = $('regName');
+    let last = '', timer = null, autofilled = false;
+    name.addEventListener('input', () => {
+      autofilled = false;
+      const typed = name.value.trim();
+      if (known[typed]) showSavedEmail(typed); else if (useSavedEmail) clearSavedEmail(false);
+    });
+    async function lookup(phone) {
+      if (phone === last) return;
+      last = phone;
+      state.style.display = 'block'; state.className = ''; state.textContent = 'Checking our records…';
+      chips.replaceChildren();
+      let names = [], emails = [];
+      try {
+        const r = await fetch('/api/newyear2027', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'lookup', phone }) });
+        const d = await r.json(); names = d.names || []; emails = d.emails || [];
+      } catch (_) {}
+      if (mobile.value !== phone) return;
+      if (autofilled) name.value = '';
+      Object.keys(known).forEach((k) => delete known[k]);
+      names.forEach((n, i) => { if (emails[i]) known[n] = emails[i]; });
+      autofilled = names.length > 0;
+      if (names.length === 1) {
+        name.value = names[0]; showSavedEmail(names[0]);
+        state.className = 'found'; state.textContent = 'Hare Krishna, ' + names[0].split(' ')[0] + '! Welcome back.';
+      } else if (names.length > 1) {
+        name.value = names[0]; showSavedEmail(names[0]);
+        state.className = 'found'; state.textContent = 'Who is booking?';
+        names.forEach((n) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n;
+          b.addEventListener('click', () => { name.value = n; showSavedEmail(n); });
+          chips.append(b);
+        });
+      } else { state.style.display = 'none'; if (!name.value) name.focus(); }
+    }
+    mobile.addEventListener('input', () => {
+      mobile.value = mobile.value.replace(/\D/g, '').slice(0, 10);
+      clearTimeout(timer); $('mobileErr').style.display = 'none';
+      if (useSavedEmail) clearSavedEmail(false);
+      if (/^[6-9]\d{9}$/.test(mobile.value)) timer = setTimeout(() => lookup(mobile.value), 300);
+    });
+  })();
+
+  function loadRazorpay() {
+    return new Promise((res) => {
+      if (window.Razorpay) return res(true);
+      const sc = document.createElement('script');
+      sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      sc.onload = () => res(true); sc.onerror = () => res(false);
+      document.body.appendChild(sc);
+    });
+  }
+  function err(id, msg) { const e = $(id); e.textContent = msg; e.style.display = 'block'; }
+  const post = async (payload) => {
+    const res = await fetch('/api/newyear2027', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
+    return data;
+  };
+
+  async function submit() {
+    if ($('regHp').value) return;
+    const mobile = $('regMobile').value.trim(), name = $('regName').value.trim(), email = $('regEmail').value.trim();
+    ['mobileErr', 'nameErr', 'emailErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
+    let ok = true;
+    if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
+    if (name.replace(/\s+/g, ' ').length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
+    if (!useSavedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
+    if (!ok) return;
+    const btn = $('claimBtn');
+    btn.disabled = true; btn.textContent = 'Please wait…';
+    let utm = null;
+    try { const u = JSON.parse(localStorage.getItem('ny27Utm') || 'null'); if (u && Date.now() - (u.t || 0) < 30 * 24 * 3600 * 1000) utm = u; } catch (_) {}
+    const who = { name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, utm, website: '' };
+    try {
+      // 1. The free pass (no payment)
+      const free = await post({ ...who, kind: 'claim' });
+      if (!firedLead) { firedLead = true; try { if (window.fbq) fbq('track', 'Lead', { content_name: 'New Year 2027 Free Pass' }, { eventID: String(free.reference) }); } catch (_) {} }
+      if (extra === 0) {
+        try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: free.reference, t: Date.now() })); } catch (_) {}
+        window.location.href = '/newyear2027/thankyou?ref=' + encodeURIComponent(free.reference);
+        return;
+      }
+      // 2. Extra tickets: the normal paid booking, same as the tickets page
+      if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * extra, currency: 'INR', num_items: extra, content_name: 'New Year 2027 Standard' }); } catch (_) {} }
+      const loaded = await loadRazorpay();
+      const data = await post({ ...who, ticket: TICKET, seats: extra, participants: [name], pageSource: 'special' });
+      try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
+      if (data.checkout && data.checkout.url && !data.checkout.key_id) {
+        window.location.href = data.checkout.url;
+      } else if (data.checkout && loaded && window.Razorpay) {
+        const { key_id, ...rest } = data.checkout;
+        new window.Razorpay({
+          ...rest, key: key_id, theme: { color: '#F26A1B' },
+          modal: { ondismiss: () => { btn.disabled = false; render(); err('regErr', "Your free pass is saved. Payment for the extra tickets didn't go through. Tap the button to try again. If your UPI app didn't open, open this page in Chrome or Safari."); } },
+        }).open();
+      } else {
+        btn.disabled = false; render();
+        err('regErr', 'Online payment could not start right now, and nothing was charged. Your free pass is saved. Please try again in a while, or call / WhatsApp +91 90422 16108.');
+      }
+    } catch (e) {
+      if (useSavedEmail && /email/i.test(e.message || '')) { clearSavedEmail(true); err('emailErr', 'Please enter your email address.'); }
+      err('regErr', e.message || 'Something went wrong. Please try again.');
+      btn.disabled = false; render();
+    }
+  }
+  $('claimBtn').addEventListener('click', submit);
+  render();
+})();
+
+  // Open / close the pop-up from every "Claim" button on the page
+  (function () {
+    var ov = document.getElementById('claimOv');
+    function open(e) { if (e) e.preventDefault(); ov.classList.add('open'); document.body.style.overflow = 'hidden'; setTimeout(function () { var m = document.getElementById('regMobile'); if (m && !m.value) m.focus(); }, 120); }
+    function close() { ov.classList.remove('open'); document.body.style.overflow = ''; }
+    document.querySelectorAll('[data-claim]').forEach(function (a) { a.addEventListener('click', open); });
+    document.getElementById('claimX').addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  })();
+  </script>
+</body>
+</html>

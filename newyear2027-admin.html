@@ -78,6 +78,7 @@
     .pill-created { background: #FFF1CC; color: var(--yellow); }
     .pill-failed  { background: #FDE3E3; color: var(--red); }
     .pill-expired { background: #EEEBF6; color: var(--muted); }
+    .pill-free    { background: #E3EBFF; color: #2F55C8; }
     .ticket-nyc { background: #E8F0FF; color: #1D4ED8; padding: 3px 10px; border-radius: 999px; font-size: .7rem; font-weight: 700; }
     .ticket-nyd { background: #FFF0E3; color: var(--saffron); padding: 3px 10px; border-radius: 999px; font-size: .7rem; font-weight: 700; }
     .bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--violet), var(--gold)); }
@@ -160,6 +161,7 @@
         <option value="created">Pending</option>
         <option value="failed">Failed</option>
         <option value="expired">Expired</option>
+        <option value="free">Free pass</option>
       </select>
       <select id="filterTicket">
         <option value="">All Tickets</option>
@@ -251,6 +253,10 @@
     const direct = ppl(paid.filter((r) => channel(r).type === 'Direct'));
     const ads    = ppl(paid.filter((r) => channel(r).type === 'Ad'));
     const other  = ppl(paid) - direct - ads;
+    const spAll  = VIEW.filter((r) => r.page_source === 'special');
+    const spFree = spAll.filter((r) => r.status === 'free').length;
+    const spPaid = spAll.filter((r) => r.status === 'paid');
+    const spPpl  = ppl(spPaid), spAmt = spPaid.reduce((x, r) => x + (Number(r.amount) || 0), 0);
     const t1all  = VIEW.filter((r) => r.page_source === 't1');
     const t1paid = t1all.filter((r) => r.status === 'paid');
     const t1ppl  = ppl(t1paid), t1amt = t1paid.reduce((x, r) => x + (Number(r.amount) || 0), 0), t1leads = t1all.length;
@@ -263,6 +269,7 @@
       ${count('entry') ? `<div class="stat"><div class="stat-val">${count('entry')}</div><div class="stat-lbl">Event-Only people</div></div>` : ''}
       <div class="stat"><div class="stat-val">${direct}</div><div class="stat-lbl">People · Direct</div></div>
       <div class="stat"><div class="stat-val">${ads}</div><div class="stat-lbl">People · Ads</div>${other ? `<div class="stat-sub">+${other} other tagged links</div>` : ''}</div>
+      <div class="stat"><div class="stat-val saffron">${spFree}</div><div class="stat-lbl">Free passes · special page</div><div class="stat-sub">${spPpl} paid extra ticket${spPpl === 1 ? '' : 's'} · ₹${spAmt.toLocaleString('en-IN')}</div></div>
       <div class="stat"><div class="stat-val saffron">${t1ppl}</div><div class="stat-lbl">Sales · ?v=t1 link</div><div class="stat-sub">${t1paid.length} paid booking${t1paid.length === 1 ? '' : 's'} · ₹${t1amt.toLocaleString('en-IN')} · ${t1leads} lead${t1leads === 1 ? '' : 's'}</div></div>
       <div class="stat"><div class="stat-val green">₹${total.toLocaleString('en-IN')}</div><div class="stat-lbl">Total collected</div></div>
       <div class="stat"><div class="stat-val">${VIEW.length}</div><div class="stat-lbl">All registrations</div><div class="stat-sub">incl. unpaid</div></div>
@@ -299,7 +306,7 @@
   }
 
   // Which page the lead came from (saved with each booking since page tracking began)
-  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', t1: '?v=t1 link', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
+  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', t1: '?v=t1 link', special: 'Special page (?v=special)', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
   const pageLabel = (r) => PAGE_LABEL[r.page_source] || 'Before page tracking';
 
   // Where the booker came from, from the utm_* tags saved with the booking.
@@ -342,9 +349,9 @@
         <td>${o.elite}</td><td>${o.premium}</td><td>${o.standard}</td><td>${o.entry}</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('')
       : '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:24px">No paid bookings yet.</td></tr>'}</tbody>`;
     const pg = {};
-    VIEW.forEach((r) => { const l = pageLabel(r); const o = pg[l] || (pg[l] = { label: l, leads: 0, paidB: 0, people: 0, amount: 0 }); o.leads++; if (r.status === 'paid') { o.paidB++; o.people += Number(r.seats) || 1; o.amount += Number(r.amount) || 0; } });
+    VIEW.forEach((r) => { const l = pageLabel(r); const o = pg[l] || (pg[l] = { label: l, leads: 0, free: 0, paidB: 0, people: 0, amount: 0 }); o.leads++; if (r.status === 'free') o.free++; if (r.status === 'paid') { o.paidB++; o.people += Number(r.seats) || 1; o.amount += Number(r.amount) || 0; } });
     const PG = Object.values(pg).sort((a, b) => b.leads - a.leads);
-    $('pageTable').innerHTML = '<thead><tr><th>Page</th><th>Leads</th><th>Paid bookings</th><th>People paid</th><th>Conversion</th><th>Amount</th></tr></thead><tbody>' + (PG.length ? PG.map((o) => `<tr><td class="wrap"><b>${esc(o.label)}</b></td><td>${o.leads}</td><td>${o.paidB}</td><td><b>${o.people}</b></td><td>${o.leads ? Math.round(o.paidB / o.leads * 100) : 0}%</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No bookings yet.</td></tr>') + '</tbody>';
+    $('pageTable').innerHTML = '<thead><tr><th>Page</th><th>Leads</th><th>Free passes</th><th>Paid bookings</th><th>People paid</th><th>Conversion</th><th>Amount</th></tr></thead><tbody>' + (PG.length ? PG.map((o) => `<tr><td class="wrap"><b>${esc(o.label)}</b></td><td>${o.leads}</td><td>${o.free}</td><td>${o.paidB}</td><td><b>${o.people}</b></td><td>${o.leads ? Math.round(o.paidB / o.leads * 100) : 0}%</td><td>₹${o.amount.toLocaleString('en-IN')}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No bookings yet.</td></tr>') + '</tbody>';
     const sel = $('filterSource'), cur = sel.value;
     const labels = [...new Set(VIEW.map((r) => channel(r).label))].sort();
     const ps = $('filterPage'), pcur = ps.value;
@@ -379,7 +386,7 @@
     const paidPhones = new Set(ALL.filter((r) => r.status === 'paid').map((r) => String(r.phone)));
     const by = new Map();
     ALL.forEach((r) => {
-      if (r.status === 'paid') return;
+      if (r.status === 'paid' || r.status === 'free') return;
       if (stSel && r.status !== stSel) return;
       if (hideTest && /test/i.test(r.name || '')) return;
       const t = r.created_at ? new Date(r.created_at).getTime() : 0;

@@ -15,7 +15,22 @@
     },
     {
       "source": "/newyear2027",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": "special"
+        }
+      ],
+      "destination": "/newyear2027-special.html"
+    },
+    {
+      "source": "/newyear2027",
       "destination": "/newyear2027.html"
+    },
+    {
+      "source": "/newyear2027/special",
+      "destination": "/newyear2027-special.html"
     },
     {
       "source": "/newyear2027/tickets",
