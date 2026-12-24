@@ -49,7 +49,44 @@ const ensureTable = () => ready || (ready = (async () => {
  */
 const TEST_DONOR_SEATS = { '9876500001': 1, '9876500002': 2, '9876500003': 3, '9876500005': 5 };
 let donorTableReady = null;
+/**
+ * Optional live eligibility service (spreadsheet API). Set DONOR_API_URL (the execute URL, without the mobile) and DONOR_API_TOKEN in the
+ * hosting environment, never in code. It must return {outputs:[{name:'count', value:N}]} for ?mobile=NNNNNNNNNN.
+ * Safety: a control call with a number nobody has is made first. If the service returns seats for that too, it is not really looking
+ * numbers up, so it is ignored (we fall back to the ny27_donor_seats table) instead of handing out seats to everyone.
+ */
+const MAX_DONOR_SEATS = 5;
+const apiCache = new Map();
+let apiTrusted = { ok: null, at: 0 };
+async function callDonorApi(mobile) {
+  const url = process.env.DONOR_API_URL, token = process.env.DONOR_API_TOKEN;
+  const r = await fetch(`${url}${url.includes('?') ? '&' : '?'}mobile=${encodeURIComponent(mobile)}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`eligibility API ${r.status}`);
+  const d = await r.json();
+  const out = (d.outputs || []).find((o) => String(o.name).toLowerCase() === 'count') || (d.outputs || [])[0];
+  const n = Math.floor(Number(out && out.value));
+  if (!Number.isFinite(n) || n < 0) throw new Error('eligibility API returned no count');
+  return Math.min(MAX_DONOR_SEATS, n);
+}
+async function donorSeatsFromApi(mobile) {
+  if (!process.env.DONOR_API_URL || !process.env.DONOR_API_TOKEN) return undefined;
+  const hit = apiCache.get(mobile);
+  if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.n;
+  if (apiTrusted.ok === null || Date.now() - apiTrusted.at > 10 * 60 * 1000) {
+    const control = await callDonorApi('0000000000');
+    apiTrusted = { ok: control === 0, at: Date.now() };
+    if (!apiTrusted.ok) console.error('NY27 eligibility API returned seats for a control number, so it is being ignored.');
+  }
+  if (!apiTrusted.ok) return undefined;
+  const n = await callDonorApi(mobile);
+  apiCache.set(mobile, { n, at: Date.now() });
+  return n;
+}
 async function donorSeats(mobile) {
+  try {
+    const fromApi = await donorSeatsFromApi(mobile);
+    if (fromApi !== undefined && fromApi > 0) return fromApi;
+  } catch (err) { console.error('NY27 eligibility API failed:', err.message); }
   if (!sql) return TEST_DONOR_SEATS[mobile] || null;
   await ensureTable();
   donorTableReady = donorTableReady || sql.query('create table if not exists ny27_donor_seats (phone text primary key, seats integer not null check (seats between 1 and 20), updated_at timestamptz not null default now())').catch((e) => { donorTableReady = null; throw e; });
@@ -344,7 +381,13 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, free: true, reference, seats: want, remaining: remaining - want });
     }
 
-    const ticketKey = String(body.ticket || '').trim().toLowerCase();
+    let ticketKey = String(body.ticket || '').trim().toLowerCase();
+    // Donor page: seat type follows eligibility. Donors (at least one reserved seat) book additional seats as Special Seating,
+    // everyone else books Standard Seating. Decided here, never trusted from the browser.
+    if (String(body.pageSource) === 'donor') {
+      const seatsFor = await donorSeats(phone.replace(/\D/g, '').slice(-10)).catch(() => null);
+      ticketKey = seatsFor ? 'nyp' : 'nyd';
+    }
     const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;
     if (!ticket) return res.status(400).json({ error: 'Please choose a pass.' });
     if (!ticket.open) return res.status(400).json({ error: 'This pass is not open for booking. Please choose another pass.' });

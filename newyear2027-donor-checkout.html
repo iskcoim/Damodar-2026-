@@ -130,11 +130,11 @@
       </div>
       <div id="nfBox" style="display:none">
         <h1>No reserved seats found</h1>
-        <div class="nf">We could not find reserved seats for this mobile number. Please check the number, or call / WhatsApp us on <a href="tel:+919042216108" style="color:#E9C46A">+91 90422 16108</a>. You can still book seats below at ₹799 each.</div>
+        <div class="nf">We could not find reserved seats for this mobile number. Please check the number, or call / WhatsApp us on <a href="tel:+919042216108" style="color:#E9C46A">+91 90422 16108</a>. You can still book seats below at ₹499 each.</div>
       </div>
       <div class="addbox">
         <div class="addrow">
-          <div><b id="addTitle">Need additional seats?</b><small>₹799 per seat · dinner prasadam included</small></div>
+          <div><b id="addTitle">Need additional seats?</b><small id="addSub">₹799 per seat · dinner prasadam included</small></div>
           <div class="stepper"><button type="button" id="minus" aria-label="One fewer additional seat">−</button><span id="qty">0</span><button type="button" id="plus" aria-label="One more additional seat">+</button></div>
         </div>
       </div>
@@ -177,7 +177,7 @@
 <script>
 (function () {
   'use strict';
-  const PRICE = 799, TICKET = 'nyp';
+  let PRICE = 799;
   const $ = (id) => document.getElementById(id);
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
   const NAMES = ['Your mobile number', 'Your seats', 'Your details', 'Review and confirm'];
@@ -219,7 +219,7 @@
         post({ kind: 'lookup', phone: m }).catch(() => ({ names: [], emails: [] })),
       ]);
       S.mobile = m; S.found = !!ent.found; S.reserved = ent.seats || 0; S.claimed = ent.claimed || 0; S.remaining = ent.remaining || 0;
-      S.take = S.remaining; S.extra = 0;
+      PRICE = S.found ? 799 : 499; S.take = S.remaining; S.extra = 0;
       S.known = {}; (who.names || []).forEach((n, i) => { if (who.emails && who.emails[i]) S.known[n] = who.emails[i]; });
       S.names = who.names || [];
       renderSeats();
@@ -254,6 +254,7 @@
         $('doneMsg').style.display = ''; $('doneMsg').textContent = 'All ' + S.reserved + ' of your reserved seats are already confirmed. You can add more seats below.';
       }
     } else { S.take = 0; }
+    $('addSub').textContent = inr(PRICE) + ' per seat · dinner prasadam included';
     $('addTitle').textContent = S.found ? 'Bringing more family or friends?' : 'How many seats would you like?';
     renderSum();
   }
@@ -351,10 +352,10 @@
         location.href = '/newyear2027/thankyou?ref=' + encodeURIComponent(ref);
         return;
       }
-      if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * S.extra, currency: 'INR', num_items: S.extra, content_name: 'New Year 2027 Special Seating' }); } catch (_) {} }
+      if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * S.extra, currency: 'INR', num_items: S.extra, content_name: S.found ? 'New Year 2027 Special Seating' : 'New Year 2027 Standard Seating' }); } catch (_) {} }
       const loaded = await loadRazorpay();
       const extraNames = guests.slice(Math.max(0, S.take - 1));
-      const data = await post({ ...who, ticket: TICKET, seats: S.extra, participants: S.take ? extraNames : [name, ...extraNames], pageSource: 'donor' });
+      const data = await post({ ...who, seats: S.extra, participants: S.take ? extraNames : [name, ...extraNames], pageSource: 'donor' });
       try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
       if (data.checkout && data.checkout.url && !data.checkout.key_id) { location.href = data.checkout.url; }
       else if (data.checkout && loaded && window.Razorpay) {
