@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Book tickets | New Year 2027 Celebrations · ISKCON Coimbatore</title>
+  <title>New Year's Eve with Krishna · ISKCON Coimbatore</title>
   <meta name="description" content="Book tickets for New Year 2027 Celebrations, 31 Dec 2026, 7 PM at Kovai Chandra Open Ground, ISKCON Coimbatore. ₹499 per person, dinner included.">
   <link rel="icon" href="/logo.jpg">
   <style>
@@ -125,6 +125,25 @@
     .faq summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: #5B3FD6; font-weight: 700; }
     .faq details[open] summary::after { content: "−"; }
     .faq p { padding: 0 14px 14px; color: #444; font-size: 0.9rem; line-height: 1.6; }
+
+    /* First screen */
+    .hero { padding: 16px 16px 4px; }
+    .hero h1 { padding: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+    .hero .when { padding: 8px 0 0; font-size: 1rem; }
+    .hero .price { margin-top: 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .hero .price b { font-size: 1.9rem; font-weight: 800; color: #111; letter-spacing: -.02em; }
+    .hero .price span { font-size: 0.95rem; color: #333; font-weight: 600; }
+    .hero .price .din { background: linear-gradient(90deg, #FFE08A, #FFC93C); color: #4a2f00; border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; font-weight: 800; }
+    .hero .feat { margin-top: 10px; font-size: 0.93rem; font-weight: 600; color: #333; line-height: 1.45; }
+    .hero .badges { margin-top: 8px; font-size: 0.85rem; color: #1a7f37; font-weight: 700; line-height: 1.4; }
+    .hero .seatsline { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #b3341b; font-weight: 800; font-size: 0.92rem; }
+    .hero .seatsline small { color: #777; font-weight: 600; font-size: 0.8rem; }
+    .hero .hcta { width: 100%; margin-top: 12px; padding: 15px; border: 0; border-radius: 12px; background: #111; color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+    .hero .payline { margin-top: 8px; text-align: center; color: #666; font-size: 0.8rem; }
+    .sec-gap { height: 12px; }
+    .helpline { margin: 0 16px 20px; padding: 14px; border-radius: 14px; background: #f6f6f8; text-align: center; font-size: 0.92rem; color: #333; }
+    .helpline a { color: #5B3FD6; font-weight: 800; text-decoration: none; }
+    @media (max-height: 700px) { .hero h1 { font-size: 1.5rem; } .hero .feat, .hero .badges { margin-top: 6px; } }
   </style>
   <script>
     // Remember which ad brought this visitor (utm_* tags), so the booking can record it.
@@ -161,24 +180,37 @@
 
   <!-- VIEW 1: EVENT + TICKET -->
   <div class="view on" id="v1">
-    <h1>New Year 2027 Celebrations</h1>
-    <p class="tag">Start 2027 with clarity, peace and energy, with Lord Krishna's blessings</p>
-    <p class="when">Thu, 31 Dec · 7:00 PM – 1:15 AM</p>
-    <p class="where">📍 Kovai Chandra Open Ground, ISKCON Coimbatore</p>
-    <p class="dinner">🍛 <b>15-item sattvic dinner</b> included in ₹499</p>
+    <div class="hero">
+      <h1>New Year's Eve with Krishna</h1>
+      <p class="when">Thu, 31 Dec · 7 PM to 1:15 AM · ISKCON Coimbatore</p>
+      <div class="price"><b>₹499</b><span>per person</span><span class="din">15-item dinner included</span></div>
+      <p class="feat">Live music · Campfire · Games · Midnight countdown</p>
+      <p class="badges">Alcohol-free · Families welcome · Under 5 free</p>
+      <p class="seatsline"><span id="seatLine">Limited seats only</span><small id="daysLeft"></small></p>
+      <button class="hcta" id="heroCta" type="button">Add ticket · ₹499</button>
+      <p class="payline">Pay by UPI, card or net banking · Free parking</p>
+    </div>
+
+    <h2 style="padding-top:18px">Moments from past celebrations</h2>
     <div class="car-wrap">
       <div class="car" id="car">
-        <figure><img src="/newyear/bhajan-celebration.webp" alt="Dancing with live music at ISKCON Coimbatore"><figcaption>Live music and dance</figcaption></figure>
         <figure><img src="/newyear/bhajan-dancing.webp" alt="Families dancing under festive lights" loading="lazy"><figcaption>Families celebrating together</figcaption></figure>
+        <figure><img src="/newyear/bhajan-celebration.webp" alt="Dancing with live music at ISKCON Coimbatore" loading="lazy"><figcaption>Live music and dance</figcaption></figure>
         <figure><img src="/newyear/full-house.webp" alt="A crowd of families seated at the open ground" loading="lazy"><figcaption>A full open ground</figcaption></figure>
         <figure><img src="/newyear/bhajan-aerial.webp" alt="Aerial view of the open-air venue at night" loading="lazy"><figcaption>The open-air venue at night</figcaption></figure>
         <figure><img src="/newyear/night-drone-temple.webp" alt="The temple lit up at night" loading="lazy"><figcaption>The temple at night</figcaption></figure>
       </div>
-      <span class="car-badge">🎉 Alcohol-free · Families welcome</span>
       <div class="dots" id="dots"></div>
     </div>
 
-    <p class="scarce"><span class="seat-line">⚠️ Limited to 80 seats only</span><span id="daysLeft"></span></p>
+    <div class="stack">
+      <h3>What you get for ₹499</h3>
+      <ul>
+        <li>Entry to the open-air celebration</li><li class="hl">15-item South Indian sattvic dinner prasadam, included</li><li>Live music</li><li>Campfire and games</li><li>Cultural performances</li><li>Midnight countdown to 2027</li><li>And much more</li><li>Free parking inside the campus</li>
+      </ul>
+      <div class="tot"><s>Usually ₹700 to ₹2,600+ elsewhere</s><b>₹499</b></div>
+      <p>No hidden charges. Instant confirmation after payment. Pay securely by UPI, card or net banking.</p>
+    </div>
 
     <h2>Your 31st night: two ways</h2>
     <div class="vs">
@@ -188,46 +220,12 @@
         <li>₹499 with a full 15-item dinner included</li><li>Live music, campfire, games and countdown, alcohol-free</li><li>Bring the whole family. Under 5 enter free</li><li>Start 2027 with clarity, peace and energy</li></ul></div>
     </div>
 
-    <div class="stack">
-      <h3>Everything in your ₹499 ticket</h3>
-      <ul>
-        <li>Entry to the open-air celebration</li><li class="hl">15-item South Indian sattvic dinner prasadam, included</li><li>Live music</li><li>Campfire and games</li><li>Cultural performances</li><li>Midnight countdown to 2027</li><li>And much more</li><li>Free parking inside the campus</li>
-      </ul>
-      <div class="tot"><s>Usually ₹700 to ₹2,600+ elsewhere</s><b>₹499</b></div>
-      <p>No hidden charges. Instant confirmation after payment. Pay securely by UPI, card or net banking.</p>
-    </div>
-
     <div class="proofrow">
       <div><b>35+ years</b><span>serving Coimbatore, since 1991</span></div>
       <div><b>60 years</b><span>of ISKCON worldwide, since 1966</span></div>
       <div><b>100%</b><span>alcohol-free and family-safe</span></div>
       <div><b>100%</b><span>Krishna prasadam, sattvic (no onion, no garlic)</span></div>
     </div>
-
-    <h2>Select tickets</h2>
-    <div class="card date-card"><div class="ic">📅</div><div><b>Thu, 31 Dec, 2026</b><small>7 PM – 1:15 AM</small></div></div>
-    <div class="card">
-      <div class="tk">
-        <div>
-          <b>Entry + 15-item Dinner</b>
-          <div class="pr">₹499</div>
-          <small>Per person. Includes the 15-item South Indian dinner, live music, campfire, games, the midnight countdown and more. Ages 5 and above need a ticket.</small>
-        </div>
-        <div>
-          <button class="add" id="add" type="button">Add</button>
-          <div class="stepper" id="stepper"><button type="button" id="minus" aria-label="One fewer">−</button><span id="qty">1</span><button type="button" id="plus" aria-label="One more">+</button></div>
-        </div>
-      </div>
-    </div>
-
-    <h2>About</h2>
-    <div class="about">
-      Welcome 2027 with Lord Krishna, for a blessed and successful year.
-      <ul>
-        <li>Live music</li><li>Campfire and games</li><li>Cultural performances</li><li>15-item South Indian dinner</li><li>Countdown to midnight and more</li>
-      </ul>
-    </div>
-    <div class="trust"><span>🛕 ISKCON Coimbatore since 1991</span><span>🚗 Free parking</span><span>🔒 Secure payment</span></div>
 
     <h2>Frequently asked questions</h2>
     <div class="faq">
@@ -241,11 +239,12 @@
       <details><summary>What time and where?</summary><p>Thursday, 31 December, 7:00 PM to 1:15 AM at Kovai Chandra Open Ground, ISKCON Coimbatore.</p></details>
       <details><summary>Need help with your booking?</summary><p>Call or WhatsApp +91 90422 16108.</p></details>
     </div>
+    <p class="helpline">Need help? Call or WhatsApp <a href="tel:+919042216108">+91 90422 16108</a></p>
   </div>
 
   <!-- VIEW 2: CHECKOUT -->
   <div class="view" id="v2">
-    <h1 style="font-size:1.3rem">Confirm your booking</h1>
+    <h1 style="font-size:1.4rem;padding:16px 16px 0">Almost done</h1>
     <div class="card" style="margin-top:14px">
       <div class="sum cnt"><span><b>Tickets</b><small id="sumName"></small></span>
         <div class="stepper" id="stepper2" style="display:flex"><button type="button" id="minus2" aria-label="One fewer">−</button><span id="qty2">1</span><button type="button" id="plus2" aria-label="One more">+</button></div>
@@ -264,20 +263,20 @@
       <input type="text" id="regName" autocomplete="name" placeholder="Your full name" maxlength="120">
       <div class="err" id="nameErr"></div>
     </label>
-    <label class="f"><span>Email <b style="color:#c4261d">*</b></span>
-      <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com" required>
+    <label class="f"><span>Email <small style="font-weight:600;color:#888">(optional)</small></span>
+      <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com">
       <div class="saved-email" id="savedEmail" hidden><span>✉️ <b id="savedEmailText"></b> <small>(from our records)</small></span><button type="button" class="linkb" id="changeEmail">Change</button></div>
       <div class="err" id="emailErr"></div>
     </label>
     <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="form-err" id="regErr"></p>
-    <p class="secure">🔒 Secure payment by Razorpay · UPI, cards, net banking</p>
+    <p class="secure">Secure payment by Razorpay. Your seat is confirmed once payment succeeds.</p>
   </div>
 </div>
 
 <div class="bar" id="bar"><div class="bar-in">
-  <div class="amt"><div><b id="barAmt">₹499</b><small id="barNote">onwards</small></div><div class="urg"><span id="barUrg">Limited seats only</span></div></div>
-  <button class="cta" id="cta" type="button">Book tickets</button>
+  <div class="amt"><div><b id="barAmt">₹499</b><small id="barNote">per person</small></div><div class="urg"><span id="barUrg">Limited seats only</span></div></div>
+  <button class="cta" id="cta" type="button">Add ticket · ₹499</button>
 </div></div>
 
 <script>
@@ -286,19 +285,14 @@
   const PRICE = 499, TICKET = 'nyd';
   const $ = (id) => document.getElementById(id);
   const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
-  let seats = 0, view = 1, useSavedEmail = false;
+  let seats = 0, view = 1, useSavedEmail = false, firedIC = false, firedATC = false;
   const known = {};
 
   function render() {
-    const has = seats > 0;
-    $('add').style.display = has ? 'none' : 'block';
-    $('stepper').style.display = has ? 'flex' : 'none';
-    $('qty').textContent = seats;
-    $('minus').disabled = seats <= 1; $('plus').disabled = seats >= 10;
     if (view === 1) {
-      $('barAmt').textContent = inr(has ? PRICE * seats : PRICE);
-      $('barNote').textContent = has ? (seats === 1 ? '1 ticket' : seats + ' tickets') : 'onwards';
-      $('cta').textContent = has ? 'Proceed' : 'Book tickets';
+      $('barAmt').textContent = inr(PRICE);
+      $('barNote').textContent = 'per person';
+      $('cta').textContent = 'Add ticket · ' + inr(PRICE);
       $('cta').disabled = false;
     } else {
       const t = PRICE * seats;
@@ -307,24 +301,27 @@
       $('cta').textContent = 'Pay ' + inr(t);
     }
   }
+  // Adds one ticket and opens the details form. AddToCart is sent once per visit, however many times they come back to it.
+  function addTicket() {
+    if (seats === 0) seats = 1;
+    if (!firedATC) { firedATC = true; try { if (window.fbq) fbq('track', 'AddToCart', { value: PRICE * seats, currency: 'INR' }); } catch (_) {} }
+    go(2);
+  }
   function go(n) {
     view = n;
     $('v1').classList.toggle('on', n === 1); $('v2').classList.toggle('on', n === 2);
     $('back').classList.toggle('on', n === 2);
-    $('topTitle').textContent = n === 2 ? 'New Year 2027 Celebrations' : 'ISKCON Coimbatore';
+    $('topTitle').textContent = n === 2 ? "New Year's Eve with Krishna" : 'ISKCON Coimbatore';
     window.scrollTo(0, 0);
     if (n === 2) { if (!$('regMobile').value) setTimeout(() => $('regMobile').focus(), 80); }
     render();
   }
-  $('add').addEventListener('click', () => { seats = 1; render(); });
-  $('minus').addEventListener('click', () => { if (seats > 1) { seats--; render(); } });
-  $('plus').addEventListener('click', () => { if (seats < 10) { seats++; render(); } });
   $('back').addEventListener('click', () => go(1));
   function bump(d) { const n = Math.min(10, Math.max(1, seats + d)); if (n === seats) return; seats = n; render(); }
   $('minus2').addEventListener('click', () => bump(-1));
   $('plus2').addEventListener('click', () => bump(1));
 
-  // Email is required. If the temple already has one for this person it is shown (masked) and used; they can change it.
+  // Email is optional. If the temple already has one for this person it is shown (masked) and used; they can change it.
   function showSavedEmail(nm) {
     const masked = known[nm], input = $('regEmail');
     if (masked && (!input.value || useSavedEmail)) {
@@ -399,10 +396,11 @@
     let ok = true;
     if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
     if (name.replace(/\s+/g, ' ').length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
-    if (!useSavedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
+    if (!useSavedEmail && email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', 'Please check your email address.'); ok = false; }
     if (!ok) return;
     const participants = [name];  // one name per booking: the other guests are not asked for names
-    try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * seats, currency: 'INR', num_items: seats, content_name: 'New Year 2027 Standard' }); } catch (_) {}
+    // InitiateCheckout once per visit: a retry after a failed payment is not a new checkout
+    if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * seats, currency: 'INR', num_items: seats, content_name: 'New Year 2027 Standard' }); } catch (_) {} }
     const btn = $('cta');
     btn.disabled = true; btn.textContent = 'Opening secure payment…';
     try {
@@ -422,14 +420,13 @@
         const { key_id, ...rest } = data.checkout;
         new window.Razorpay({
           ...rest, key: key_id, theme: { color: '#5B3FD6' },
-          modal: { ondismiss: () => { btn.disabled = false; render(); err('regErr', 'Payment was not completed. Your booking (ref ' + data.reference + ') is saved. Tap Pay again to finish.'); } },
+          modal: { ondismiss: () => { btn.disabled = false; render(); err('regErr', "Your payment didn't go through. Tap Pay to try again. If your UPI app didn't open, open this page in Chrome or Safari."); } },
         }).open();
       } else {
         btn.disabled = false; render();
         err('regErr', 'Online payment could not start right now, and nothing was charged. Please try again in a while, or call / WhatsApp +91 90422 16108 with your reference ' + data.reference + '.');
       }
     } catch (e) {
-      if (useSavedEmail && /email/i.test(e.message || '')) { clearSavedEmail(true); err('emailErr', 'Please enter your email address.'); }
       err('regErr', e.message || 'Something went wrong. Please try again.');
       btn.disabled = false; render();
     }
@@ -437,11 +434,10 @@
 
   $('cta').addEventListener('click', () => {
     if (view === 1) {
-      if (seats === 0) seats = 1;
-      try { if (window.fbq) fbq('track', 'AddToCart', { value: PRICE * seats, currency: 'INR' }); } catch (_) {}
-      go(2);
+      addTicket();
     } else { pay(); }
   });
+  $('heroCta').addEventListener('click', addTicket);
   render();
 
 
@@ -455,14 +451,16 @@
     }, { passive: true });
   })();
 
-  // Real seats left (paid bookings from the database) and days to go
+  // Real seats left: 80 minus seats already PAID (the server counts only paid bookings). If the count cannot be read, no number is shown.
   (function () {
     var TOTAL = 80;
     fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || typeof d.booked !== 'number') return;
+      if (!d || typeof d.booked !== 'number' || d.booked < 0) return;
       var left = Math.max(0, TOTAL - d.booked);
-      // Shows "Limited seats only" (no number); switches to Sold out only when the real count reaches zero
-      if (!left) { document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = 'Sold out'; }); $('barUrg').textContent = 'Sold out'; }
+      if (!left) { $('seatLine').textContent = 'Sold out'; $('barUrg').textContent = 'Sold out'; $('cta').disabled = true; $('heroCta').disabled = true; $('heroCta').style.background = '#b9b9c0'; return; }
+      var none = left === TOTAL;  // nothing paid yet: say 80 seats in total, not "80 of 80 left"
+      $('seatLine').textContent = none ? 'Only 80 seats in total' : 'Only ' + left + ' of ' + TOTAL + ' seats left';
+      $('barUrg').textContent = none ? 'Only 80 seats' : 'Only ' + left + ' seats left';
     }).catch(function () {});
     var days = Math.ceil((new Date('2026-12-31T19:00:00+05:30') - Date.now()) / 86400000);
     if (days > 1) $('daysLeft').textContent = days + ' days to go';
