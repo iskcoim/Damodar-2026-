@@ -650,6 +650,24 @@
     .how-step:first-child h3 { font-size: 1.3rem; }
     .claim-sheet h3 { font-size: 1.6rem; }
     .stat-free { display:inline-block; background: linear-gradient(90deg,#FFD54A,#FF9A1F); color:#1A0840; font-weight:900; border-radius:8px; padding:0 8px; }
+
+    /* Hero readability: a dark glass panel behind the text, larger and brighter copy */
+    .hero .hero-text { background: linear-gradient(180deg, rgba(14,6,36,0.72), rgba(14,6,36,0.82)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid rgba(255,215,0,0.28); border-radius: 22px; padding: 22px 20px 24px !important; box-shadow: 0 18px 50px rgba(0,0,0,0.5); max-width: 640px; margin: 0 auto; }
+    .hero .hero-logo { margin-bottom: 14px !important; }
+    .hero .hero-title { text-shadow: 0 2px 10px rgba(0,0,0,0.9) !important; }
+    .hero .hero-sub { font-size: 1.08rem !important; line-height: 1.6 !important; color: #fff !important; font-weight: 500 !important; text-shadow: none !important; margin: 14px 0 16px !important; }
+    .hero .hero-sub b { display: block; font-size: 1.2em !important; color: #FFD84D !important; margin-bottom: 4px; }
+    .hero .hero-meta { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px !important; }
+    .hero .hero-meta-row { font-size: 1rem !important; font-weight: 600 !important; text-shadow: none !important; }
+    .hero .hero-meta-row + .hero-meta-row { margin-top: 6px; }
+    .hero .hero-from { margin-top: 14px !important; color: #fff !important; text-shadow: none !important; }
+    @media (max-width: 600px) {
+      .hero .hero-text { padding: 18px 14px 20px !important; border-radius: 18px; }
+      .hero .hero-sub { font-size: 1rem !important; }
+      .hero .hero-meta-row { font-size: 0.95rem !important; }
+      .hero .hero-from { flex-direction: column; align-items: center; gap: 2px; }
+      .hero .hero-from .sh { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    }
     /* ── Claim pop-up ── */
     .claim-sheet [hidden] { display: none !important; }
     .claim-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(4,8,16,0.78); display: none; align-items: flex-end; justify-content: center; padding: 0; }
@@ -743,7 +761,7 @@
         <div class="hero-cta">
           <a class="btn-gold btn-register" href="#claim" data-claim>Claim My Free Pass</a>
         </div>
-        <p class="hero-from"><span class="lg">Your pass: <b>FREE</b> · Each extra seat: ₹499</span><span class="sh">Your pass <b>FREE</b> · Extra seat ₹499</span></p>
+        <p class="hero-from"><span class="lg">Your pass: <b>FREE</b> · Each extra seat: ₹499</span><span class="sh">Your pass <b>FREE</b> <em style="font-style:normal">Extra seat ₹499</em></span></p>
       </div>
     </div>
   </section>
