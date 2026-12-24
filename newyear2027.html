@@ -644,7 +644,8 @@
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=129427133454332&ev=PageView&noscript=1"></noscript>
   <script>
     // Note that this visit started on the main event page (the register page reads it to record where the lead came from)
-    try { sessionStorage.setItem('ny27Entry', 'main'); } catch (_) {}
+    // ?v=t1 is a tracking label on the main page: bookings from this visit are recorded as page source t1
+    try { sessionStorage.setItem('ny27Entry', new URLSearchParams(location.search).get('v') === 't1' ? 't1' : 'main'); } catch (_) {}
     // Remember which ad brought this visitor (utm_* tags), so the booking can record it.
     (function () {
       try {

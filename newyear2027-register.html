@@ -771,7 +771,7 @@
           const loaded = await loadRazorpay();
           // Which page the lead came from: /book link, the main event page (it leaves a note), or the register page opened directly
           let pageSource = 'register';
-          try { if (/\/newyear2027\/book\/?$/.test(location.pathname)) pageSource = 'book'; else if (sessionStorage.getItem('ny27Entry') === 'main') pageSource = 'main'; } catch (_) {}
+          try { if (/\/newyear2027\/book\/?$/.test(location.pathname)) pageSource = 'book'; else if (sessionStorage.getItem('ny27Entry') === 't1') pageSource = 't1'; else if (sessionStorage.getItem('ny27Entry') === 'main') pageSource = 'main'; } catch (_) {}
           let utm = null;
           try {
             const u = JSON.parse(localStorage.getItem('ny27Utm') || 'null');

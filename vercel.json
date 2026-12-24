@@ -8,7 +8,7 @@
         {
           "type": "query",
           "key": "v",
-          "value": "(b|t1)"
+          "value": "b"
         }
       ],
       "destination": "/newyear2027-tickets.html"

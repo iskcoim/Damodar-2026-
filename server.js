@@ -222,7 +222,7 @@ app.get('/hhbvsm-admin', (req, res) => {
 
 app.get('/newyear2027', (req, res) => {
   // A/B test: ?v=b serves the B landing page; everyone else gets the original
-  if (req.query.v === 'b' || req.query.v === 't1') return res.sendFile(path.join(__dirname, 'newyear2027-tickets.html'));
+  if (req.query.v === 'b') return res.sendFile(path.join(__dirname, 'newyear2027-tickets.html'));
   res.sendFile(path.join(__dirname, 'newyear2027.html'));
 });
 app.get('/newyear2027/tickets', (req, res) => {
