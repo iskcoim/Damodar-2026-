@@ -141,6 +141,12 @@
     .hero .hcta { width: 100%; margin-top: 12px; padding: 15px; border: 0; border-radius: 12px; background: #111; color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
     .hero .payline { margin-top: 8px; text-align: center; color: #666; font-size: 0.8rem; }
     .sec-gap { height: 12px; }
+    .foot { text-align: center; padding: 8px 16px 24px; color: #6b5a80; font-weight: 700; font-size: 0.92rem; }
+    .foot small { font-weight: 500; font-size: 0.78rem; color: #8b7a9c; }
+    .hero .payline { display: flex; align-items: center; justify-content: center; gap: 7px; color: #C2380E; font-weight: 800; font-size: 0.9rem; }
+    .hero .payline::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #c4261d; animation: urgDot 1.4s infinite; flex: none; }
+    .hero .payline .blink { animation: urgBlink 1.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .hero .payline::before, .hero .payline .blink { animation: none; } }
     .vid { margin: 0 16px 6px; border-radius: 16px; overflow: hidden; background: #111; }
     .vid video { display: block; width: 100%; aspect-ratio: 854 / 394; background: #111; }
     .vid-sub { padding: 0 16px 10px; color: #555; font-size: 0.9rem; line-height: 1.5; }
@@ -148,6 +154,56 @@
     .helpline { margin: 0 16px 20px; padding: 14px; border-radius: 14px; background: #f6f6f8; text-align: center; font-size: 0.92rem; color: #333; }
     .helpline a { color: #5B3FD6; font-weight: 800; text-decoration: none; }
     @media (max-height: 700px) { .hero h1 { font-size: 1.5rem; } .hero .feat, .hero .badges { margin-top: 6px; } }
+
+    /* ── Colour theme: saffron + gold on warm cream, deep violet for text and the dark box ── */
+    :root { --cream: #FFF8EC; --ink: #2A1146; --saf: #F26A1B; --saf-deep: #C2500E; --gold: #F5B301; --line: #F0E1C8; }
+    html, body { background: var(--cream); color: var(--ink); }
+    .shell, .top { background: var(--cream); }
+    .top { border-bottom: 1px solid var(--line); }
+    .hero h1, h2, .card b, .sum.tot, .bar .amt b, .hero .price b { color: var(--ink); }
+    .hero .when, .when { color: var(--saf-deep); }
+    .hero .feat, .tag, .where { color: #4a3560; }
+    .hero .price span { color: #4a3560; }
+    .hero .badges { color: #8a5a00; }
+    .hero .seatsline { color: #C2380E; }
+    .hero .din { background: linear-gradient(90deg, #FFD54A, #FFB300) !important; color: #3a2400 !important; }
+    .cta, .hero .hcta { background: linear-gradient(135deg, #FF8A1F 0%, #F5A60A 100%); color: #2A1146; box-shadow: 0 6px 16px rgba(242,106,27,.35); }
+    .cta:disabled, .hero .hcta:disabled { background: #d9ccb8; color: #8b7a66; box-shadow: none; }
+    .hero .payline, .secure { color: #6b5a80; }
+    .back { color: var(--ink); }
+    .bar { background: #fffdf8; border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(42,17,70,.06); }
+    .bar .amt small { color: #6b5a80; }
+    .car figure { background: #2A1146; }
+    .dots i { background: #e9d9bb; } .dots i.on { background: var(--saf); }
+    .vid { background: #2A1146; } .vid video { background: #2A1146; }
+    .vid-sub { color: #4a3560; } .vid-cap { color: var(--saf-deep); }
+    .stack { background: linear-gradient(160deg, #2A1146 0%, #44207A 100%); }
+    .stack .tot b { color: #FFC83D; }
+    .stack li.hl { background: linear-gradient(90deg, #FFD54A, #FFB300); color: #3a2400; }
+    .stack li::before { color: #FFC83D; }
+    .vs { border-color: var(--line); }
+    .vs .no { background: #fbf3e4; }
+    .vs .yes { background: #FFF0D2; border-top: 1px solid #F5DFAE; }
+    .vs .yes h3 { color: var(--saf-deep); } .vs .no h3 { color: #8b7a66; }
+    .vs .yes li::before { color: #C2500E; }
+    .vs li { color: #3b2a52; }
+    .proofrow div { background: #fff; border: 1px solid var(--line); }
+    .proofrow b { color: var(--saf-deep); } .proofrow span { color: #5b4a70; }
+    .faq { background: #fff; border-color: var(--line); }
+    .faq details { border-bottom: 1px solid #f5ead6; }
+    .faq summary { color: var(--ink); } .faq summary::after { color: var(--saf); } .faq p { color: #4a3560; }
+    .helpline { background: #FFEFD2; color: #3b2a52; } .helpline a { color: var(--saf-deep); }
+    .card { background: #fff; border-color: var(--line); }
+    .stepper { border-color: var(--ink); } .stepper button { background: #fff; color: var(--ink); }
+    label.f span { color: #4a3560; }
+    label.f input { background: #fff; border-color: #e5d5b8; color: var(--ink); }
+    label.f input:focus { border-color: var(--saf); box-shadow: 0 0 0 3px rgba(242,106,27,.15); }
+    .chip { border-color: var(--saf); background: #FFF0D2; color: var(--saf-deep); }
+    .linkb { color: var(--saf-deep); }
+    .saved-email { border-color: #e5d5b8; background: #fff; }
+    .sum { color: #3b2a52; } .sum.tot { border-top: 1px dashed #e5d5b8; }
+    .sum.cnt { border-bottom: 1px solid #f0e1c8; }
+    .form-err { background: #FFEDE5; color: #A3290C; }
   </style>
   <script>
     // Remember which ad brought this visitor (utm_* tags), so the booking can record it.
@@ -179,7 +235,7 @@
   <div class="top">
     <button class="back" id="back" type="button" aria-label="Back">←</button>
     <img src="/logo.jpg" alt="ISKCON Coimbatore">
-    <b id="topTitle">ISKCON Coimbatore</b>
+    <b id="topTitle"></b>
   </div>
 
   <!-- VIEW 1: EVENT + TICKET -->
@@ -191,8 +247,8 @@
       <p class="feat">Live music · Campfire · Games · Midnight countdown</p>
       <p class="badges">Youths welcome · Families welcome · Under 5 free</p>
       <p class="seatsline"><span id="seatLine">Limited seats only</span><small id="daysLeft"></small></p>
-      <button class="hcta" id="heroCta" type="button">Add ticket · ₹499</button>
-      <p class="payline">Pay by UPI, card or net banking · Free parking</p>
+      <button class="hcta" id="heroCta" type="button">Book your seat now</button>
+      <p class="payline"><span class="blink">Limited seats only</span></p>
     </div>
 
     <h2 style="padding-top:18px">Moments from past celebrations</h2>
@@ -209,7 +265,7 @@
 
     <h2>Watch the celebration</h2>
     <p class="vid-sub">Live bhajan jamming, dancing and families welcoming the New Year with Krishna at ISKCON Coimbatore.</p>
-    <div class="vid"><video id="promo" controls playsinline preload="none" poster="/newyear/new-year-promo-poster.jpg" aria-label="ISKCON Coimbatore New Year celebration video"><source src="/newyear/new-year-promo.mp4" type="video/mp4"></video></div>
+    <div class="vid"><video id="promo" controls playsinline preload="metadata" poster="/newyear/new-year-promo-poster.jpg" aria-label="ISKCON Coimbatore New Year celebration video"><source src="/newyear/new-year-promo.mp4#t=125" type="video/mp4"></video></div>
     <p class="vid-cap">Tap play. Then grab your ticket below.</p>
 
     <div class="stack">
@@ -272,8 +328,8 @@
       <input type="text" id="regName" autocomplete="name" placeholder="Your full name" maxlength="120">
       <div class="err" id="nameErr"></div>
     </label>
-    <label class="f"><span>Email <small style="font-weight:600;color:#888">(optional)</small></span>
-      <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com">
+    <label class="f"><span>Email <b style="color:#c4261d">*</b></span>
+      <input type="email" id="regEmail" autocomplete="email" inputmode="email" placeholder="your@email.com" required>
       <div class="saved-email" id="savedEmail" hidden><span>✉️ <b id="savedEmailText"></b> <small>(from our records)</small></span><button type="button" class="linkb" id="changeEmail">Change</button></div>
       <div class="err" id="emailErr"></div>
     </label>
@@ -281,6 +337,7 @@
     <p class="form-err" id="regErr"></p>
     <p class="secure">Secure payment by Razorpay. Your seat is confirmed once payment succeeds.</p>
   </div>
+  <footer class="foot">ISKCON Coimbatore<br><small>Kovai Chandra Open Ground · 31 December</small></footer>
 </div>
 
 <div class="bar" id="bar"><div class="bar-in">
@@ -320,7 +377,7 @@
     view = n;
     $('v1').classList.toggle('on', n === 1); $('v2').classList.toggle('on', n === 2);
     $('back').classList.toggle('on', n === 2);
-    $('topTitle').textContent = n === 2 ? "New Year's Eve with Krishna" : 'ISKCON Coimbatore';
+    $('topTitle').textContent = n === 2 ? "New Year's Eve with Krishna" : '';
     window.scrollTo(0, 0);
     if (n === 2) { if (!$('regMobile').value) setTimeout(() => $('regMobile').focus(), 80); }
     render();
@@ -330,7 +387,7 @@
   $('minus2').addEventListener('click', () => bump(-1));
   $('plus2').addEventListener('click', () => bump(1));
 
-  // Email is optional. If the temple already has one for this person it is shown (masked) and used; they can change it.
+  // Email is required. If the temple already has one for this person it is shown (masked) and used; they can change it.
   function showSavedEmail(nm) {
     const masked = known[nm], input = $('regEmail');
     if (masked && (!input.value || useSavedEmail)) {
@@ -405,7 +462,7 @@
     let ok = true;
     if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
     if (name.replace(/\s+/g, ' ').length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
-    if (!useSavedEmail && email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', 'Please check your email address.'); ok = false; }
+    if (!useSavedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
     if (!ok) return;
     const participants = [name];  // one name per booking: the other guests are not asked for names
     // InitiateCheckout once per visit: a retry after a failed payment is not a new checkout
@@ -436,6 +493,7 @@
         err('regErr', 'Online payment could not start right now, and nothing was charged. Please try again in a while, or call / WhatsApp +91 90422 16108 with your reference ' + data.reference + '.');
       }
     } catch (e) {
+      if (useSavedEmail && /email/i.test(e.message || '')) { clearSavedEmail(true); err('emailErr', 'Please enter your email address.'); }
       err('regErr', e.message || 'Something went wrong. Please try again.');
       btn.disabled = false; render();
     }
@@ -449,6 +507,13 @@
   $('heroCta').addEventListener('click', addTicket);
   render();
 
+
+  // The video starts at 2:05 by default (viewers can still drag back to the start)
+  (function () {
+    var v = $('promo'), START = 125, started = false;
+    v.addEventListener('loadedmetadata', function () { if (!started && v.currentTime < START) v.currentTime = START; });
+    v.addEventListener('play', function () { if (!started) { started = true; if (v.currentTime < START - 1) v.currentTime = START; } });
+  })();
 
   // Photo carousel dots
   (function () {
