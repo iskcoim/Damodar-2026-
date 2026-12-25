@@ -234,7 +234,9 @@
     $('nfBox').style.display = S.found ? 'none' : '';
     if (S.found) {
       const first = (S.names && S.names[0] ? S.names[0].split(' ')[0] : '');
-      $('hello').innerHTML = 'Hare Krishna' + (first ? ', <span>' + first.replace(/[<>&]/g, '') + '</span>' : '') + '!';
+      // Respectful "Ji" after the first name (gender-neutral); not doubled if the name already ends with it
+      const honoured = first && !/^ji$/i.test(first) ? first.replace(/[<>&]/g, '') + ' Ji' : '';
+      $('hello').innerHTML = 'Hare Krishna' + (honoured ? ', <span>' + honoured + '</span>' : '') + '!';
       const wl = document.querySelector('.welcome small');
       if (S.remaining <= 0) {
         wl.textContent = 'Your entitled seats';
