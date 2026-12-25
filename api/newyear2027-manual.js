@@ -1,0 +1,121 @@
+// Welcome 2027 — manual bookings (staff console, permission "manual_bookings").
+// A staff member records a booking for someone who paid offline (cash / UPI).
+// It is saved as a PAID booking, so it counts in Conversions, Total collected, participants and the public seat counter.
+const crypto = require('crypto');
+const { neon } = require('@neondatabase/serverless');
+const A = require('../lib/ny27-auth');
+const { TICKETS } = require('./newyear2027');
+
+const TABLE = 'newyear2027_registrations';
+const FESTIVAL = 'Welcome 2027 with Krishna — New Year Celebration';
+const MODES = ['Cash', 'UPI'];
+const MANUAL_TICKETS = ['nyd', 'nyp', 'nyc']; // Standard, Special and Event Entry (₹199, event only)
+const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
+const hasLink = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
+const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v);
+
+const getSql = () => (process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null);
+const memory = [];
+let ready = null;
+async function ensure(sql) {
+  ready = ready || (async () => {
+    await sql.query(`create table if not exists ${TABLE} (
+      id bigint generated always as identity primary key,
+      festival text not null, ticket text not null, scheme_id text, name text not null, phone text not null,
+      email text, amount integer not null, reference text not null unique, status text not null default 'created',
+      created_at timestamptz not null default now())`);
+    await sql.query(`alter table ${TABLE} add column if not exists session_id text, add column if not exists contact_id text,
+      add column if not exists receipt_id text, add column if not exists payment_id text,
+      add column if not exists paid_at timestamptz, add column if not exists failure_reason text,
+      add column if not exists seats integer not null default 1, add column if not exists participants text,
+      add column if not exists utm_source text, add column if not exists utm_medium text, add column if not exists utm_campaign text,
+      add column if not exists utm_term text, add column if not exists utm_content text, add column if not exists page_source text`);
+    await sql.query(`alter table ${TABLE} add column if not exists payment_mode text, add column if not exists payment_note text,
+      add column if not exists booked_by text, add column if not exists booked_by_id text`);
+  })().catch((e) => { ready = null; throw e; });
+  await ready;
+}
+
+const OUT = ['reference', 'name', 'phone', 'email', 'ticket', 'seats', 'participants', 'amount', 'payment_mode', 'payment_note', 'booked_by', 'created_at'];
+const out = (r) => { const o = {}; OUT.forEach((k) => { o[k] = r[k] ?? null; }); return o; };
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const user = await A.currentUser(req);
+    if (!user) return res.status(401).json({ error: 'Please sign in.' });
+    if (!user.perms.includes('manual_bookings')) return res.status(403).json({ error: 'You do not have access to manual bookings.' });
+    const sql = getSql();
+    const mine = (r) => user.role === 'super' || String(r.booked_by_id) === String(user.id);
+
+    if (req.method === 'GET') {
+      let rows = [];
+      if (sql) {
+        await ensure(sql);
+        rows = user.role === 'super'
+          ? await sql.query(`select * from ${TABLE} where page_source = 'manual' order by id desc limit 500`)
+          : await sql.query(`select * from ${TABLE} where page_source = 'manual' and booked_by_id = $1 order by id desc limit 500`, [String(user.id)]);
+      } else rows = memory.filter(mine);
+      return res.status(200).json({
+        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key)).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only' : t.title.replace(/^Welcome 2027 — /, ''), price: t.price })),
+        modes: MODES,
+        bookings: rows.map(out),
+        scope: user.role === 'super' ? 'all' : 'mine',
+      });
+    }
+
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
+    const b = req.body && typeof req.body === 'object' ? req.body : {};
+
+    const ticket = MANUAL_TICKETS.includes(b.ticket) ? TICKETS[b.ticket] : null;
+    if (!ticket) return res.status(400).json({ error: 'Please choose a ticket.' });
+    const name = clean(b.name, 80);
+    if (name.length < 2 || hasLink(name)) return res.status(400).json({ error: 'Please enter the booker’s full name.' });
+    const phone = String(b.phone || '').replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number.' });
+    const email = clean(b.email, 120);
+    if (email && !isEmail(email)) return res.status(400).json({ error: 'That email address does not look right.' });
+    const seats = Math.floor(Number(b.seats));
+    if (!Number.isFinite(seats) || seats < 1 || seats > 10) return res.status(400).json({ error: 'People must be between 1 and 10.' });
+    const mode = MODES.includes(b.mode) ? b.mode : null;
+    if (!mode) return res.status(400).json({ error: 'Please choose how the payment was received.' });
+    const note = clean(b.note, 120);
+    if (hasLink(note)) return res.status(400).json({ error: 'The payment note cannot contain a link.' });
+    const names = (Array.isArray(b.participants) ? b.participants : []).slice(0, seats).map((n) => clean(n, 80)).filter((n) => n && !hasLink(n));
+    const participants = names.length ? names.join('; ') : name;
+    const amount = ticket.price * seats;
+
+    if (A.throttled(`manual:${user.id}`, 60, 3600000)) return res.status(429).json({ error: 'Too many bookings in a short time. Please wait a little.' });
+
+    const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+    const row = {
+      festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone, email: email || null, amount, seats, participants,
+      reference, status: 'paid', receipt_id: `MANUAL-${reference.slice(3)}`, page_source: 'manual', payment_mode: mode, payment_note: note || null,
+      booked_by: user.name, booked_by_id: String(user.id), created_at: new Date().toISOString(),
+    };
+
+    if (sql) {
+      await ensure(sql);
+      // Same booker, same ticket, same people by this staff member in the last 2 minutes = a double tap.
+      const dup = await sql.query(
+        `select reference from ${TABLE} where page_source = 'manual' and booked_by_id = $1 and phone = $2 and ticket = $3 and seats = $4
+         and created_at > now() - interval '2 minutes' limit 1`, [row.booked_by_id, phone, ticket.title, seats]);
+      if (dup.length) return res.status(409).json({ error: `This looks like a double tap: ${dup[0].reference} was just saved for the same number. Check the list below.` });
+      await sql.query(
+        `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, seats, participants, reference, status, receipt_id,
+           paid_at, page_source, payment_mode, payment_note, booked_by, booked_by_id)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'paid',$11, now(),'manual',$12,$13,$14,$15)`,
+        [row.festival, row.ticket, row.scheme_id, name, phone, row.email, amount, seats, participants, reference, row.receipt_id, mode, row.payment_note, user.name, row.booked_by_id]);
+    } else {
+      if (memory.some((m) => m.booked_by_id === row.booked_by_id && m.phone === phone && m.ticket === row.ticket && m.seats === seats && Date.now() - new Date(m.created_at) < 120000)) {
+        return res.status(409).json({ error: 'This looks like a double tap. Check the list below.' });
+      }
+      memory.unshift(row);
+    }
+    console.log(`ny27-manual ${reference} by ${user.email}: ${ticket.title} x${seats} = ${amount}`);
+    return res.status(200).json({ ok: true, booking: out(row) });
+  } catch (err) {
+    console.error('ny27-manual error:', err.message);
+    return res.status(500).json({ error: 'Could not save the booking. Please try again.' });
+  }
+};

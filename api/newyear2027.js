@@ -441,3 +441,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
   }
 };
+
+module.exports.TICKETS = TICKETS; // read-only reference for the staff console (manual bookings)
