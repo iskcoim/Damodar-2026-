@@ -170,6 +170,9 @@
     },
     "api/newyear2027-auth.js": {
       "maxDuration": 15
+    },
+    "api/newyear2027-visit.js": {
+      "maxDuration": 10
     }
   }
 }

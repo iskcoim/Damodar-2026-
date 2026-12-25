@@ -3,6 +3,7 @@
 // payment gateway and the answer is SAVED, so the database stops lagging behind.
 const { neon } = require('@neondatabase/serverless');
 const A = require('../lib/ny27-auth');
+const visits = require('./newyear2027-visit');
 
 const TABLE = 'newyear2027_registrations';
 const GATEWAY_URL = (process.env.KCM_PAYMENT_GATEWAY_URL || 'https://iskconcoimbatore.com/api/kcm-payment-gateway').replace(/\/$/, '');
@@ -102,7 +103,10 @@ module.exports = async function handler(req, res) {
       );
       ({ rows, updated } = await syncRows(rows, save));
     }
-    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, ...shape(rows, user.perms) });
+    const out = shape(rows, user.perms);
+    // Total views = different people who opened the booking pages (one person = 1, however often they return).
+    if (user.perms.includes('conversions')) out.views = await visits.stats();
+    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, ...out });
   } catch (err) {
     console.error('ny27-console error:', err.message);
     return res.status(500).json({ error: 'Could not load records.' });

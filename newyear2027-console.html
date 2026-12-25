@@ -58,12 +58,16 @@
     .hero .lbl { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: #D9B45A; font-weight: 600; }
     .hero .val { font-family: var(--serif); font-weight: 500; font-size: clamp(2.3rem, 9vw, 3.4rem); letter-spacing: -.02em; line-height: 1.1; margin-top: 8px; }
     .hero .sub { font-size: .82rem; color: rgba(255,255,255,.65); margin-top: 4px; }
+    .hero.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; }
+    .hero.two > div { position: relative; z-index: 1; min-width: 0; }
+    .hero.two > div + div { padding-left: 20px; margin-left: 20px; border-left: 1px solid rgba(255,255,255,.14); }
+    .hero.two .val { font-size: clamp(1.9rem, 7.5vw, 3rem); }
     .grid-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
     .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 15px; box-shadow: var(--shadow); }
     .stat .val { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.1; }
     .stat .lbl { font-size: .72rem; color: var(--ink); font-weight: 600; margin-top: 8px; line-height: 1.3; }
     .stat .sub { font-size: .74rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
-    .stat.g .val { color: var(--green); } .stat.v .val { color: var(--violet); } .stat.a .val { color: var(--amber); } .stat.o .val { color: var(--gold); }
+    .stat.b .val { color: #2F6FDE; } .stat.g .val { color: var(--green); } .stat.v .val { color: var(--violet); } .stat.a .val { color: var(--amber); } .stat.o .val { color: var(--gold); }
 
     .section-title { font-family: var(--serif); font-weight: 500; font-size: 1.15rem; margin: 28px 2px 12px; }
     .section-sub { font-size: .82rem; color: var(--muted); margin: -6px 2px 14px; }
@@ -73,6 +77,14 @@
     .kind-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .kind-amt { font-weight: 600; font-size: .95rem; }
     .kind-sub { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+    .kind-toggle { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: .78rem; font-weight: 600; color: var(--plum); min-height: 32px; }
+    .kind-toggle svg { width: 15px; height: 15px; transition: transform .2s; }
+    .kind.open .kind-toggle svg { transform: rotate(180deg); }
+    .kind-split { margin-top: 4px; border-radius: 12px; background: #FBFAF7; border: 1px solid var(--line); overflow: hidden; }
+    .kind-split .ks { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: .8rem; }
+    .kind-split .ks + .ks { border-top: 1px solid var(--line); }
+    .kind-split p { margin: 0; } .kind-split p small { display: block; color: var(--muted); font-size: .76rem; margin-top: 1px; }
+    .kind-split em { font-style: normal; font-weight: 600; white-space: nowrap; }
     .kind-bar { height: 5px; border-radius: 5px; background: #F0ECE4; margin-top: 9px; overflow: hidden; }
     .kind-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--gold), #E2C176); }
 
@@ -126,7 +138,7 @@
       .list { border-radius: 16px; }
     }
     @media (min-width: 721px) {
-      .grid-stats { grid-template-columns: repeat(5, 1fr); }
+      .grid-stats { grid-template-columns: repeat(3, 1fr); }
       .hero { padding: 30px 32px; }
     }
     /* Auth */
@@ -257,7 +269,7 @@
   <section id="free" hidden>
     <h2 class="section-title" style="margin-top:4px">Free Passes</h2>
     <p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p>
-    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qFree" placeholder="Search name, number, reference" aria-label="Search free passes"></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qFree" placeholder="Search name, number, reference" aria-label="Search donor passes"></div>
     <div class="list" id="tFree"></div>
   </section>
 
@@ -285,9 +297,9 @@
   const sourceOf = (r) => r.utm_source ? [r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / WhatsApp / other';
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Free passes', leads: 'Leads', collected: 'Collected amount' };
+  const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount' };
 
-  let HASDB = true, USER = null, CONV = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, TAB = 'dash';
+  let HASDB = true, USER = null, CONV = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = 'dash';
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -363,10 +375,10 @@
   const searchBox = (id, label) => `<div class="search">${SEARCH}<input type="search" id="${id}" placeholder="Search name, number, reference" aria-label="${label}"></div>`;
   function buildSections() {
     $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Conversions</h2><p class="section-sub">Paid bookings only. Free reserved seats are on their own tab.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search conversions')}<div class="list" id="tConv"></div>`;
-    $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Free Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search free passes')}<div class="list" id="tFree"></div>`;
+    $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
     $('dlConv').addEventListener('click', () => exportCsv('conversions', shownConv(), (r) => 'Paid', false));
-    $('dlFree').addEventListener('click', () => exportCsv('free-passes', shownFree(), () => 'Free pass', false));
+    $('dlFree').addEventListener('click', () => exportCsv('donor-passes', shownFree(), () => 'Donor pass', false));
     $('dlLeads').addEventListener('click', () => exportCsv('leads', shownLeads(), () => 'Not paid', true));
     $('qConv').addEventListener('input', renderConv); $('qFree').addEventListener('input', renderFree); $('qLeads').addEventListener('input', renderLeads);
   }
@@ -399,28 +411,43 @@
   }
 
   function renderConv() { const q = $('qConv').value.trim().toLowerCase(); list($('tConv'), CONV.filter((r) => match(r, q)), 'No paid bookings found.', () => '<span class="pill pill-paid">PAID</span>', convDetail); }
-  function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No free passes found.', () => '<span class="pill pill-free">FREE PASS</span>', convDetail); }
+  function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No donor passes found.', () => '<span class="pill pill-free">DONOR PASS</span>', convDetail); }
   function renderLeads() { const q = $('qLeads').value.trim().toLowerCase(); list($('tLeads'), LEADS.filter((o) => match(o.latest, q)), 'No unpaid leads.', () => '<span class="pill pill-unpaid">NOT PAID</span>', leadDetail); }
 
   function renderDash() {
     const sum = (l) => l.reduce((s, r) => s + people(r), 0);
     let html = '';
-    if (COLLECTED !== undefined) html += `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">${CONV ? `from ${CONV.length} paid bookings` : 'from paid bookings'}</div></div>`;
+    if (COLLECTED !== undefined) {
+      html += CONV
+        ? `<div class="hero two"><div><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div></div><div><div class="lbl">Participants</div><div class="val">${sum(CONV) + (FREE ? sum(FREE) : 0)}</div></div></div>`
+        : `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">from paid bookings</div></div>`;
+    }
     const cards = [];
     if (CONV) {
       cards.push(`<div class="stat g"><div class="val">${CONV.length}</div><div class="lbl">Conversions (paid)</div><div class="sub">paid bookings</div></div>`);
       cards.push(`<div class="stat g"><div class="val">${sum(CONV)}</div><div class="lbl">Confirmed participants (members)</div><div class="sub">across ${CONV.length} paid bookings</div></div>`);
     }
-    if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Free passes (people)</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
+    if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Donor Passes</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
+    if (VIEWS) cards.push(`<div class="stat b"><div class="val">${Number(VIEWS.count).toLocaleString('en-IN')}</div><div class="lbl">Total views</div><div class="sub">different people${VIEWS.since ? ' since ' + new Date(VIEWS.since).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }) : ''} · each counted once</div></div>`);
     if (LEADS) cards.push(`<div class="stat a"><div class="val">${LEADS.length}</div><div class="lbl">Leads (unpaid)</div><div class="sub">did not complete payment</div></div>`);
     if (CONV && LEADS) { const total = CONVERTED + LEADS.length; cards.push(`<div class="stat o"><div class="val">${total ? Math.round(CONVERTED / total * 100) : 0}%</div><div class="lbl">Conversion rate</div><div class="sub">${CONVERTED} of ${total} people</div></div>`); }
     if (cards.length) html += `<div class="grid-stats">${cards.join('')}</div>`;
-    if (CONV && CONV.length) {
+    if (CONV && (CONV.length || (FREE && FREE.length))) {
       const money = CONV.some(hasAmt);
-      const kinds = ['Event-Only', 'Standard', 'Special', 'Elite', 'Reserved Seat'];
-      const byKind = kinds.map((k) => { const l = CONV.filter((r) => kindOf(r.ticket || '') === k); return { k, bookings: l.length, ppl: sum(l), amt: l.reduce((s, r) => s + (Number(r.amount) || 0), 0) }; }).filter((x) => x.bookings);
-      const maxPpl = Math.max(1, ...byKind.map((x) => x.ppl));
-      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${byKind.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${x.bookings} booking${x.bookings === 1 ? '' : 's'} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div></div>`).join('')}</div>`;
+      const stat = (l) => ({ bookings: l.length, ppl: sum(l), amt: l.reduce((s, r) => s + (Number(r.amount) || 0), 0) });
+      // Special (paid) and Donor Passes (free) share one row; the dropdown shows how many came from each.
+      const rows = ['Event-Only', 'Standard', 'Special', 'Elite', 'Reserved Seat'].map((k) => {
+        const x = { k, label: k, ...stat(CONV.filter((r) => kindOf(r.ticket || '') === k)) };
+        if (k === 'Special' && FREE) {
+          const sp = stat(CONV.filter((r) => kindOf(r.ticket || '') === 'Special')), dn = stat(FREE);
+          Object.assign(x, { label: 'Special', bookings: sp.bookings + dn.bookings, ppl: sp.ppl + dn.ppl, amt: sp.amt, split: [['Special', 'paid', sp], ['Donor Passes', 'free', dn]] });
+        }
+        return x;
+      }).filter((x) => x.bookings);
+      const maxPpl = Math.max(1, ...rows.map((x) => x.ppl));
+      const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${x.split ? `<span class="tk tk-special">${x.label}</span>` : ticketBadge(x.k)}${money ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
+        (x.split ? `<button type="button" class="kind-toggle" aria-expanded="false">See the split ${CHEV}</button><div class="kind-split" hidden>${x.split.map(([n, tag, v]) => `<div class="ks"><p><b>${n}</b> · ${tag}<small>${one(v.bookings, 'booking')}</small></p><em>${v.ppl} people${money && tag === 'paid' ? ' · ' + inr(v.amt) : ''}</em></div>`).join('')}</div>` : '') + `</div>`).join('')}</div>`;
     }
     if (!html && !HASDB) html = '<div class="info">No database is connected here, so there is no booking data to show.</div>';
     if (!html) html = '<div class="info">Your account is active, but no sections have been assigned to you yet. Please ask the super admin for access.</div>';
@@ -478,7 +505,7 @@
   function buildTabs() {
     const t = [['dash', 'Dashboard']];
     if (CONV) t.push(['conv', 'Conversions', CONV.length]);
-    if (FREE) t.push(['free', 'Free Passes', FREE.length]);
+    if (FREE) t.push(['free', 'Donor Passes', FREE.length]);
     if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
     if (USER.role === 'super') t.push(['staff', 'Staff', 0]);
     document.querySelector('.tabs').innerHTML = t.map(([k, label, n]) => `<button type="button" class="tab" data-tab="${k}">${label}${n === undefined ? '' : ` <span class="n">${n}</span>`}</button>`).join('');
@@ -499,6 +526,11 @@
     d.hidden = !open; item.classList.toggle('open', open); row.setAttribute('aria-expanded', open);
   }
   const mainEl = document.querySelector('main');
+  mainEl.addEventListener('click', (e) => {
+    const t = e.target.closest('.kind-toggle'); if (!t) return;
+    const box = t.nextElementSibling, open = box.hidden;
+    box.hidden = !open; t.setAttribute('aria-expanded', open); t.closest('.kind').classList.toggle('open', open);
+  });
   mainEl.addEventListener('click', (e) => toggle(e.target.closest('.row')));
   mainEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const r = e.target.closest('.row'); if (r) { e.preventDefault(); toggle(r); } } });
 
@@ -510,7 +542,7 @@
     if (r.status === 401) { showAuth(); return; }
     if (!r.ok) { $('boot').innerHTML = '<span>' + esc(r.data.error || 'Could not load.') + '</span>'; return; }
     const d = r.data;
-    HASDB = d.hasDb !== false; USER = d.user; CONV = d.conversions || null; FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0;
+    HASDB = d.hasDb !== false; USER = d.user; CONV = d.conversions || null; FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
     $('syncNote').hidden = !d.syncSkipped; $('syncNote').textContent = d.syncSkipped || '';
     $('whoName').textContent = USER.role === 'super' ? 'Super Admin' : USER.name; $('who').hidden = false;
     buildSections(); buildTabs(); renderDash();

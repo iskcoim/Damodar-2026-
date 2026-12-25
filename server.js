@@ -250,6 +250,7 @@ app.all('/api/newyear2027', require('./api/newyear2027'));
 app.get('/api/newyear2027-admin', require('./api/newyear2027-admin'));
 app.get('/newyear2027-admin', (req, res) => { res.sendFile(path.join(__dirname, 'newyear2027-admin.html')); });
 app.get('/api/newyear2027-console', require('./api/newyear2027-console'));
+app.post('/api/newyear2027-visit', express.text({ type: 'text/plain' }), require('./api/newyear2027-visit'));
 app.all('/api/newyear2027-auth', require('./api/newyear2027-auth'));
 app.get('/newyear2027/admin', (req, res) => { res.sendFile(path.join(__dirname, 'newyear2027-console.html')); });
 
