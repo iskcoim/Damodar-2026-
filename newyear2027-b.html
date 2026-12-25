@@ -953,7 +953,7 @@
           <a class="btn-gold hx-btn" href="/newyear2027/register?v=b">Book My Pass Now →</a>
           <ul class="hx-ticks"><li>Families welcome</li><li>Instant confirmation</li><li>Free parking</li><li>Alcohol-free</li></ul>
           <div class="cd" data-countdown aria-label="Time left until the event"><span class="cd-k">Starts in</span><span class="cd-b"><b data-d>--</b>days</span><span class="cd-b"><b data-h>--</b>hrs</span><span class="cd-b"><b data-m>--</b>mins</span><span class="cd-b"><b data-s>--</b>secs</span></div>
-          <p class="hx-scarce"><span class="seat-line">⚠️ Only 56 seats left</span></p>
+          <p class="hx-scarce"><span class="seat-line">⚠️ Limited seats left</span></p>
         </div>
       </div>
     </div>
@@ -1061,7 +1061,7 @@
         <span class="btn-gold op-btn">Book My Pass Now →</span>
         <span class="op-small">Children below 5 enter free · Pay securely online · Confirmation on WhatsApp</span>
       </a>
-      <p class="scarcity"><span class="seat-line">⚠️ Only 56 seats left</span></p>
+      <p class="scarcity"><span class="seat-line">⚠️ Limited seats left</span></p>
     </div>
   </section>
 
@@ -1302,7 +1302,7 @@
   <script>
   /* Real seat counter: paid seats from the booking database. Set SEATS_TOTAL to the ground's capacity to show "seats left". */
   (function () {
-    var SEATS_TOTAL = 80;     // seats on sale: 24 paid + 56 left on 20 Dec 2026; the number left drops as real bookings come in
+    var SEATS_TOTAL = 160;    // 80 original seats + 80 more added on 25 Dec 2026; the number left drops as real bookings come in
     var SHOW_BOOKED_FROM = 50; // don't show a small "booked" number
     fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || typeof d.booked !== 'number') return;
