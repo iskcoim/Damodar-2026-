@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16112B">
+  <title>New Year 2027 — Console | ISKCON Coimbatore</title>
+  <style>
+    :root {
+      --ink: #1A1625; --muted: #7B7589; --line: #ECE8E1; --bg: #F7F5F1; --card: #FFFFFF;
+      --night: #16112B; --plum: #3B1F7A; --gold: #B8892B; --gold-soft: #F4EAD2;
+      --green: #0F7B55; --green-soft: #E4F3EC; --violet: #5B4BC4; --violet-soft: #ECE9FB; --amber: #9A6700; --amber-soft: #FFF2D2; --red: #C23B3B;
+      --serif: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --shadow: 0 1px 2px rgba(26,22,37,.04), 0 6px 20px rgba(26,22,37,.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    [hidden] { display: none !important; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+
+    /* Header */
+    .top { background: radial-gradient(120% 140% at 85% -20%, #4A2A94 0%, transparent 55%), var(--night); color: #fff; padding: calc(env(safe-area-inset-top) + 26px) 20px 26px; }
+    .top-in { max-width: 1040px; margin: 0 auto; }
+    .eyebrow { font-size: .66rem; letter-spacing: .22em; text-transform: uppercase; color: #D9B45A; font-weight: 600; }
+    h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 5vw, 2.1rem); letter-spacing: -.01em; margin-top: 8px; line-height: 1.15; }
+    .meta { font-size: .8rem; color: rgba(255,255,255,.62); margin-top: 8px; }
+
+    /* Tabs */
+    .tabbar { position: sticky; top: 0; z-index: 10; background: rgba(247,245,241,.88); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid var(--line); }
+    .tabs { max-width: 1040px; margin: 0 auto; display: flex; gap: 2px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { position: relative; padding: 15px 14px; white-space: nowrap; font-size: .88rem; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 7px; min-height: 48px; }
+    .tab::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transition: transform .2s; }
+    .tab.on { color: var(--ink); font-weight: 600; }
+    .tab.on::after { transform: scaleX(1); }
+    .tab .n { font-size: .68rem; font-weight: 600; min-width: 22px; text-align: center; padding: 1px 7px; border-radius: 999px; background: #EAE6DE; color: var(--muted); }
+    .tab.on .n { background: var(--gold-soft); color: #8A6414; }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 22px 16px calc(env(safe-area-inset-bottom) + 56px); }
+
+    /* Sign in */
+    .login { max-width: 380px; margin: 9vh auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 30px 26px; box-shadow: var(--shadow); text-align: center; }
+    .login h2 { font-family: var(--serif); font-weight: 500; font-size: 1.35rem; }
+    .login p { font-size: .86rem; color: var(--muted); margin-top: 6px; }
+    .login form { margin-top: 22px; display: grid; gap: 10px; }
+    input[type="password"], input[type="search"] { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; font: inherit; font-size: 16px; background: #FBFAF8; color: var(--ink); -webkit-appearance: none; appearance: none; }
+    input:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(184,137,43,.14); background: #fff; }
+    .btn { height: 48px; border-radius: 14px; background: var(--night); color: #fff; font-weight: 600; font-size: .92rem; transition: background .15s, transform .08s; }
+    .btn:hover { background: var(--plum); } .btn:active { transform: scale(.985); }
+    .error { margin-top: 12px; color: var(--red); font-weight: 500; font-size: .86rem; min-height: 1.2em; }
+    .note { background: var(--amber-soft); color: var(--amber); border-radius: 12px; padding: 11px 14px; font-size: .82rem; margin-bottom: 16px; }
+
+    /* Dashboard */
+    .hero { background: linear-gradient(135deg, var(--night), #2C1A5E); color: #fff; border-radius: 22px; padding: 24px 24px 22px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+    .hero::after { content: ''; position: absolute; right: -50px; top: -50px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, rgba(217,180,90,.28), transparent 70%); }
+    .hero .lbl { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: #D9B45A; font-weight: 600; }
+    .hero .val { font-family: var(--serif); font-weight: 500; font-size: clamp(2.3rem, 9vw, 3.4rem); letter-spacing: -.02em; line-height: 1.1; margin-top: 8px; }
+    .hero .sub { font-size: .82rem; color: rgba(255,255,255,.65); margin-top: 4px; }
+    .grid-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 15px; box-shadow: var(--shadow); }
+    .stat .val { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.1; }
+    .stat .lbl { font-size: .72rem; color: var(--ink); font-weight: 600; margin-top: 8px; line-height: 1.3; }
+    .stat .sub { font-size: .74rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .stat.g .val { color: var(--green); } .stat.v .val { color: var(--violet); } .stat.a .val { color: var(--amber); } .stat.o .val { color: var(--gold); }
+
+    .section-title { font-family: var(--serif); font-weight: 500; font-size: 1.15rem; margin: 28px 2px 12px; }
+    .section-sub { font-size: .82rem; color: var(--muted); margin: -6px 2px 14px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+    .kind { padding: 15px 18px; border-bottom: 1px solid var(--line); }
+    .kind:last-child { border-bottom: 0; }
+    .kind-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .kind-amt { font-weight: 600; font-size: .95rem; }
+    .kind-sub { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+    .kind-bar { height: 5px; border-radius: 5px; background: #F0ECE4; margin-top: 9px; overflow: hidden; }
+    .kind-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--gold), #E2C176); }
+
+    /* Lists */
+    .search { position: relative; margin-bottom: 14px; }
+    .search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+    .search input { padding-left: 44px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+    .list { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+    .lh, .row { display: grid; grid-template-columns: 56px minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1fr) 36px; align-items: center; column-gap: 10px; padding: 0 18px; }
+    .lh { height: 42px; background: #FBFAF7; border-bottom: 1px solid var(--line); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .item { border-bottom: 1px solid var(--line); }
+    .item:last-child { border-bottom: 0; }
+    .row { min-height: 60px; padding-top: 10px; padding-bottom: 10px; cursor: pointer; transition: background .12s; outline: none; }
+    .row:hover, .row:focus-visible { background: #FCFBF8; }
+    .item.open .row { background: #FCFBF8; }
+    .c-no { color: var(--gold); font-weight: 600; font-size: .85rem; }
+    .c-name { font-weight: 600; font-size: .94rem; overflow-wrap: anywhere; }
+    .c-num { color: #57516A; font-size: .88rem; font-variant-numeric: tabular-nums; }
+    .c-chev { color: var(--muted); display: flex; justify-content: flex-end; }
+    .c-chev svg { width: 18px; height: 18px; transition: transform .2s; }
+    .item.open .c-chev svg { transform: rotate(180deg); }
+    .detail { padding: 2px 18px 20px 84px; background: #FCFBF8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 24px; }
+    .grid dt { font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .grid dd { font-size: .88rem; margin-top: 2px; overflow-wrap: anywhere; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 16px; font-size: .9rem; }
+
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+    .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pill-paid { background: var(--green-soft); color: var(--green); }
+    .pill-free { background: var(--violet-soft); color: var(--violet); }
+    .pill-unpaid { background: var(--amber-soft); color: var(--amber); }
+    .tk { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 500; color: #4B455C; white-space: nowrap; }
+    .tk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, #9A94A8); }
+    .tk-entry { --dot: #5B8DEF; } .tk-standard { --dot: var(--gold); } .tk-special { --dot: var(--plum); } .tk-elite { --dot: #1A1625; } .tk-reserved { --dot: var(--violet); }
+
+    /* Phones: each row becomes a card */
+    @media (max-width: 720px) {
+      .top { padding-left: 18px; padding-right: 18px; }
+      main { padding: 16px 12px calc(env(safe-area-inset-bottom) + 48px); }
+      .tabs { padding: 0 6px; } .tab { padding: 15px 12px; }
+      .grid-stats { gap: 10px; } .stat { padding: 14px 14px 13px; } .stat .val { font-size: 1.7rem; }
+      .grid-stats .stat:nth-child(odd):last-child { grid-column: 1 / -1; }
+      .hero { padding: 22px 20px 20px; border-radius: 20px; }
+      .lh { display: none; }
+      .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev'; row-gap: 4px; column-gap: 10px; padding: 14px 14px; min-height: 68px; }
+      .c-no { grid-area: no; align-self: start; padding-top: 2px; } .c-name { grid-area: name; } .c-st { grid-area: st; justify-self: end; }
+      .c-num { grid-area: num; font-size: .82rem; } .c-tk { grid-area: tk; justify-self: end; } .c-chev { grid-area: chev; align-self: center; }
+      .detail { padding: 0 14px 18px 50px; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+      .list { border-radius: 16px; }
+    }
+    @media (min-width: 721px) {
+      .grid-stats { grid-template-columns: repeat(5, 1fr); }
+      .hero { padding: 30px 32px; }
+    }
+    /* Auth */
+    .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+    .top-row .eyebrow { white-space: nowrap; }
+    .who { display: flex; align-items: center; gap: 10px; font-size: .78rem; color: rgba(255,255,255,.75); }
+    .who b { color: #fff; font-weight: 600; }
+    .who button { white-space: nowrap; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); font-size: .76rem; font-weight: 500; color: #fff; min-height: 34px; }
+    .who button:hover { background: rgba(255,255,255,.1); }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #F1EEE8; border-radius: 14px; padding: 4px; margin-bottom: 22px; }
+    .seg button { height: 42px; border-radius: 11px; font-size: .86rem; font-weight: 500; color: var(--muted); }
+    .seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(26,22,37,.1); }
+    .login { text-align: left; max-width: 420px; }
+    .login h2, .login > p, #authForms > p { text-align: center; }
+    .field { display: grid; gap: 6px; text-align: left; }
+    .field label { font-size: .72rem; font-weight: 600; letter-spacing: .04em; color: #57516A; }
+    .login input[type="text"], .login input[type="email"] { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; font: inherit; font-size: 16px; background: #FBFAF8; color: var(--ink); -webkit-appearance: none; appearance: none; }
+    .login input:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(184,137,43,.14); background: #fff; }
+    .login .hint { font-size: .74rem; color: var(--muted); }
+    .thanks { text-align: center; padding: 8px 4px 4px; }
+    .thanks .tick { width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; }
+    .thanks .tick svg { width: 28px; height: 28px; }
+    .thanks h2 { font-family: var(--serif); font-weight: 500; font-size: 1.35rem; }
+    .thanks p { margin-top: 10px; font-size: .92rem; color: #57516A; }
+    .linkbtn { margin-top: 18px; color: var(--plum); font-weight: 600; font-size: .86rem; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+    .boot { text-align: center; color: var(--muted); padding: 18vh 0; font-size: .9rem; }
+    .info { background: var(--amber-soft); color: var(--amber); border-radius: 12px; padding: 11px 14px; font-size: .84rem; text-align: left; }
+
+    /* Staff */
+    .staff { padding: 18px; border-bottom: 1px solid var(--line); }
+    .staff:last-child { border-bottom: 0; }
+    .s-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .s-name { font-weight: 600; font-size: 1rem; }
+    .s-mail { font-size: .84rem; color: #57516A; overflow-wrap: anywhere; }
+    .s-meta { font-size: .76rem; color: var(--muted); margin-top: 4px; }
+    .perms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 40px; border: 1px solid var(--line); border-radius: 999px; font-size: .82rem; background: #FBFAF8; cursor: pointer; user-select: none; }
+    .chip input { accent-color: var(--gold); width: 16px; height: 16px; }
+    .chip:has(input:checked) { border-color: var(--gold); background: var(--gold-soft); color: #6B4A0A; font-weight: 600; }
+    .s-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .s-actions button { height: 42px; padding: 0 18px; border-radius: 12px; font-size: .86rem; font-weight: 600; }
+    .b-primary { background: var(--night); color: #fff; } .b-primary:hover:not(:disabled) { background: var(--plum); }
+    .s-actions button:disabled:not(.loading) { opacity: .4; cursor: not-allowed; }
+    .b-ghost { border: 1px solid var(--line); background: #fff; color: #57516A; } .b-ghost:hover { background: #F7F5F1; }
+    .b-danger { border: 1px solid #F0CACA; background: #fff; color: var(--red); }
+    .s-msg { font-size: .8rem; color: var(--red); }
+    .pill-bad { background: #FBE6E6; color: var(--red); }
+    .superbox { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; background: linear-gradient(135deg, var(--night), #2C1A5E); color: #fff; border-radius: 18px; margin-bottom: 18px; }
+    .superbox b { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; } .superbox span { font-size: .8rem; color: rgba(255,255,255,.7); display: block; overflow-wrap: anywhere; }
+    /* CSV */
+    .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .dl { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-size: .84rem; font-weight: 600; white-space: nowrap; }
+    .dl svg { width: 16px; height: 16px; } .dl:hover { background: #F7F5F1; border-color: var(--gold); }
+    .dl:disabled { opacity: .4; cursor: not-allowed; }
+    @media (max-width: 420px) { .dl span { display: none; } .dl { width: 42px; padding: 0; justify-content: center; } }
+    /* Loading */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer { 0% { background-position: -300px 0; } 100% { background-position: 300px 0; } }
+    .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #E6E0D3; border-top-color: var(--gold); animation: spin .8s linear infinite; margin: 0 auto 14px; }
+    .boot { display: grid; justify-items: center; }
+    button.loading { position: relative; color: transparent !important; pointer-events: none; }
+    button.loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin .7s linear infinite; }
+    .who button.loading::after, .b-ghost.loading::after, .b-danger.loading::after { border-color: rgba(120,110,140,.3); border-top-color: var(--plum); }
+    .who button.loading::after { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
+    .skel { display: grid; gap: 14px; }
+    .skel i { display: block; height: 88px; border-radius: 18px; background: linear-gradient(90deg, #EFEBE3 0%, #F8F6F1 50%, #EFEBE3 100%); background-size: 600px 100%; animation: shimmer 1.2s linear infinite; }
+    .skel i:first-child { height: 140px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .spinner, button.loading::after, .skel i { animation-duration: 2.4s !important; } }
+  </style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="top-row"><p class="eyebrow">ISKCON Coimbatore · Staff</p>
+    <div class="who" id="who" hidden><span><b id="whoName"></b></span><button type="button" id="logout">Sign out</button></div></div>
+  <h1>Welcome 2027 with Krishna</h1>
+  <p class="meta">Console · 31 December 2026 · Kovai Chandra Open Ground</p>
+</div></header>
+
+<div class="tabbar" id="tabsBar" hidden>
+  <nav class="tabs" aria-label="Sections">
+  </nav>
+</div>
+
+<main>
+  <div class="boot" id="boot"><div class="spinner" role="status" aria-label="Loading"></div><span id="bootText">Loading…</span></div>
+
+  <div class="login" id="loginWrap" hidden>
+    <div id="authForms">
+      <h2>Staff access</h2><p>Sign in, or register to request access.</p>
+      <div class="seg" role="tablist" style="margin-top:20px">
+        <button type="button" class="on" id="segIn">Sign in</button>
+        <button type="button" id="segReg">Staff registration</button>
+      </div>
+      <form id="loginForm" style="display:grid;gap:14px">
+        <div class="field"><label for="liEmail">Email ID</label><input type="email" id="liEmail" required autocomplete="username" inputmode="email" autocapitalize="off"></div>
+        <div class="field"><label for="liPass">Password</label><input type="password" id="liPass" required autocomplete="current-password"></div>
+        <button type="submit" class="btn">Sign in</button>
+        <p class="error" id="liError" role="alert"></p>
+      </form>
+      <form id="regForm" style="display:none;gap:14px" autocomplete="off">
+        <div class="field"><label for="rgName">Name</label><input type="text" id="rgName" required autocomplete="name" maxlength="80"></div>
+        <div class="field"><label for="rgEmail">Email ID</label><input type="email" id="rgEmail" required autocomplete="email" inputmode="email" autocapitalize="off"></div>
+        <div class="field"><label for="rgPass">Create password</label><input type="password" id="rgPass" required autocomplete="new-password" minlength="8"><span class="hint">At least 8 characters.</span></div>
+        <div class="field"><label for="rgConfirm">Confirm password</label><input type="password" id="rgConfirm" required autocomplete="new-password" minlength="8"></div>
+        <button type="submit" class="btn">Register</button>
+        <p class="error" id="rgError" role="alert"></p>
+      </form>
+    </div>
+    <div class="thanks" id="thanks" hidden>
+      <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Thank you for registering!</h2>
+      <p>Once your registration is approved, you will be live.</p>
+      <button type="button" class="linkbtn" id="backToSignIn">Back to sign in</button>
+    </div>
+  </div>
+
+  <p class="note" id="syncNote" hidden></p>
+  <section id="dash" hidden></section>
+  <section id="staff" hidden></section>
+
+  <section id="conv" hidden>
+    <h2 class="section-title" style="margin-top:4px">Conversions</h2>
+    <p class="section-sub">Paid bookings only. Free reserved seats are on their own tab.</p>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qConv" placeholder="Search name, number, reference" aria-label="Search conversions"></div>
+    <div class="list" id="tConv"></div>
+  </section>
+
+  <section id="free" hidden>
+    <h2 class="section-title" style="margin-top:4px">Free Passes</h2>
+    <p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qFree" placeholder="Search name, number, reference" aria-label="Search free passes"></div>
+    <div class="list" id="tFree"></div>
+  </section>
+
+  <section id="leads" hidden>
+    <h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2>
+    <p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qLeads" placeholder="Search name, number, reference" aria-label="Search leads"></div>
+    <div class="list" id="tLeads"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+  const people = (r) => Number(r.seats) || 1;
+  const hasAmt = (r) => r.amount !== undefined && r.amount !== null;
+
+  const kindOf = (t) => /elite/i.test(t) ? 'Elite' : /reserved/i.test(t) ? 'Reserved Seat' : /premium|special/i.test(t) ? 'Special' : /standard|dinner/i.test(t) ? 'Standard' : 'Event-Only';
+  const KCLASS = { 'Event-Only': 'tk-entry', Standard: 'tk-standard', Special: 'tk-special', Elite: 'tk-elite', 'Reserved Seat': 'tk-reserved' };
+  const ticketBadge = (t) => { const k = kindOf(t || ''); return `<span class="tk ${KCLASS[k]}">${k}</span>`; };
+  const PAGE = { main: 'Main page', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page', special: 'Donor page', tickets: 'Tickets page', book: 'Direct booking', register: 'Register page' };
+  const sourceOf = (r) => r.utm_source ? [r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / WhatsApp / other';
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Free passes', leads: 'Leads', collected: 'Collected amount' };
+
+  let HASDB = true, USER = null, CONV = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, TAB = 'dash';
+
+  async function busy(btn, fn) {
+    if (!btn || btn.classList.contains('loading')) return;
+    btn.classList.add('loading'); btn.disabled = true;
+    try { return await fn(); } finally { btn.classList.remove('loading'); btn.disabled = false; }
+  }
+  const bootMsg = (t) => { $('boot').innerHTML = '<div class="spinner" role="status" aria-label="Loading"></div><span id="bootText"></span>'; $('bootText').textContent = t; };
+
+  async function api(url, body) {
+    const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+    let data = {}; try { data = await res.json(); } catch (_) {}
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  /* ---------- screens ---------- */
+  function showAuth(msg) {
+    USER = null;
+    $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
+    ['dash', 'conv', 'free', 'leads', 'staff'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
+    $('loginWrap').hidden = false; $('thanks').hidden = true; $('authForms').hidden = false;
+    $('liError').textContent = msg || '';
+  }
+  function setMode(reg) {
+    $('segIn').classList.toggle('on', !reg); $('segReg').classList.toggle('on', reg);
+    $('loginForm').style.display = reg ? 'none' : 'grid'; $('regForm').style.display = reg ? 'grid' : 'none';
+    $('liError').textContent = ''; $('rgError').textContent = '';
+  }
+  $('segIn').addEventListener('click', () => setMode(false));
+  $('segReg').addEventListener('click', () => setMode(true));
+  $('backToSignIn').addEventListener('click', () => { $('thanks').hidden = true; $('authForms').hidden = false; setMode(false); });
+
+  $('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault(); $('liError').textContent = '';
+    busy(e.submitter || $('loginForm').querySelector('button[type=submit]'), async () => {
+      const r = await api('/api/newyear2027-auth', { action: 'login', email: $('liEmail').value, password: $('liPass').value }).catch(() => null);
+      if (!r) { $('liError').textContent = 'Network error. Please try again.'; return; }
+      if (!r.ok) { $('liError').textContent = r.data.error || 'Could not sign in.'; return; }
+      $('liPass').value = ''; await loadData();
+    });
+  });
+  $('regForm').addEventListener('submit', (e) => {
+    e.preventDefault(); $('rgError').textContent = '';
+    if ($('rgPass').value !== $('rgConfirm').value) { $('rgError').textContent = 'The two passwords do not match.'; return; }
+    busy(e.submitter || $('regForm').querySelector('button[type=submit]'), async () => {
+    const r = await api('/api/newyear2027-auth', { action: 'register', name: $('rgName').value, email: $('rgEmail').value, password: $('rgPass').value, confirm: $('rgConfirm').value }).catch(() => null);
+    if (!r) { $('rgError').textContent = 'Network error. Please try again.'; return; }
+    if (!r.ok) { $('rgError').textContent = r.data.error || 'Could not register.'; return; }
+    $('regForm').reset(); $('authForms').hidden = true; $('thanks').hidden = false;
+    });
+  });
+  $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); showAuth(); setMode(false); }));
+
+  /* ---------- list rendering ---------- */
+  function dl(dt, dd) { return `<div><dt>${dt}</dt><dd>${dd}</dd></div>`; }
+  function list(el, rows, empty, statusOf, detailOf) {
+    el.innerHTML = '<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Status</span><span></span></div>' +
+      (rows.length ? rows.map((o, i) => {
+        const r = o.latest || o;
+        return `<div class="item"><div class="row" tabindex="0" role="button" aria-expanded="false"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-st">${statusOf(r)}</span><span class="c-chev">${CHEV}</span></div>` +
+          `<div class="detail" hidden><dl class="grid">${detailOf(o)}</dl></div></div>`;
+      }).join('') : `<div class="empty">${empty}</div>`);
+  }
+  const convDetail = (r) =>
+    dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
+    dl('Participants', esc(r.participants || r.name)) + (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Receipt', esc(r.receipt_id || '—')) +
+    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at));
+  const leadDetail = (o) => { const r = o.latest; return dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
+    (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Attempt status', esc(r.status || 'created')) + dl('Attempts', o.attempts) +
+    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Last attempt', fmt(r.created_at)) +
+    (r.failure_reason ? dl('Gateway note', esc(r.failure_reason)) : ''); };
+  const match = (r, q) => !q || [r.name, r.phone, r.reference, r.email].some((v) => String(v || '').toLowerCase().includes(q));
+
+  const searchBox = (id, label) => `<div class="search">${SEARCH}<input type="search" id="${id}" placeholder="Search name, number, reference" aria-label="${label}"></div>`;
+  function buildSections() {
+    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Conversions</h2><p class="section-sub">Paid bookings only. Free reserved seats are on their own tab.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search conversions')}<div class="list" id="tConv"></div>`;
+    $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Free Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search free passes')}<div class="list" id="tFree"></div>`;
+    $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
+    $('dlConv').addEventListener('click', () => exportCsv('conversions', shownConv(), (r) => 'Paid', false));
+    $('dlFree').addEventListener('click', () => exportCsv('free-passes', shownFree(), () => 'Free pass', false));
+    $('dlLeads').addEventListener('click', () => exportCsv('leads', shownLeads(), () => 'Not paid', true));
+    $('qConv').addEventListener('input', renderConv); $('qFree').addEventListener('input', renderFree); $('qLeads').addEventListener('input', renderLeads);
+  }
+  const shownConv = () => { const q = $('qConv').value.trim().toLowerCase(); return CONV.filter((r) => match(r, q)); };
+  const shownFree = () => { const q = $('qFree').value.trim().toLowerCase(); return FREE.filter((r) => match(r, q)); };
+  const shownLeads = () => { const q = $('qLeads').value.trim().toLowerCase(); return LEADS.filter((o) => match(o.latest, q)); };
+
+  // CSV is built in the browser from the rows already sent, so a person can only export what they are allowed to see.
+  const cell = (v) => {
+    let t = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(t) && !/^[+-]?[\d\s]+$/.test(t)) t = "'" + t;
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  function exportCsv(name, rows, statusOf, isLead) {
+    const money = rows.some((o) => hasAmt(o.latest || o));
+    const head = ['S.No', 'Name', 'Number', 'Email', 'Ticket', 'Status', 'People', 'Participants'].concat(money ? ['Amount (INR)'] : [], ['Reference', 'Receipt'], isLead ? ['Attempts', 'Gateway note'] : [], ['Booked from', 'Source', isLead ? 'Last attempt (IST)' : 'Registered (IST)']);
+    const lines = [head.map(cell).join(',')];
+    rows.forEach((o, i) => {
+      const r = o.latest || o;
+      lines.push([i + 1, r.name, r.phone, r.email, kindOf(r.ticket || ''), statusOf(r), people(r), r.participants || r.name]
+        .concat(money ? [hasAmt(r) ? r.amount : ''] : [], [r.reference, r.receipt_id || ''], isLead ? [o.attempts, r.failure_reason || ''] : [],
+          [PAGE[r.page_source] || 'Before page tracking', sourceOf(r), fmt(r.created_at)]).map(cell).join(','));
+    });
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `ny2027-${name}-${day}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function renderConv() { const q = $('qConv').value.trim().toLowerCase(); list($('tConv'), CONV.filter((r) => match(r, q)), 'No paid bookings found.', () => '<span class="pill pill-paid">PAID</span>', convDetail); }
+  function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No free passes found.', () => '<span class="pill pill-free">FREE PASS</span>', convDetail); }
+  function renderLeads() { const q = $('qLeads').value.trim().toLowerCase(); list($('tLeads'), LEADS.filter((o) => match(o.latest, q)), 'No unpaid leads.', () => '<span class="pill pill-unpaid">NOT PAID</span>', leadDetail); }
+
+  function renderDash() {
+    const sum = (l) => l.reduce((s, r) => s + people(r), 0);
+    let html = '';
+    if (COLLECTED !== undefined) html += `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">${CONV ? `from ${CONV.length} paid bookings` : 'from paid bookings'}</div></div>`;
+    const cards = [];
+    if (CONV) {
+      cards.push(`<div class="stat g"><div class="val">${CONV.length}</div><div class="lbl">Conversions (paid)</div><div class="sub">paid bookings</div></div>`);
+      cards.push(`<div class="stat g"><div class="val">${sum(CONV)}</div><div class="lbl">Confirmed participants (members)</div><div class="sub">across ${CONV.length} paid bookings</div></div>`);
+    }
+    if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Free passes (people)</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
+    if (LEADS) cards.push(`<div class="stat a"><div class="val">${LEADS.length}</div><div class="lbl">Leads (unpaid)</div><div class="sub">did not complete payment</div></div>`);
+    if (CONV && LEADS) { const total = CONVERTED + LEADS.length; cards.push(`<div class="stat o"><div class="val">${total ? Math.round(CONVERTED / total * 100) : 0}%</div><div class="lbl">Conversion rate</div><div class="sub">${CONVERTED} of ${total} people</div></div>`); }
+    if (cards.length) html += `<div class="grid-stats">${cards.join('')}</div>`;
+    if (CONV && CONV.length) {
+      const money = CONV.some(hasAmt);
+      const kinds = ['Event-Only', 'Standard', 'Special', 'Elite', 'Reserved Seat'];
+      const byKind = kinds.map((k) => { const l = CONV.filter((r) => kindOf(r.ticket || '') === k); return { k, bookings: l.length, ppl: sum(l), amt: l.reduce((s, r) => s + (Number(r.amount) || 0), 0) }; }).filter((x) => x.bookings);
+      const maxPpl = Math.max(1, ...byKind.map((x) => x.ppl));
+      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${byKind.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${x.bookings} booking${x.bookings === 1 ? '' : 's'} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div></div>`).join('')}</div>`;
+    }
+    if (!html && !HASDB) html = '<div class="info">No database is connected here, so there is no booking data to show.</div>';
+    if (!html) html = '<div class="info">Your account is active, but no sections have been assigned to you yet. Please ask the super admin for access.</div>';
+    $('dash').innerHTML = html;
+  }
+
+  /* ---------- staff (super admin) ---------- */
+  const STATUS = { pending: ['PENDING', 'pill-unpaid'], approved: ['ACTIVE', 'pill-paid'], rejected: ['REJECTED', 'pill-bad'], disabled: ['DISABLED', 'pill-bad'] };
+  function staffCard(m) {
+    const [lbl, cls] = STATUS[m.status] || [m.status, 'pill-bad'];
+    const chips = Object.keys(PERM_LABEL).map((k) => `<label class="chip"><input type="checkbox" value="${k}" ${m.perms.includes(k) ? 'checked' : ''}> ${PERM_LABEL[k]}</label>`).join('');
+    const acts = m.status === 'pending' ? '<button class="b-primary" data-act="approved">Approve</button><button class="b-danger" data-act="rejected">Reject</button>'
+      : m.status === 'approved' ? '<button class="b-primary" data-act="approved">Save access</button><button class="b-danger" data-act="disabled">Disable</button>'
+      : '<button class="b-primary" data-act="approved">Approve again</button>';
+    return `<div class="staff" data-id="${esc(m.id)}" data-status="${esc(m.status)}" data-perms="${esc(m.perms.slice().sort().join(','))}"><div class="s-top"><div><div class="s-name">${esc(m.name)}</div><div class="s-mail">${esc(m.email)}</div></div><span class="pill ${cls}">${lbl}</span></div>` +
+      `<div class="s-meta">Registered ${fmt(m.created_at)}</div><div class="perms">${chips}</div><div class="s-actions">${acts}<span class="s-msg"></span></div></div>`;
+  }
+  // Approve / Save access only work when there is something to save.
+  function syncStaffButtons(card) {
+    const checked = [...card.querySelectorAll('.perms input:checked')].map((i) => i.value).sort().join(',');
+    const btn = card.querySelector('.b-primary[data-act=approved]'); if (!btn) return;
+    const changed = card.dataset.status !== 'approved' || checked !== card.dataset.perms;
+    btn.disabled = !checked || !changed;
+    btn.title = !checked ? 'Tick at least one section' : (!changed ? 'No changes to save' : '');
+  }
+  async function loadStaff() {
+    if (!$('staff').children.length) $('staff').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
+    const r = await api('/api/newyear2027-auth?action=staff').catch(() => null);
+    if (!r || !r.ok) { $('staff').innerHTML = '<div class="info">Could not load staff.</div>'; return; }
+    const staff = r.data.staff || [], pending = staff.filter((m) => m.status === 'pending'), rest = staff.filter((m) => m.status !== 'pending');
+    $('staff').innerHTML = `<div class="superbox"><div><b>${esc(USER.name)}</b><span>${esc(USER.email)} · full access</span></div><span class="pill pill-paid" style="background:rgba(255,255,255,.14);color:#fff">SUPER ADMIN</span></div>` +
+      `<h2 class="section-title" style="margin-top:4px">Waiting for approval <span style="color:var(--muted);font-weight:400">· ${pending.length}</span></h2>` +
+      `<div class="panel">${pending.length ? pending.map(staffCard).join('') : '<div class="empty">No one is waiting for approval.</div>'}</div>` +
+      `<h2 class="section-title">Staff <span style="color:var(--muted);font-weight:400">· ${rest.length}</span></h2>` +
+      `<div class="panel">${rest.length ? rest.map(staffCard).join('') : '<div class="empty">No staff yet.</div>'}</div>`;
+    $('staff').querySelectorAll('.staff').forEach(syncStaffButtons);
+    const n = document.querySelector('.tab[data-tab=staff] .n'); if (n) n.textContent = pending.length;
+  }
+  $('staff').addEventListener('change', (e) => { const c = e.target.closest('.staff'); if (c) syncStaffButtons(c); });
+  $('staff').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const card = btn.closest('.staff'), msg = card.querySelector('.s-msg');
+    const perms = [...card.querySelectorAll('.perms input:checked')].map((i) => i.value);
+    msg.textContent = '';
+    card.querySelectorAll('button[data-act]').forEach((b) => { if (b !== btn) b.disabled = true; });
+    await busy(btn, async () => {
+      const r = await api('/api/newyear2027-auth', { action: 'review', id: card.dataset.id, status: btn.dataset.act, perms }).catch(() => null);
+      if (!r || !r.ok) { msg.textContent = (r && r.data.error) || 'Network error. Please try again.'; card.querySelectorAll('button[data-act]').forEach((b) => { b.disabled = false; }); return; }
+      await loadStaff();
+    });
+    if (card.isConnected) syncStaffButtons(card);
+  });
+
+  /* ---------- tabs ---------- */
+  function buildTabs() {
+    const t = [['dash', 'Dashboard']];
+    if (CONV) t.push(['conv', 'Conversions', CONV.length]);
+    if (FREE) t.push(['free', 'Free Passes', FREE.length]);
+    if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
+    if (USER.role === 'super') t.push(['staff', 'Staff', 0]);
+    document.querySelector('.tabs').innerHTML = t.map(([k, label, n]) => `<button type="button" class="tab" data-tab="${k}">${label}${n === undefined ? '' : ` <span class="n">${n}</span>`}</button>`).join('');
+    document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+  }
+  function show(tab) {
+    if (!document.querySelector(`.tab[data-tab=${tab}]`)) tab = 'dash';
+    TAB = tab;
+    document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    ['dash', 'conv', 'free', 'leads', 'staff'].forEach((id) => { $(id).hidden = id !== tab; });
+    if (tab === 'staff') loadStaff();
+    window.scrollTo({ top: 0 });
+  }
+
+  function toggle(row) {
+    if (!row) return;
+    const item = row.parentElement, d = row.nextElementSibling, open = d.hidden;
+    d.hidden = !open; item.classList.toggle('open', open); row.setAttribute('aria-expanded', open);
+  }
+  const mainEl = document.querySelector('main');
+  mainEl.addEventListener('click', (e) => toggle(e.target.closest('.row')));
+  mainEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const r = e.target.closest('.row'); if (r) { e.preventDefault(); toggle(r); } } });
+
+  /* ---------- load ---------- */
+  async function loadData() {
+    bootMsg('Loading your dashboard…'); $('boot').hidden = false; $('loginWrap').hidden = true;
+    const r = await api('/api/newyear2027-console').catch(() => null);
+    if (!r) { $('boot').innerHTML = '<span>Network error. Please refresh.</span>'; return; }
+    if (r.status === 401) { showAuth(); return; }
+    if (!r.ok) { $('boot').innerHTML = '<span>' + esc(r.data.error || 'Could not load.') + '</span>'; return; }
+    const d = r.data;
+    HASDB = d.hasDb !== false; USER = d.user; CONV = d.conversions || null; FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0;
+    $('syncNote').hidden = !d.syncSkipped; $('syncNote').textContent = d.syncSkipped || '';
+    $('whoName').textContent = USER.role === 'super' ? 'Super Admin' : USER.name; $('who').hidden = false;
+    buildSections(); buildTabs(); renderDash();
+    if (CONV) renderConv(); if (FREE) renderFree(); if (LEADS) renderLeads();
+    $('boot').hidden = true; $('tabsBar').hidden = false; show(TAB);
+  }
+
+  (async function boot() {
+    const r = await api('/api/newyear2027-auth?action=me').catch(() => null);
+    if (r && r.ok) { await loadData(); return; }
+    showAuth();
+  })();
+})();
+</script>
+</body>
+</html>

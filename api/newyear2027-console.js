@@ -1,0 +1,112 @@
+// Welcome 2027 — console data endpoint (used only by /newyear2027/admin).
+// Same data as newyear2027-admin.js, but unpaid orders are re-checked against the
+// payment gateway and the answer is SAVED, so the database stops lagging behind.
+const { neon } = require('@neondatabase/serverless');
+const A = require('../lib/ny27-auth');
+
+const TABLE = 'newyear2027_registrations';
+const GATEWAY_URL = (process.env.KCM_PAYMENT_GATEWAY_URL || 'https://iskconcoimbatore.com/api/kcm-payment-gateway').replace(/\/$/, '');
+const BATCH = 8;
+
+async function checkGateway(row) {
+  const res = await fetch(`${GATEWAY_URL}/checkout/sessions/${encodeURIComponent(row.session_id)}`, {
+    headers: { Authorization: `Bearer ${process.env.KCM_PAYMENT_GATEWAY_SECRET}` },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) return null;
+  const s = await res.json();
+  return s.success === false ? null : s;
+}
+
+// Re-check every unpaid order that has a payment session; save any change.
+async function syncRows(rows, save) {
+  const todo = rows.filter((r) => (r.status === 'created' || r.status === 'failed') && r.session_id);
+  const changed = new Map();
+  for (let i = 0; i < todo.length; i += BATCH) {
+    await Promise.all(todo.slice(i, i + BATCH).map(async (row) => {
+      try {
+        const s = await checkGateway(row);
+        if (!s || !s.status || s.status === row.status) return;
+        const fields = { status: s.status, receipt_id: s.receipt_id || null, payment_id: s.payment_id || null, paid_at: s.paid_at || null, failure_reason: s.failure_reason || null };
+        await save(row.reference, fields);
+        changed.set(row.reference, fields);
+      } catch (err) {
+        console.error(`ny27-console sync ${row.reference}:`, err.message);
+      }
+    }));
+  }
+  return { rows: rows.map((r) => (changed.has(r.reference) ? { ...r, ...changed.get(r.reference) } : r)), updated: changed.size };
+}
+
+// What each section is allowed to see. Anything not permitted is never sent to the browser.
+const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content'];
+const pick = (r, withAmount, extra = []) => {
+  const o = {};
+  [...PUBLIC, ...extra].forEach((k) => { o[k] = r[k] ?? null; });
+  if (withAmount) o.amount = r.amount;
+  return o;
+};
+
+function shape(rows, perms) {
+  const has = (p) => perms.includes(p);
+  const paid = rows.filter((r) => r.status === 'paid');
+  const free = rows.filter((r) => r.status === 'free');
+  const out = {};
+  if (has('conversions')) out.conversions = paid.map((r) => pick(r, has('collected')));
+  if (has('free_passes')) out.freePasses = free.map((r) => pick(r, false));
+  if (has('collected')) out.collected = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  if (has('leads')) {
+    const done = new Set([...paid, ...free].map((r) => String(r.phone)));
+    const by = new Map();
+    rows.forEach((r) => {
+      if (r.status === 'paid' || r.status === 'free' || done.has(String(r.phone))) return;
+      const cur = by.get(String(r.phone));
+      if (!cur) by.set(String(r.phone), { latest: r, attempts: 1 });
+      else { cur.attempts++; if (new Date(r.created_at) > new Date(cur.latest.created_at)) cur.latest = r; }
+    });
+    out.leads = [...by.values()].sort((a, b) => new Date(b.latest.created_at) - new Date(a.latest.created_at))
+      .map((o) => ({ latest: pick(o.latest, true, ['failure_reason']), attempts: o.attempts }));
+    if (has('conversions')) out.convertedPeople = new Set(paid.map((r) => String(r.phone))).size;
+  }
+  return out;
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed.' });
+  const user = await A.currentUser(req);
+  if (!user) return res.status(401).json({ error: 'Please sign in.' });
+  if (!user.perms.length) return res.status(200).json({ user, hasDb: true });
+
+  const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
+  if (!sql) return res.status(200).json({ user, hasDb: false });
+
+  try {
+    let rows;
+    try {
+      rows = await sql.query(`select * from ${TABLE} order by id desc limit 1000`);
+    } catch (err) {
+      if (/relation.*does not exist|undefined_table/i.test(err.message)) rows = [];
+      else throw err;
+    }
+
+    let note, updated = 0;
+    if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
+      note = 'Payment gateway key not set here, so unpaid orders were not re-checked.';
+    } else {
+      // Only ever move an order forward from unpaid; a paid order is never touched.
+      const save = (reference, f) => sql.query(
+        `update ${TABLE} set status = $1, receipt_id = $2, payment_id = $3, paid_at = $4, failure_reason = $5
+         where reference = $6 and status in ('created', 'failed')`,
+        [f.status, f.receipt_id, f.payment_id, f.paid_at, f.failure_reason, reference],
+      );
+      ({ rows, updated } = await syncRows(rows, save));
+    }
+    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, ...shape(rows, user.perms) });
+  } catch (err) {
+    console.error('ny27-console error:', err.message);
+    return res.status(500).json({ error: 'Could not load records.' });
+  }
+};
+module.exports.syncRows = syncRows;
+module.exports.shape = shape;
