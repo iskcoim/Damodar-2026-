@@ -102,6 +102,9 @@
     .c-log b { font-size: .8rem; color: var(--ink); font-weight: 600; white-space: nowrap; } .c-log b.bad { color: var(--red); }
     .tkbtn.sendnow { min-height: 36px; padding: 0 12px; font-size: .78rem; border-radius: 10px; }
     .loglist { list-style: none; padding: 0; margin: 4px 0 0; } .loglist li { padding: 3px 0; } .loglist li.bad { color: var(--red); }
+    /* Entered Gate: only the bookings already admitted */
+    .list.gate .lh, .list.gate .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1fr) 22px; column-gap: 8px; }
+    .c-mem b { font-size: 1.05rem; } .m-lbl { display: none; font-style: normal; font-size: .78rem; color: var(--muted); } .c-at, .c-by { font-size: .82rem; color: #57516A; }
     .entsum { margin: -4px 4px 12px; font-size: .9rem; color: var(--muted); } .entsum b { color: var(--ink); font-size: 1.05rem; }
     .item { border-bottom: 1px solid var(--line); }
     .item:last-child { border-bottom: 0; }
@@ -145,6 +148,8 @@
       .c-num { grid-area: num; font-size: .82rem; } .c-tk { grid-area: tk; justify-self: end; } .c-chev { grid-area: chev; align-self: center; }
       .list.ent .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev' 'no en en chev'; }
       .c-en { grid-area: en; }
+      .list.gate .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name mem chev' 'no num tk chev' 'no at by chev'; }
+      .c-mem { grid-area: mem; justify-self: end; } .m-lbl { display: inline; } .c-at { grid-area: at; } .c-by { grid-area: by; justify-self: end; }
       .list.wide .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev' 'no en en chev' 'no log log chev'; }
       .list.wide.fu .row { grid-template-areas: 'no name st chev' 'no num tk chev' 'no log send chev'; }
       .c-log { grid-area: log; flex-direction: row; gap: 8px; align-items: baseline; } .c-send { grid-area: send; justify-self: end; }
@@ -351,6 +356,7 @@
   <section id="staff" hidden></section>
   <section id="manual" hidden></section>
   <section id="scan" hidden></section>
+    <section id="gate" hidden></section>
 
   <section id="conv" hidden>
     <h2 class="section-title" style="margin-top:4px">Conversions</h2>
@@ -392,7 +398,7 @@
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Manual bookings', scan_tickets: 'Scan tickets' };
 
-  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_SCAN = false, WA_ON = false, FU_ON = false, MAN = null, MCFG = null;
+  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_SCAN = false, WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -411,7 +417,7 @@
   function showAuth(msg) {
     USER = null; MCFG = null; MAN = null; $('manual').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
     $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
     $('loginWrap').hidden = false; $('thanks').hidden = true; $('authForms').hidden = false;
     $('liError').textContent = msg || '';
   }
@@ -495,9 +501,15 @@
   }
   async function refreshEntries() {
     if (document.hidden || !USER) return;
-    if (TAB === 'conv' || TAB === 'free' || TAB === 'leads') {
+    if (TAB === 'conv' || TAB === 'free' || TAB === 'leads' || TAB === 'gate') {
       const r = await api('/api/newyear2027-console?light=1').catch(() => null);
-      if (r && r.ok) mergeEntries([...(r.data.conversions || []), ...(r.data.freePasses || []), ...(r.data.leads || []).map((o) => ({ reference: o.latest.reference, logs: o.latest.logs }))]);
+      if (r && r.ok) {
+        mergeEntries([...(r.data.conversions || []), ...(r.data.freePasses || []), ...(r.data.leads || []).map((o) => ({ reference: o.latest.reference, logs: o.latest.logs }))]);
+        // Rebuilt from the fresh answer, so bookings made after this page was opened show up too.
+        const fresh = admitted([].concat(r.data.conversions || [], r.data.freePasses || []));
+        const key = (l) => l.map((x) => x.reference + x.checked_in_at).join();
+        if (key(fresh) !== key(GATE)) { GATE = fresh; renderGate(); }
+      }
     } else if (TAB === 'manual' && MCFG) {
       const r = await api('/api/newyear2027-manual').catch(() => null);
       if (r && r.ok) mergeEntries(r.data.bookings);
@@ -525,10 +537,27 @@
   const match = (r, q) => !q || [r.name, r.phone, r.reference, r.email].some((v) => String(v || '').toLowerCase().includes(q));
 
   const searchBox = (id, label) => `<div class="search">${SEARCH}<input type="search" id="${id}" placeholder="Search name, number, reference" aria-label="${label}"></div>`;
+  // Everyone already admitted, newest first. Members = the people on that booking.
+  const admitted = (rows) => rows.filter((r) => r.checked_in_at).sort((a, b) => new Date(b.checked_in_at) - new Date(a.checked_in_at));
+  const shownGate = () => { const q = $('qGate').value.trim().toLowerCase(); return GATE.filter((r) => match(r, q)); };
+  function renderGate() {
+    if (!$('qGate')) return;
+    const rows = shownGate(), total = GATE.reduce((t, r) => t + people(r), 0);
+    const open = new Set([...document.querySelectorAll('#tGate .item.open')].map((i) => i.dataset.ref));
+    $('entGate').innerHTML = GATE.length ? `<b>${total}</b> member${total === 1 ? '' : 's'} entered · ${GATE.length} booking${GATE.length === 1 ? '' : 's'}` : '';
+    $('tGate').innerHTML = '<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Members</span><span>Entered at</span><span>Approved by</span><span></span></div>' +
+      (rows.length ? rows.map((r, i) => `<div class="item${open.has(r.reference) ? ' open' : ''}" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(r.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-mem"><b>${people(r)}</b><em class="m-lbl"> ${people(r) === 1 ? 'member' : 'members'}</em></span><span class="c-at">${shortTime(r.checked_in_at)}</span><span class="c-by">${esc(r.checked_in_by || '—')}</span><span class="c-chev">${CHEV}</span></div>` +
+        `<div class="detail"${open.has(r.reference) ? '' : ' hidden'}><dl class="grid">${dl('Reference', esc(r.reference))}${dl('Participants', esc(r.participants || r.name))}${dl('Booking type', r.status === 'free' ? 'Donor pass' : r.page_source === 'manual' ? 'Manual booking' : 'Paid online')}</dl></div></div>`).join('')
+        : `<div class="empty">${GATE.length ? 'No entries match your search.' : 'Nobody has entered yet.'}</div>`);
+    const n = document.querySelector('.tab[data-tab=gate] .n'); if (n) n.textContent = GATE.length;
+  }
   function buildSections() {
     $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Conversions</h2><p class="section-sub">Paid online bookings. Donor passes and manual bookings have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search conversions')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
     $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
+    $('gate').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Entered Gate</h2><p class="section-sub">Only the bookings approved at the gate, newest first.</p></div><button type="button" class="dl" id="dlGate" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qGate', 'Search entered bookings')}<p class="entsum" id="entGate"></p><div class="list gate" id="tGate"></div>`;
+    $('dlGate').addEventListener('click', () => exportCsv('entered-gate', shownGate(), (r) => r.status === 'free' ? 'Donor pass' : 'Paid', false));
+    $('qGate').addEventListener('input', renderGate);
     $('dlConv').addEventListener('click', () => exportCsv('conversions', shownConv(), (r) => 'Paid', false));
     $('dlFree').addEventListener('click', () => exportCsv('donor-passes', shownFree(), () => 'Donor pass', false));
     $('dlLeads').addEventListener('click', () => exportCsv('leads', shownLeads(), () => 'Not paid', true));
@@ -883,6 +912,7 @@
     if (CONV) t.push(['conv', 'Conversions', CONV.length]);
     if (FREE) t.push(['free', 'Donor Passes', FREE.length]);
     if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
+    if (CONV || FREE) t.push(['gate', 'Entered Gate', GATE.length]);
     if (CAN_MANUAL) t.push(['manual', 'Manual Booking']);
     if (USER.role === 'super') t.push(['staff', 'Staff', 0]);
     document.querySelector('.tabs').innerHTML = t.map(([k, label, n]) => `<button type="button" class="tab" data-tab="${k}">${label}${n === undefined ? '' : ` <span class="n">${n}</span>`}</button>`).join('');
@@ -893,13 +923,13 @@
     TAB = tab;
     history.replaceState(null, '', '#' + tab); // keep the same section open after a refresh
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan'].forEach((id) => { $(id).hidden = id !== tab; });
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
     if (tab !== 'scan') stopCamera();
     $('hdScan').hidden = !CAN_SCAN || tab === 'scan';
     if (tab === 'manual') loadManual();
     if (tab === 'scan') loadScan();
     if (tab === 'staff') loadStaff();
-    if (tab === 'conv' || tab === 'free' || tab === 'leads') refreshEntries();
+    if (tab === 'conv' || tab === 'free' || tab === 'leads' || tab === 'gate') refreshEntries();
     window.scrollTo({ top: 0 });
   }
 
@@ -934,7 +964,8 @@
     if (!HASDASH && TAB === 'dash') TAB = 'manual';
     $('syncNote').hidden = !d.syncSkipped; $('syncNote').textContent = d.syncSkipped || '';
     $('whoName').textContent = USER.role === 'super' ? 'Super Admin' : USER.name; $('who').hidden = false;
-    buildSections(); buildTabs(); renderDash();
+    GATE = admitted([].concat(CONV_ALL || [], FREE || []));
+    buildSections(); buildTabs(); renderDash(); renderGate();
     if (CONV) renderConv(); if (FREE) renderFree(); if (LEADS) renderLeads();
     $('boot').hidden = true; $('tabsBar').hidden = false; show(TAB);
   }

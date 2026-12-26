@@ -5,6 +5,7 @@
     { "source": "/api/newyear2027-checkin", "destination": "/api/newyear2027-console?do=checkin" },
     { "source": "/api/newyear2027-ticket", "destination": "/api/newyear2027-console?do=ticket" },
     { "source": "/api/newyear2027-send", "destination": "/api/newyear2027-console?do=send" },
+    { "source": "/api/newyear2027-sync", "destination": "/api/newyear2027-console?do=sync" },
     {
       "source": "/newyear2027",
       "has": [
