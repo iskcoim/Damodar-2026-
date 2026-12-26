@@ -163,7 +163,7 @@
       .list { border-radius: 16px; }
     }
     @media (min-width: 721px) {
-      .grid-stats { grid-template-columns: repeat(4, 1fr); }
+      .grid-stats { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
       .hero { padding: 30px 32px; }
     }
     /* Auth */
@@ -265,6 +265,29 @@
     .gstep button { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: #F7F5F1; font-size: 1.7rem; line-height: 1; color: var(--ink); cursor: pointer; }
     .gstep button:disabled { opacity: .35; cursor: default; }
     .gstep output { text-align: center; font-family: var(--serif); font-size: 2.4rem; min-width: 56px; color: var(--ink); }
+    /* Gate wristbands */
+    .bandhint { --band: #FFFFFF; justify-self: center; display: inline-flex; align-items: center; gap: 9px; font-size: .95rem; font-weight: 500; color: var(--ink); }
+    .bandhint.yellow { --band: #FFC40C; }
+    .bandhint i { width: 12px; height: 12px; border-radius: 50%; background: var(--band); box-shadow: 0 0 0 1px rgba(22,19,42,.2); }
+    body.bs-open { overflow: hidden; }
+    .bandshow { --band: #F4F2EC; --glow: rgba(214,222,255,.17); position: fixed; inset: 0; z-index: 1000; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: #fff; padding: calc(18px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom)); background: radial-gradient(120% 70% at 50% 34%, var(--glow), transparent 62%), #0B0918; animation: bs-fade .35s ease-out both; }
+    .bandshow.yellow { --band: #FFCF24; --glow: rgba(255,196,40,.22); }
+    .bs-mid { margin: auto 0; display: flex; flex-direction: column; align-items: center; }
+    .bs-top { margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .52em; text-indent: .52em; text-transform: uppercase; color: #D9B766; animation: bs-up .8s .1s cubic-bezier(.2,.8,.2,1) both; }
+    .bs-stage { position: relative; display: grid; place-items: center; margin: 6px 0 2px; }
+    .bs-stage canvas { position: relative; width: min(340px, 88vw, 42vh); height: auto; }
+    .bs-halo { position: absolute; width: 230px; height: 230px; border-radius: 50%; border: 1px solid rgba(217,183,102,.75); opacity: 0; animation: bs-halo 1.8s .55s cubic-bezier(.15,.7,.2,1) both; }
+    .bs-num { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(4.6rem, 15vh, 7.4rem); line-height: .95; font-variant-numeric: lining-nums; animation: bs-up 1s .55s cubic-bezier(.2,.8,.2,1) both; }
+    .bs-col { margin: 8px 0 0; font-size: 1.02rem; font-weight: 600; letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; color: var(--band); animation: bs-up 1s .7s cubic-bezier(.2,.8,.2,1) both; }
+    .bs-who { margin: 18px 0 0; font-size: .82rem; line-height: 1.7; color: rgba(255,255,255,.55); overflow-wrap: anywhere; animation: bs-up 1s .85s cubic-bezier(.2,.8,.2,1) both; }
+    .bs-act { flex: none; width: 100%; max-width: 360px; display: grid; gap: 10px; transition: opacity .45s ease; }
+    .bs-act.wait { opacity: 0; pointer-events: none; }
+    .bs-note { margin: 0; font-size: .8rem; color: rgba(255,255,255,.62); }
+    .bs-next { width: 100%; min-height: 56px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; letter-spacing: .03em; color: #17122B; background: linear-gradient(180deg, #F2DCA2, #D2AC55); }
+    @keyframes bs-fade { from { opacity: 0; } }
+    @keyframes bs-up { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes bs-halo { 0% { opacity: 0; transform: scale(.35); } 25% { opacity: .9; } 100% { opacity: 0; transform: scale(1.75); } }
+    @media (prefers-reduced-motion: reduce) { .bandshow, .bandshow * { animation: none !important; } }
     .sres .btn { width: 100%; } .sres .btn.go { background: var(--green); } .sres .btn.go:hover { background: #0A6445; }
     .recent { padding: 4px 0; } .recent .it { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: .86rem; }
     .recent .it:last-child { border-bottom: 0; } .recent .it small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; } .recent .it em { font-style: normal; font-weight: 600; white-space: nowrap; }
@@ -401,6 +424,120 @@
   const hasAmt = (r) => r.amount !== undefined && r.amount !== null;
 
   const kindOf = (t) => /elite/i.test(t) ? 'Elite' : /reserved/i.test(t) ? 'Reserved Seat' : /premium|special/i.test(t) ? 'Special' : /standard|dinner/i.test(t) ? 'Standard' : 'Event-Only';
+  // Wristband colour at the gate: reserved and special seating are yellow, everyone else is white.
+  const bandOf = (t) => ['Special', 'Reserved Seat', 'Elite'].includes(kindOf(t || '')) ? 'yellow' : 'white';
+  const bandWords = (c, n) => `${c} ${n === 1 ? 'band' : 'bands'}`;
+
+  /* ---------- wristband reveal ---------- */
+  function closeBandShow() { const el = $('bandShow'); if (el) el.remove(); document.body.classList.remove('bs-open'); }
+  function bandShow(d) {
+    closeBandShow();
+    const c = bandOf(d.ticket), n = Number(d.admitted) || 1;
+    const el = document.createElement('div');
+    el.id = 'bandShow'; el.className = 'bandshow ' + c;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Admitted. Give ${n} ${bandWords(c, n)}`);
+    el.innerHTML = `<div class="bs-mid"><p class="bs-top">Admitted</p><div class="bs-stage"><span class="bs-halo"></span><canvas aria-hidden="true"></canvas></div>
+      <p class="bs-num">${n}</p><p class="bs-col">${bandWords(c, n)}</p>
+      <p class="bs-who">${esc(d.name || '')} · ${esc(d.ticket || '')}${d.remaining ? `<br>${d.remaining} of ${d.seats} still to enter` : ''}</p></div>
+      <div class="bs-act wait"><p class="bs-note">Hand over the ${n === 1 ? 'band' : 'bands'}, then tap</p><button type="button" class="bs-next" data-bs="given" disabled>✓ ${n} ${bandWords(c, n)} given</button></div>`;
+    document.body.appendChild(el); document.body.classList.add('bs-open');
+    drawBands(el.querySelector('canvas'), c, Math.min(n, 5));
+    // The button comes once the bands have landed.
+    setTimeout(() => {
+      const act = el.querySelector('.bs-act'), btn = act.querySelector('button');
+      act.classList.remove('wait'); btn.disabled = false; btn.focus({ preventScroll: true });
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 2200);
+  }
+  // Staff confirm the hand-over: the screen closes and the scanner is ready for the next guest.
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-bs=given]')) return;
+    clearScan(); loadScan(); $('scStart').scrollIntoView({ block: 'center' });
+  });
+
+  function drawBands(cv, colour, count) {
+    const W = 340, VH = 320, R = 122, H = 36, THICK = 7, TILT = 0.34, GAP = 44, N = 144, STEP = Math.PI * 2 / N;
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = VH * dpr;
+    const g = cv.getContext('2d');
+    const base = colour === 'yellow' ? [255, 196, 12] : [240, 238, 232];
+    // The print on the band, drawn once and then wrapped round it.
+    const tex = document.createElement('canvas'), TW = Math.round(Math.PI * 2 * R * 3), TH = H * 3;
+    tex.width = TW; tex.height = TH;
+    const t = tex.getContext('2d');
+    t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillStyle = '#1B1536';
+    const print = (words, x, size, weight) => { t.font = `${weight} ${size}px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`; [x - TW, x, x + TW].forEach((at) => t.fillText(words, at, TH / 2 + 2)); };
+    print('WELCOME 2027', 0, 44, 700);
+    print('✦', TW * 0.19, 30, 400); print('✦', TW * 0.81, 30, 400);
+    print('HARE KRISHNA', TW * 0.33, 30, 600); print('ISKCON COIMBATORE', TW * 0.66, 30, 600);
+    const tone = (k, shine) => `rgb(${base.map((v) => { const c = Math.min(255, v * k); return Math.round(c + (255 - c) * shine); }).join(',')})`;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    // Light across the band, left to right, as one smooth gradient (no joins to show).
+    const across = (r, paint) => {
+      const gr = g.createLinearGradient(W / 2 - r, 0, W / 2 + r, 0);
+      for (let i = 0; i <= 48; i++) gr.addColorStop(i / 48, paint(Math.asin(i / 24 - 1)));
+      return gr;
+    };
+
+    function ring(cy, turn, tilt, sweep) {
+      const sin = Math.sin(tilt), h = H * Math.cos(tilt), top = cy - h / 2, cx = W / 2, r = R - THICK;
+      const lit = (a) => Math.max(0, Math.sin(a) * -0.45 + Math.cos(a) * 0.9);
+      const gloss = (a) => Math.pow(Math.max(0, Math.cos(a + 0.62)), 46) * 0.6 + Math.pow(Math.max(0, Math.cos(a - 1.12)), 70) * 0.2
+        + (sweep === null ? 0 : Math.pow(Math.max(0, Math.cos(a - sweep)), 90) * 0.65);
+      const half = (y, rad, from, to, ccw) => g.ellipse(cx, y, rad, rad * sin, 0, from, to, ccw);
+      // Inside of the far wall, seen through the opening.
+      g.beginPath(); half(top, r, Math.PI, Math.PI * 2, false); g.lineTo(cx + r, top + h); half(top + h, r, Math.PI * 2, Math.PI, true); g.closePath();
+      g.fillStyle = across(r, (a) => tone(0.3 + 0.34 * lit(-a), 0)); g.fill();
+      // Outer face.
+      const face = () => { g.beginPath(); half(top, R, 0, Math.PI, false); g.lineTo(cx - R, top + h); half(top + h, R, Math.PI, 0, true); g.closePath(); };
+      face(); g.fillStyle = across(R, (a) => tone(0.5 + 0.54 * lit(a), 0)); g.fill();
+      // The print, wrapped round: narrow slices that follow the curve.
+      const du = TW / N;
+      for (let i = 0; i < N; i++) {
+        const a0 = i * STEP + turn, a1 = a0 + STEP, facing = Math.cos(a0 + STEP / 2);
+        if (facing <= 0.03) continue;
+        const x0 = cx + R * Math.sin(a0), y0 = top + R * Math.cos(a0) * sin, x1 = cx + R * Math.sin(a1), y1 = top + R * Math.cos(a1) * sin;
+        g.save(); g.setTransform(dpr * (x1 - x0) / du, dpr * (y1 - y0) / du, 0, dpr * h / TH, dpr * x0, dpr * y0);
+        g.globalAlpha *= 0.3 + 0.62 * clamp(facing * 1.4);
+        g.drawImage(tex, i * du, 0, du, TH, 0, 0, du + 0.6, TH); g.restore();
+      }
+      face(); g.fillStyle = across(R, (a) => `rgba(255,255,255,${Math.min(0.72, gloss(a)).toFixed(3)})`); g.fill();
+      // Top edge: the thickness of the band.
+      g.beginPath(); half(top, R, 0, Math.PI * 2, false); g.moveTo(cx + r, top); half(top, r, 0, Math.PI * 2, false);
+      g.fillStyle = across(R, (a) => tone(0.92 + 0.14 * lit(a), 0.18 + gloss(a) * 0.45)); g.fill('evenodd');
+      // Soft edge along the bottom, so the band reads as a solid thing.
+      g.beginPath(); half(top + h, R, 0, Math.PI, false); g.strokeStyle = 'rgba(0,0,0,.34)'; g.lineWidth = 1.2; g.stroke();
+    }
+
+    const END = 3.2;
+    function frame(time) {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, VH);
+      const stack = (count - 1) * GAP, first = VH / 2 - stack / 2;
+      // Shadow under the stack.
+      const floor = first + stack + R * Math.sin(TILT) + 26;
+      g.save(); g.translate(W / 2, floor); g.scale(1, 0.14);
+      const sh = g.createRadialGradient(0, 0, 0, 0, 0, R * 1.05); sh.addColorStop(0, `rgba(0,0,0,${0.6 * clamp(time / 1.2)})`); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sh; g.beginPath(); g.arc(0, 0, R * 1.05, 0, Math.PI * 2); g.fill(); g.restore();
+      const sweep = time > 1.6 && time < 2.9 ? -1.6 + 3.2 * ((time - 1.6) / 1.3) : null;
+      // Lowest band lands first, the others settle onto it.
+      for (let k = count - 1; k >= 0; k--) {
+        const p = clamp((time - 0.15 - (count - 1 - k) * 0.17) / 1.5), e = 1 - Math.pow(1 - p, 4);
+        if (p <= 0) continue;
+        g.globalAlpha = clamp(p * 3.2);
+        ring(first + k * GAP - (1 - e) * 120, (k % 2 ? 0.13 : -0.13) * (count > 1 ? 1 : 0) - (1 - e) * 3.8, TILT + (1 - e) * 0.55, sweep);
+        g.globalAlpha = 1;
+      }
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { frame(END); return; }
+    let from = null;
+    const step = (now) => {
+      if (!cv.isConnected) return;
+      if (from === null) from = now;
+      const time = Math.min(END, (now - from) / 1000); frame(time);
+      if (time < END) requestAnimationFrame(step);
+    };
+    frame(0); requestAnimationFrame(step);
+    setTimeout(() => { if (cv.isConnected) frame(END); }, END * 1000 + 250); // finishes even if the phone paused the animation
+  }
   const KCLASS = { 'Event-Only': 'tk-entry', Standard: 'tk-standard', Special: 'tk-special', Elite: 'tk-elite', 'Reserved Seat': 'tk-reserved' };
   const ticketBadge = (t) => { const k = kindOf(t || ''); return `<span class="tk ${KCLASS[k]}">${k}</span>`; };
   const PAGE = { main: 'Main page', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page', special: 'Donor page', tickets: 'Tickets page', book: 'Direct booking', register: 'Register page', manual: 'Manual booking' };
@@ -426,6 +563,7 @@
 
   /* ---------- screens ---------- */
   function showAuth(msg) {
+    closeBandShow();
     USER = null; MCFG = null; MAN = null; $('manual').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
     $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
     ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
@@ -620,7 +758,6 @@
     }
     const cards = [];
     if (CONV) {
-      cards.push(`<div class="stat g"><div class="val">${CONV.length}</div><div class="lbl">Conversions (paid online)</div><div class="sub">paid bookings</div></div>`);
       cards.push(`<div class="stat g"><div class="val">${sum(CONV_ALL)}</div><div class="lbl">Confirmed participants (members)</div><div class="sub">across ${CONV.length} paid bookings + ${MANROWS.length} manual booking${MANROWS.length === 1 ? '' : 's'}</div></div>`);
       cards.push(`<div class="stat v2"><div class="val">${MANROWS.length}</div><div class="lbl">Manual bookings</div><div class="sub">${sum(MANROWS)} ${sum(MANROWS) === 1 ? 'person' : 'people'} · paid in person (cash / UPI)</div></div>`);
     }
@@ -923,7 +1060,7 @@
     await new Promise((done) => setTimeout(done, 1200));
     return { r: await once(), again: true };
   }
-  function clearScan() { $('scResult').innerHTML = ''; SC.paused = false; SC.busy = false; }
+  function clearScan() { closeBandShow(); $('scResult').innerHTML = ''; SC.paused = false; SC.busy = false; }
   async function lookupTicket(ref) {
     stopCamera(); SC.paused = true; SC.busy = true;
     $('scResult').innerHTML = '<div class="boot" style="padding:24px 0"><div class="spinner"></div></div>';
@@ -931,7 +1068,7 @@
     showScan(!r ? { state: 'offline', reference: ref } : r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error || 'Could not check this ticket.', ...r.data });
   }
   function showScan(d) {
-    stopCamera(); SC.paused = true; SC.busy = true;
+    closeBandShow(); stopCamera(); SC.paused = true; SC.busy = true;
     const ppl = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
     const info = (d.name ? `<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(d.participants || '')}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
     const again = '<button type="button" class="btn alt" data-sc="next">Start scanning</button>';
@@ -940,20 +1077,21 @@
     if (d.state === 'valid' || d.state === 'partial') {
       const left = d.remaining, part = d.state === 'partial';
       const admit = (label, extra) => `<button type="button" class="btn go" data-sc="admit" data-ref="${esc(d.reference)}" data-seen="${d.entered}"${extra}>${label}</button>`;
-      h = `<div class="sres ok">${d.error ? `<div class="meta"><b>${esc(d.error)}</b></div>` : ''}<div class="big">${part ? 'Still to enter' : 'Valid ticket'}</div><div class="ppl">${ppl(left)}</div>` +
+      h = `<div class="sres ok">${d.error ? `<div class="meta"><b>${esc(d.error)}</b></div>` : ''}<div class="big">${part ? 'Still to enter' : 'Valid ticket'}</div><div class="ppl">${ppl(left)}</div><div class="bandhint ${bandOf(d.ticket)}"><i></i>${bandOf(d.ticket) === 'yellow' ? 'Yellow' : 'White'} band</div>` +
         (part ? `<div class="meta"><b>${d.entered} of ${d.seats} already inside</b><br>${last}</div>` : '') + info +
         (left === 1 ? admit('Approve entry', ` data-count="1"`)
           : admit(`Approve all (${left})`, ` data-count="${left}"`) +
             `<div class="pick"><p>Or choose how many are entering now</p><div class="gstep"><button type="button" data-step="-1" aria-label="One less" disabled>−</button><output id="scNum">1</output><button type="button" data-step="1" aria-label="One more">+</button></div>${admit('Approve <span id="scNumBtn">1</span>', ` data-pick="1" data-max="${left}"`)}</div>`) +
         '<button type="button" class="btn alt" data-sc="cancel">Cancel</button></div>';
     }
-    else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted</div><div class="ppl">${ppl(d.admitted)}</div>${info}<div class="meta">${d.remaining ? `<b>${d.remaining} of ${d.seats} still to enter.</b><br>Scan the same QR code when they arrive.` : d.seats === 1 ? 'This ticket is now used and will not work again.' : `All ${d.seats} are inside. This ticket will not work again.`}</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
+    else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted ${ppl(d.admitted)}</div><div class="bandhint ${bandOf(d.ticket)}"><i></i>Give ${d.admitted} ${bandWords(bandOf(d.ticket), d.admitted)}</div>${info}<div class="meta">${d.remaining ? `<b>${d.remaining} of ${d.seats} still to enter.</b><br>Scan the same QR code when they arrive.` : d.seats === 1 ? 'This ticket is now used and will not work again.' : `All ${d.seats} are inside. This ticket will not work again.`}</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
     else if (d.state === 'used') h = `<div class="sres bad"><div class="big">Already used</div>${info}<div class="meta"><b>${d.seats > 1 ? `All ${d.seats} are inside. Last admitted ` : 'Admitted '}${last}</b></div>${again}</div>`;
     else if (d.state === 'unconfirmed') h = `<div class="sres warn"><div class="big">Payment not confirmed</div>${info}<div class="meta">Do not admit yet. Ask them to show the payment receipt or call the temple.</div>${again}</div>`;
     else if (d.state === 'offline') h = `<div class="sres warn"><div class="big">No connection</div><div class="meta">The phone could not reach the website. This does <b>not</b> mean the ticket is wrong.<br>Check the signal and try again.</div><button type="button" class="btn go" data-sc="retry" data-ref="${esc(d.reference)}">Try again</button>${again}</div>`;
     else if (d.state === 'camera') h = `<div class="sres warn"><div class="big">Camera not available</div><div class="meta">${esc(d.error)}</div></div>`;
     else h = `<div class="sres bad"><div class="big">Not a valid ticket</div><div class="meta">${esc(d.error || 'We could not find this ticket.')}</div>${again}</div>`;
     $('scResult').innerHTML = h; $('scResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (d.state === 'admitted') bandShow(d);
   }
   // − and + choose how many of the booking are entering now.
   document.addEventListener('click', (e) => {
@@ -1002,7 +1140,7 @@
     history.replaceState(null, '', '#' + tab); // keep the same section open after a refresh
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
-    if (tab !== 'scan') stopCamera();
+    if (tab !== 'scan') { stopCamera(); closeBandShow(); }
     $('hdScan').hidden = !CAN_SCAN || tab === 'scan';
     if (tab === 'manual') loadManual();
     if (tab === 'scan') loadScan();
