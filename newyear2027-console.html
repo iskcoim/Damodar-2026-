@@ -540,8 +540,8 @@
   }
   const KCLASS = { 'Event-Only': 'tk-entry', Standard: 'tk-standard', Special: 'tk-special', Elite: 'tk-elite', 'Reserved Seat': 'tk-reserved' };
   const ticketBadge = (t) => { const k = kindOf(t || ''); return `<span class="tk ${KCLASS[k]}">${k}</span>`; };
-  const PAGE = { main: 'Main page', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page', special: 'Donor page', tickets: 'Tickets page', book: 'Direct booking', register: 'Register page', manual: 'Manual booking', whatsapp: 'WhatsApp link', instagram: 'Instagram link', facebook: 'Facebook link', youtube: 'YouTube link', sms: 'SMS link', email: 'Email link' };
-  const SRC = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', sms: 'SMS', email: 'Email' };
+  const PAGE = { main: 'Main page', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page', special: 'Donor page', tickets: 'Tickets page', book: 'Direct booking', register: 'Register page', manual: 'Manual booking', whatsapp: '?wa link (WhatsApp)', instagram: '?ig link (Instagram)', facebook: '?fb link (Facebook)', youtube: '?yt link (YouTube)', sms: '?sms link (SMS)', email: '?email link (Email)' };
+  const SRC = { wa: 'WhatsApp ad', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', sms: 'SMS', email: 'Email' };
   const sourceOf = (r) => r.utm_source ? [SRC[r.utm_source] || r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / not tracked';
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
