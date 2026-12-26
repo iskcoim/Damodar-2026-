@@ -832,7 +832,7 @@
   const REFX = /NY-[A-F0-9]{10}/i;
   const loadJsQR = () => SC.lib || (SC.lib = new Promise((ok, no) => { const t = document.createElement('script'); t.src = '/vendor/jsQR.js'; t.onload = () => ok(window.jsQR); t.onerror = () => { SC.lib = null; no(new Error('scanner')); }; document.head.appendChild(t); }));
   function stopCamera() {
-    clearInterval(SC.timer); SC.timer = 0;
+    clearInterval(SC.timer); SC.timer = 0; SC.gen = (SC.gen || 0) + 1;
     if (SC.stream) { SC.stream.getTracks().forEach((t) => t.stop()); SC.stream = null; }
     const b = $('scBox'); if (b) b.classList.remove('on');
     const s = $('scStart'); if (s) setScanBtn(false);
@@ -843,7 +843,7 @@
     b.innerHTML = $('hdScan').querySelector('.ic').outerHTML + `<span class="tx"><b>${live ? 'Stop scanning' : 'Start scanning'}</b><small>${live ? 'Turn the camera off' : 'Tap to open the camera'}</small></span><span class="go" aria-hidden="true">›</span>`;
   }
   function scanShell() {
-    $('scan').innerHTML = `<h2 class="section-title" style="margin-top:4px">Scan Tickets</h2><p class="section-sub">Tap Start scanning and point the camera at the guest’s QR code. It reads by itself, then you approve. Each ticket works only once.</p>
+    $('scan').innerHTML = `<h2 class="section-title" style="margin-top:4px">Scan Tickets</h2><p class="section-sub">Tap Start scanning and point the camera at the guest’s QR code. It reads by itself, then the camera turns off and you approve.</p>
       <div class="panel mform"><div class="scanstats" id="scStats"></div>
         <div class="scanbox" id="scBox"><video id="scVideo" playsinline muted></video><div class="scanframe"></div><div class="scanhint">Point at the guest’s QR code. It reads automatically.</div></div>
         <div class="scanbtns"><button type="button" class="scancta" id="scStart"></button></div>
@@ -887,10 +887,14 @@
     if (!keep) $('scResult').innerHTML = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showScan({ state: 'camera', error: 'This browser cannot open the camera. Type the reference number instead.' }); return; }
     try {
+      const gen = SC.gen;
       const jsQR = await loadJsQR();
-      SC.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+      if (gen !== SC.gen) { stream.getTracks().forEach((t) => t.stop()); return; }
+      SC.stream = stream;
       const v = $('scVideo'); v.srcObject = SC.stream; await v.play();
-      $('scBox').classList.add('on'); setScanBtn(true); SC.paused = Boolean($('scResult').innerHTML); SC.moved = Date.now();
+      $('scBox').classList.add('on'); setScanBtn(true); SC.paused = false; SC.busy = false; SC.moved = Date.now();
+      $('scBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
       const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
       SC.timer = setInterval(() => {
         // The phone ended the camera, or no new picture for a few seconds: start it again.
@@ -919,22 +923,18 @@
     await new Promise((done) => setTimeout(done, 1200));
     return { r: await once(), again: true };
   }
-  function resumeScan() {
-    $('scResult').innerHTML = ''; SC.paused = false; SC.busy = false;
-    if (!SC.stream) { $('scRef').focus(); return; }
-    reviveCamera(); $('scBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+  function clearScan() { $('scResult').innerHTML = ''; SC.paused = false; SC.busy = false; }
   async function lookupTicket(ref) {
-    SC.paused = true; SC.busy = true;
+    stopCamera(); SC.paused = true; SC.busy = true;
     $('scResult').innerHTML = '<div class="boot" style="padding:24px 0"><div class="spinner"></div></div>';
     const { r } = await gate('/api/newyear2027-checkin?ref=' + encodeURIComponent(ref));
     showScan(!r ? { state: 'offline', reference: ref } : r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error || 'Could not check this ticket.', ...r.data });
   }
   function showScan(d) {
-    SC.paused = true; SC.busy = true;
+    stopCamera(); SC.paused = true; SC.busy = true;
     const ppl = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
     const info = (d.name ? `<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(d.participants || '')}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
-    const again = '<button type="button" class="btn alt" data-sc="next">Scan next ticket</button>';
+    const again = '<button type="button" class="btn alt" data-sc="next">Start scanning</button>';
     let h;
     const last = d.used_at ? `${fmt(d.used_at)}${d.used_by ? ' by ' + esc(d.used_by) : ''}` : '';
     if (d.state === 'valid' || d.state === 'partial') {
@@ -945,7 +945,7 @@
         (left === 1 ? admit('Approve entry', ` data-count="1"`)
           : admit(`Approve all (${left})`, ` data-count="${left}"`) +
             `<div class="pick"><p>Or choose how many are entering now</p><div class="gstep"><button type="button" data-step="-1" aria-label="One less" disabled>−</button><output id="scNum">1</output><button type="button" data-step="1" aria-label="One more">+</button></div>${admit('Approve <span id="scNumBtn">1</span>', ` data-pick="1" data-max="${left}"`)}</div>`) +
-        '<button type="button" class="btn alt" data-sc="next">Cancel</button></div>';
+        '<button type="button" class="btn alt" data-sc="cancel">Cancel</button></div>';
     }
     else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted</div><div class="ppl">${ppl(d.admitted)}</div>${info}<div class="meta">${d.remaining ? `<b>${d.remaining} of ${d.seats} still to enter.</b><br>Scan the same QR code when they arrive.` : d.seats === 1 ? 'This ticket is now used and will not work again.' : `All ${d.seats} are inside. This ticket will not work again.`}</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
     else if (d.state === 'used') h = `<div class="sres bad"><div class="big">Already used</div>${info}<div class="meta"><b>${d.seats > 1 ? `All ${d.seats} are inside. Last admitted ` : 'Admitted '}${last}</b></div>${again}</div>`;
@@ -965,7 +965,8 @@
   });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sc]'); if (!b) return;
-    if (b.dataset.sc === 'next') { resumeScan(); loadScan(); return; }
+    if (b.dataset.sc === 'next') { clearScan(); startCamera(); loadScan(); return; }
+    if (b.dataset.sc === 'cancel') { clearScan(); loadScan(); return; }
     if (b.dataset.sc === 'retry') { lookupTicket(b.dataset.ref); return; }
     const action = b.dataset.sc;
     const count = b.dataset.pick ? Number($('scNum').textContent) : Number(b.dataset.count);
