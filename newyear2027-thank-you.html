@@ -138,7 +138,12 @@
           <div class="detail-row"><dt>Reference</dt><dd id="reference"></dd></div>
           <div class="detail-row" id="receiptRow" hidden><dt>Receipt</dt><dd id="receipt" class="receipt-val"></dd></div>
         </dl>
+        <div id="ticketBox" hidden style="margin:6px 0 18px;text-align:center">
+          <div style="display:inline-block;background:#fff;padding:10px;border-radius:16px;line-height:0"><img id="ticketQr" alt="Your entry QR code" width="190" height="190"></div>
+          <p class="status-msg" style="margin:12px 0 0">Your entry ticket. Show this QR code at the gate. One scan admits everyone on this booking.</p>
+        </div>
         <div class="actions">
+          <a class="btn-primary" id="ticketLink" href="#" hidden>View &amp; save your ticket</a>
           <a class="btn-outline" id="tryAgain" href="/newyear2027/register" hidden>Try again</a>
           <a class="btn-outline" href="/newyear2027">Back to Event page</a>
         </div>
@@ -185,6 +190,13 @@
           $('receiptRow').hidden     = !data.receipt_id;
           $('receipt').textContent   = data.receipt_id || '';
           $('tryAgain').hidden       = data.status !== 'failed' && data.status !== 'expired';
+          const ticketed = data.status === 'paid' || data.status === 'free';
+          $('ticketBox').hidden = !ticketed; $('ticketLink').hidden = !ticketed;
+          if (ticketed) {
+            const r = data.reference || ref;
+            $('ticketQr').src = '/api/newyear2027-ticket?ref=' + encodeURIComponent(r) + '&qr=1';
+            $('ticketLink').href = '/newyear2027/ticket?ref=' + encodeURIComponent(r);
+          }
         }
       }
 

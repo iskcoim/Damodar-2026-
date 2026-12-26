@@ -148,6 +148,30 @@
     .who b { color: #fff; font-weight: 600; }
     .who button { white-space: nowrap; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); font-size: .76rem; font-weight: 500; color: #fff; min-height: 34px; }
     .who button:hover { background: rgba(255,255,255,.1); }
+    .tkbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .tkbtn:hover { background: #F7F5F1; }
+    .tkbtn.sendtk { background: #1F7A4D; border-color: #1F7A4D; color: #fff; } .tkbtn.sendtk:hover { background: #18663F; }
+    button.tkbtn.loading { position: relative; color: transparent; }
+    .sendmsg { font-size: .82rem; font-weight: 600; } .sendmsg.ok { color: var(--green); } .sendmsg.bad { color: var(--red); }
+    .scanhint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff; font-size: .82rem; text-shadow: 0 1px 4px rgba(0,0,0,.7); pointer-events: none; }
+    .scancta { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; width: 100%; max-width: 440px; margin-top: 18px; padding: 14px 16px; border-radius: 20px; text-align: left; color: #241700; background: linear-gradient(135deg, #FFE7A3 0%, #F2C14E 45%, #D99A1E 100%); box-shadow: 0 10px 28px rgba(242,193,78,.34), inset 0 1px 0 rgba(255,255,255,.65); transition: transform .12s, box-shadow .2s; }
+    .scancta:hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(242,193,78,.46), inset 0 1px 0 rgba(255,255,255,.65); }
+    .scancta:active { transform: scale(.98); }
+    .scancta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .scancta::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 28%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); transform: skewX(-18deg); animation: shine 3.6s ease-in-out infinite; pointer-events: none; }
+    .scancta .ic { position: relative; flex: none; width: 52px; height: 52px; border-radius: 15px; background: var(--night); color: #FFD87A; display: grid; place-items: center; }
+    .scancta .ic svg { width: 32px; height: 32px; }
+    .scancta .ic i { position: absolute; left: 10px; right: 10px; top: 12px; height: 2px; border-radius: 2px; background: #FFF1C4; box-shadow: 0 0 8px 2px rgba(255,216,122,.85); animation: sweep 1.9s ease-in-out infinite alternate; }
+    .scancta .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+    .scancta .tx b { font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
+    .scancta .tx small { font-size: .78rem; font-weight: 500; color: rgba(36,23,0,.72); margin-top: 2px; }
+    .scancta .go { flex: none; width: 32px; height: 32px; border-radius: 50%; background: rgba(36,23,0,.12); display: grid; place-items: center; font-size: 1.4rem; line-height: 1; padding-bottom: 3px; }
+    .scanbtns .scancta { max-width: none; margin-top: 0; }
+    .scancta.live { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+    .scancta.live::after, .scancta.live .go { display: none; }
+    @keyframes sweep { from { transform: translateY(0); } to { transform: translateY(26px); } }
+    @keyframes shine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+    @media (prefers-reduced-motion: reduce) { .scancta::after { display: none; } .scancta .ic i { animation: none !important; top: 25px; } }
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #F1EEE8; border-radius: 14px; padding: 4px; margin-bottom: 22px; }
     .seg button { height: 42px; border-radius: 11px; font-size: .86rem; font-weight: 500; color: var(--muted); }
     .seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(26,22,37,.1); }
@@ -189,6 +213,30 @@
     .mform .btn { width: 100%; }
     .mform .btn:disabled:not(.loading) { opacity: .45; cursor: not-allowed; }
     @media (max-width: 520px) { .mform .two { grid-template-columns: 1fr; } }
+
+    /* Scan tickets */
+    .scanstats { display: grid; gap: 8px; }
+    .scanstats b { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; letter-spacing: -.01em; }
+    .scanstats span { font-size: .8rem; color: var(--muted); }
+    .scanstats .bar { height: 7px; border-radius: 7px; background: #F0ECE4; overflow: hidden; } .scanstats .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), #4CC38F); border-radius: 7px; transition: width .4s; }
+    .scanbox { position: relative; border-radius: 18px; overflow: hidden; background: #0E0A1F; aspect-ratio: 1 / 1; max-height: 56vh; width: 100%; display: none; }
+    .scanbox.on { display: block; }
+    .scanbox video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scanframe { position: absolute; inset: 14%; border: 3px solid rgba(217,180,90,.95); border-radius: 22px; box-shadow: 0 0 0 999px rgba(14,10,31,.45); pointer-events: none; }
+    .scanbtns { display: grid; gap: 10px; }
+    .btn.alt { background: #fff; color: var(--ink); border: 1px solid var(--line); } .btn.alt:hover { background: #F7F5F1; }
+    .refrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .refrow input { text-transform: uppercase; letter-spacing: .04em; }
+    .refrow button { height: 48px; padding: 0 20px; border-radius: 14px; background: var(--night); color: #fff; font-weight: 600; font-size: .9rem; }
+    .sres { border-radius: 18px; padding: 20px 18px; text-align: center; display: grid; gap: 10px; }
+    .sres.ok { background: var(--green-soft); } .sres.bad { background: #FBE6E6; } .sres.warn { background: var(--amber-soft); }
+    .sres .big { font-family: var(--serif); font-size: 1.5rem; font-weight: 500; line-height: 1.2; }
+    .sres.ok .big { color: var(--green); } .sres.bad .big { color: var(--red); } .sres.warn .big { color: var(--amber); }
+    .sres .ppl { font-family: var(--serif); font-size: 3.2rem; line-height: 1; color: var(--ink); }
+    .sres .sname { font-weight: 600; color: var(--ink); font-size: 1.05rem; overflow-wrap: anywhere; } .sres .meta { font-size: .84rem; color: #57516A; line-height: 1.5; overflow-wrap: anywhere; }
+    .sres .btn { width: 100%; } .sres .btn.go { background: var(--green); } .sres .btn.go:hover { background: #0A6445; }
+    .recent { padding: 4px 0; } .recent .it { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: .86rem; }
+    .recent .it:last-child { border-bottom: 0; } .recent .it small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; } .recent .it em { font-style: normal; font-weight: 600; white-space: nowrap; }
 
     /* Staff */
     .staff { padding: 18px; border-bottom: 1px solid var(--line); }
@@ -238,6 +286,11 @@
     <div class="who" id="who" hidden><span><b id="whoName"></b></span><button type="button" id="logout">Sign out</button></div></div>
   <h1>Welcome 2027 with Krishna</h1>
   <p class="meta">Console · 31 December 2026 · Kovai Chandra Open Ground</p>
+  <button type="button" id="hdScan" class="scancta" hidden>
+    <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3h3"/></svg><i></i></span>
+    <span class="tx"><b>Scan ticket</b><small>Open the camera and admit guests</small></span>
+    <span class="go" aria-hidden="true">›</span>
+  </button>
 </div></header>
 
 <div class="tabbar" id="tabsBar" hidden>
@@ -282,6 +335,7 @@
   <section id="dash" hidden></section>
   <section id="staff" hidden></section>
   <section id="manual" hidden></section>
+  <section id="scan" hidden></section>
 
   <section id="conv" hidden>
     <h2 class="section-title" style="margin-top:4px">Conversions</h2>
@@ -321,9 +375,9 @@
   const sourceOf = (r) => r.utm_source ? [r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / WhatsApp / other';
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Manual bookings' };
+  const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Manual bookings', scan_tickets: 'Scan tickets' };
 
-  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, MAN = null, MCFG = null;
+  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_SCAN = false, WA_ON = false, MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -340,9 +394,9 @@
 
   /* ---------- screens ---------- */
   function showAuth(msg) {
-    USER = null; MCFG = null; MAN = null; $('manual').innerHTML = '';
+    USER = null; MCFG = null; MAN = null; $('manual').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
     $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
     $('loginWrap').hidden = false; $('thanks').hidden = true; $('authForms').hidden = false;
     $('liError').textContent = msg || '';
   }
@@ -374,7 +428,8 @@
     $('regForm').reset(); $('authForms').hidden = true; $('thanks').hidden = false;
     });
   });
-  $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); TAB = 'dash'; history.replaceState(null, '', location.pathname + location.search); showAuth(); setMode(false); }));
+  $('hdScan').addEventListener('click', () => { show('scan'); window.scrollTo(0, 0); if (!SC.stream) startCamera(); });
+  $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); TAB = 'dash'; history.replaceState(null, '', location.pathname + location.search); $('hdScan').hidden = true; showAuth(); setMode(false); }));
 
   /* ---------- list rendering ---------- */
   function dl(dt, dd) { return `<div><dt>${dt}</dt><dd>${dd}</dd></div>`; }
@@ -389,7 +444,7 @@
   const convDetail = (r) =>
     dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     dl('Participants', esc(r.participants || r.name)) + (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Receipt', esc(r.receipt_id || '—')) +
-    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at));
+    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at)) + ticketBlock(r);
   const leadDetail = (o) => { const r = o.latest; return dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Attempt status', esc(r.status || 'created')) + dl('Attempts', o.attempts) +
     dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Last attempt', fmt(r.created_at)) +
@@ -534,8 +589,24 @@
   });
 
   /* ---------- manual bookings ---------- */
+  const ticketUrl = (r) => location.origin + '/newyear2027/ticket?ref=' + encodeURIComponent(r.reference);
+  const waUrl = (r) => 'https://wa.me/91' + String(r.phone || '').replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(`Hare Krishna 🙏 ${r.name}, your ticket for Welcome 2027 with Krishna (${people(r)} ${people(r) === 1 ? 'person' : 'people'}) is confirmed. Show this QR code at the gate on 31 December: ${ticketUrl(r)}`);
+  // Connected: our server sends the QR message. Not connected yet: open WhatsApp with the ticket link typed in.
+  const sendBtn = (r) => WA_ON ? `<button type="button" class="tkbtn sendtk" data-send="${esc(r.reference)}">Send ticket</button>`
+    : `<a class="tkbtn sendtk" href="${esc(waUrl(r))}" target="_blank" rel="noopener">Send ticket</a>`;
+  const ticketLinks = (r) => `${sendBtn(r)} <a class="tkbtn" href="${esc(ticketUrl(r))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg" role="status"></span>`;
+  const ticketBlock = (r) => `<div style="grid-column:1/-1"><dt>Ticket</dt><dd style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">${ticketLinks(r)}</dd></div>`;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-send]'); if (!b) return;
+    const msg = b.parentElement.querySelector('.sendmsg'); msg.textContent = ''; msg.className = 'sendmsg';
+    busy(b, async () => {
+      const r = await api('/api/newyear2027-send', { ref: b.dataset.send }).catch(() => null);
+      msg.textContent = r && r.ok ? 'Sent on WhatsApp ✓' : (r && r.data.error) || 'Network error. Please try again.';
+      msg.className = 'sendmsg ' + (r && r.ok ? 'ok' : 'bad');
+    });
+  });
   const manDetail = (r) => dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) + dl('Participants', esc(r.participants || r.name)) +
-    dl('Amount', inr(r.amount)) + dl('Paid via', esc(r.payment_mode || '—') + (r.payment_note ? ' · ' + esc(r.payment_note) : '')) + dl('Booked by', esc(r.booked_by || '—')) + dl('Booked on', fmt(r.created_at));
+    dl('Amount', inr(r.amount)) + dl('Paid via', esc(r.payment_mode || '—') + (r.payment_note ? ' · ' + esc(r.payment_note) : '')) + dl('Booked by', esc(r.booked_by || '—')) + dl('Booked on', fmt(r.created_at)) + ticketBlock(r);
   const shownMan = () => { const q = ($('qMan') ? $('qMan').value : '').trim().toLowerCase(); return (MAN || []).filter((r) => match(r, q)); };
   function renderMan() {
     const rows = shownMan();
@@ -588,7 +659,7 @@
         if (!r) { $('mErr').textContent = 'Network error. Nothing was saved — please try again.'; return; }
         if (!r.ok) { $('mErr').textContent = r.data.error || 'Could not save the booking.'; return; }
         const b = r.data.booking;
-        $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking saved</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b></div></div>`;
+        $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking saved</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b>${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(b)}</div></div></div>`;
         $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; seatsEl.textContent = '1'; sync();
         MAN = [{ ...b, page_source: 'manual' }, ...(MAN || [])]; renderMan();
       });
@@ -608,9 +679,106 @@
     }
   }
 
+  /* ---------- scan tickets ---------- */
+  const SC = { stream: null, timer: 0, paused: false, lib: null, busy: false };
+  const REFX = /NY-[A-F0-9]{10}/i;
+  const loadJsQR = () => SC.lib || (SC.lib = new Promise((ok, no) => { const t = document.createElement('script'); t.src = '/vendor/jsQR.js'; t.onload = () => ok(window.jsQR); t.onerror = () => { SC.lib = null; no(new Error('scanner')); }; document.head.appendChild(t); }));
+  function stopCamera() {
+    clearInterval(SC.timer); SC.timer = 0;
+    if (SC.stream) { SC.stream.getTracks().forEach((t) => t.stop()); SC.stream = null; }
+    const b = $('scBox'); if (b) b.classList.remove('on');
+    const s = $('scStart'); if (s) setScanBtn(false);
+  }
+  function setScanBtn(live) {
+    const b = $('scStart'); if (!b) return;
+    b.classList.toggle('live', live);
+    b.innerHTML = $('hdScan').querySelector('.ic').outerHTML + `<span class="tx"><b>${live ? 'Stop scanning' : 'Start scanning'}</b><small>${live ? 'Turn the camera off' : 'Tap to open the camera'}</small></span><span class="go" aria-hidden="true">›</span>`;
+  }
+  function scanShell() {
+    $('scan').innerHTML = `<h2 class="section-title" style="margin-top:4px">Scan Tickets</h2><p class="section-sub">Tap Start scanning and point the camera at the guest’s QR code. It reads by itself, then you approve. Each ticket works only once.</p>
+      <div class="panel mform"><div class="scanstats" id="scStats"></div>
+        <div class="scanbox" id="scBox"><video id="scVideo" playsinline muted></video><div class="scanframe"></div><div class="scanhint">Point at the guest’s QR code. It reads automatically.</div></div>
+        <div class="scanbtns"><button type="button" class="scancta" id="scStart"></button></div>
+        <div class="field"><label for="scRef">Or type the reference number</label><div class="refrow"><input type="text" id="scRef" placeholder="NY-XXXXXXXXXX" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="scGo">Check</button></div></div>
+        <div id="scResult" aria-live="polite"></div></div>
+      <h2 class="section-title">Recently admitted</h2><div class="panel recent" id="scRecent"></div>`;
+    setScanBtn(false);
+    $('scStart').addEventListener('click', () => (SC.stream ? stopCamera() : startCamera()));
+    $('scGo').addEventListener('click', () => { const m = REFX.exec($('scRef').value); if (!m) { showScan({ state: 'invalid', error: 'Please enter a reference like NY-1234ABCD56.' }); return; } lookupTicket(m[0].toUpperCase()); });
+    $('scRef').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('scGo').click(); } });
+  }
+  async function loadScan() {
+    if (!CAN_SCAN) return;
+    if (!$('scStats')) scanShell();
+    const r = await api('/api/newyear2027-checkin?stats=1').catch(() => null);
+    if (!r || !r.ok) { $('scStats').innerHTML = `<span>${esc((r && r.data.error) || 'Could not load the count.')}</span>`; return; }
+    const d = r.data, pct = d.totalPeople ? Math.round(d.admittedPeople / d.totalPeople * 100) : 0;
+    $('scStats').innerHTML = `<span>Admitted so far</span><b>${d.admittedPeople} <small style="font-size:.95rem;color:var(--muted);font-family:var(--sans)">of ${d.totalPeople} people</small></b><div class="bar"><i style="width:${pct}%"></i></div><span>${d.admittedBookings} of ${d.totalBookings} bookings checked in</span>`;
+    $('scRecent').innerHTML = d.recent.length ? d.recent.map((x) => `<div class="it"><div>${esc(x.name)}<small>${esc(x.ticket)} · by ${esc(x.by || '—')} · ${fmt(x.at)}</small></div><em>${x.seats} ${x.seats === 1 ? 'person' : 'people'}</em></div>`).join('') : '<div class="empty">No one has been admitted yet.</div>';
+  }
+  async function startCamera() {
+    $('scResult').innerHTML = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showScan({ state: 'camera', error: 'This browser cannot open the camera. Type the reference number instead.' }); return; }
+    try {
+      const jsQR = await loadJsQR();
+      SC.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+      const v = $('scVideo'); v.srcObject = SC.stream; await v.play();
+      $('scBox').classList.add('on'); setScanBtn(true); SC.paused = false;
+      const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+      SC.timer = setInterval(() => {
+        if (SC.paused || SC.busy || !v.videoWidth) return;
+        const k = Math.min(1, 640 / v.videoWidth); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+        x.drawImage(v, 0, 0, c.width, c.height);
+        const code = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+        if (!code || !code.data) return;
+        const m = REFX.exec(code.data);
+        if (!m) { SC.paused = true; showScan({ state: 'invalid', error: 'This QR code is not a Welcome 2027 ticket.' }); return; }
+        lookupTicket(m[0].toUpperCase());
+      }, 220);
+    } catch (e) {
+      stopCamera();
+      showScan({ state: 'camera', error: /Permission|NotAllowed/i.test(String(e && e.name + e.message)) ? 'Camera permission was blocked. Allow the camera for this site, or type the reference number.' : 'Could not start the camera. You can type the reference number instead.' });
+    }
+  }
+  function resumeScan() { $('scResult').innerHTML = ''; SC.paused = false; SC.busy = false; if (!SC.stream) $('scRef').focus(); }
+  async function lookupTicket(ref) {
+    SC.paused = true; SC.busy = true;
+    $('scResult').innerHTML = '<div class="boot" style="padding:24px 0"><div class="spinner"></div></div>';
+    const r = await api('/api/newyear2027-checkin?ref=' + encodeURIComponent(ref)).catch(() => null);
+    showScan(!r ? { state: 'invalid', error: 'Network error. Please try again.' } : r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error || 'Could not check this ticket.', ...r.data });
+  }
+  function showScan(d) {
+    SC.paused = true; SC.busy = true;
+    const ppl = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
+    const info = (d.name ? `<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(d.participants || '')}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
+    const again = '<button type="button" class="btn alt" data-sc="next">Scan next ticket</button>';
+    let h;
+    if (d.state === 'valid') h = `<div class="sres ok"><div class="big">Valid ticket</div><div class="ppl">${ppl(d.seats)}</div>${info}<button type="button" class="btn go" data-sc="admit" data-ref="${esc(d.reference)}">Approve entry</button><button type="button" class="btn alt" data-sc="next">Cancel</button></div>`;
+    else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted</div><div class="ppl">${ppl(d.seats)}</div>${info}<div class="meta">This ticket is now used and will not work again.</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
+    else if (d.state === 'used') h = `<div class="sres bad"><div class="big">Already used</div>${info}<div class="meta"><b>Admitted ${d.used_at ? fmt(d.used_at) : ''}${d.used_by ? ' by ' + esc(d.used_by) : ''}</b></div>${USER.role === 'super' && d.reference ? `<button type="button" class="btn alt" data-sc="undo" data-ref="${esc(d.reference)}">Undo check-in (super admin)</button>` : ''}${again}</div>`;
+    else if (d.state === 'unconfirmed') h = `<div class="sres warn"><div class="big">Payment not confirmed</div>${info}<div class="meta">Do not admit yet. Ask them to show the payment receipt or call the temple.</div>${again}</div>`;
+    else if (d.state === 'camera') h = `<div class="sres warn"><div class="big">Camera not available</div><div class="meta">${esc(d.error)}</div></div>`;
+    else h = `<div class="sres bad"><div class="big">Not a valid ticket</div><div class="meta">${esc(d.error || 'We could not find this ticket.')}</div>${again}</div>`;
+    $('scResult').innerHTML = h; $('scResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sc]'); if (!b) return;
+    if (b.dataset.sc === 'next') { resumeScan(); loadScan(); return; }
+    const action = b.dataset.sc;
+    busy(b, async () => {
+      const r = await api('/api/newyear2027-checkin', { action, ref: b.dataset.ref }).catch(() => null);
+      if (!r) { showScan({ state: 'invalid', error: 'Network error. Nothing was changed — please check this ticket again.' }); return; }
+      if (action === 'undo') { if (r.ok) { showScan(r.data); } else { showScan({ state: 'invalid', error: r.data.error }); } loadScan(); return; }
+      showScan(r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error, ...r.data }); loadScan();
+    });
+  });
+
   /* ---------- tabs ---------- */
   function buildTabs() {
-    const t = HASDASH ? [['dash', 'Dashboard']] : [];
+    const t = [];
+    if (CAN_SCAN && USER.role !== 'super') t.push(['scan', 'Scan Tickets']);
+    if (HASDASH) t.push(['dash', 'Dashboard']);
+    if (CAN_SCAN && USER.role === 'super') t.push(['scan', 'Scan Tickets']);
     if (CONV) t.push(['conv', 'Conversions', CONV.length]);
     if (FREE) t.push(['free', 'Donor Passes', FREE.length]);
     if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
@@ -624,8 +792,11 @@
     TAB = tab;
     history.replaceState(null, '', '#' + tab); // keep the same section open after a refresh
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual'].forEach((id) => { $(id).hidden = id !== tab; });
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan'].forEach((id) => { $(id).hidden = id !== tab; });
+    if (tab !== 'scan') stopCamera();
+    $('hdScan').hidden = !CAN_SCAN || tab === 'scan';
     if (tab === 'manual') loadManual();
+    if (tab === 'scan') loadScan();
     if (tab === 'staff') loadStaff();
     window.scrollTo({ top: 0 });
   }
@@ -653,8 +824,10 @@
     if (!r.ok) { $('boot').innerHTML = '<span>' + esc(r.data.error || 'Could not load.') + '</span>'; return; }
     const d = r.data;
     HASDB = d.hasDb !== false; USER = d.user; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
-    CAN_MANUAL = (USER.perms || []).includes('manual_bookings');
+    CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
+    WA_ON = Boolean(d.whatsappOn);
     HASDASH = USER.role === 'super' || CONV || FREE || LEADS || COLLECTED !== undefined;
+    if (CAN_SCAN && USER.role !== 'super' && !/^#[a-z]+$/.test(location.hash)) TAB = 'scan'; // gate staff land straight on the scanner
     if (!HASDASH && TAB === 'dash') TAB = 'manual';
     $('syncNote').hidden = !d.syncSkipped; $('syncNote').textContent = d.syncSkipped || '';
     $('whoName').textContent = USER.role === 'super' ? 'Super Admin' : USER.name; $('who').hidden = false;

@@ -3,6 +3,8 @@
    is counted once no matter how many times they come back. Stores no personal data. */
 (function () {
   try {
+    // Testing on a developer's own computer must never count as a real visitor.
+    if (/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname) || /\.local$/.test(location.hostname)) return;
     var KEY = 'ny27_vid', vid = '';
     try { vid = localStorage.getItem(KEY) || ''; } catch (e) {}
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(vid)) {

@@ -2,6 +2,9 @@
 // Same data as newyear2027-admin.js, but unpaid orders are re-checked against the
 // payment gateway and the answer is SAVED, so the database stops lagging behind.
 const { neon } = require('@neondatabase/serverless');
+const { sendTicket, retryFailed, enabled: whatsappEnabled } = require('../lib/ny27-whatsapp');
+// Vercel's free plan allows 12 functions per project, so these three share this one (see the rewrites in vercel.json).
+const SUB = { checkin: require('../lib/ny27-checkin'), ticket: require('../lib/ny27-ticket'), send: require('../lib/ny27-send') };
 const A = require('../lib/ny27-auth');
 const visits = require('./newyear2027-visit');
 
@@ -73,6 +76,8 @@ function shape(rows, perms) {
 }
 
 module.exports = async function handler(req, res) {
+  const sub = req.query && SUB[req.query.do];
+  if (sub) return sub(req, res);
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed.' });
   const user = await A.currentUser(req);
@@ -96,17 +101,21 @@ module.exports = async function handler(req, res) {
       note = 'Payment gateway key not set here, so unpaid orders were not re-checked.';
     } else {
       // Only ever move an order forward from unpaid; a paid order is never touched.
-      const save = (reference, f) => sql.query(
-        `update ${TABLE} set status = $1, receipt_id = $2, payment_id = $3, paid_at = $4, failure_reason = $5
-         where reference = $6 and status in ('created', 'failed')`,
-        [f.status, f.receipt_id, f.payment_id, f.paid_at, f.failure_reason, reference],
-      );
+      const save = async (reference, f) => {
+        await sql.query(
+          `update ${TABLE} set status = $1, receipt_id = $2, payment_id = $3, paid_at = $4, failure_reason = $5
+           where reference = $6 and status in ('created', 'failed')`,
+          [f.status, f.receipt_id, f.payment_id, f.paid_at, f.failure_reason, reference],
+        );
+        if (f.status === 'paid') await sendTicket(reference, req);
+      };
       ({ rows, updated } = await syncRows(rows, save));
     }
+    await retryFailed(req); // WhatsApp messages that did not go the first time
     const out = shape(rows, user.perms);
     // Total views = different people who opened the booking pages (one person = 1, however often they return).
     if (user.perms.includes('conversions')) out.views = await visits.stats();
-    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, ...out });
+    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), ...out });
   } catch (err) {
     console.error('ny27-console error:', err.message);
     return res.status(500).json({ error: 'Could not load records.' });

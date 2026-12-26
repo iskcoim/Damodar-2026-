@@ -38,6 +38,7 @@ async function handler(req, res) {
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
     b = b || {};
+    if (/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(String(req.headers.host || ''))) return res.status(204).end(); // local testing is never counted
     const vid = String(b.vid || '');
     const page = String(b.page || '').slice(0, 60).replace(/[^\w/\-?=&.]/g, '');
     if (!VID.test(vid) || BOT.test(String(req.headers['user-agent'] || ''))) return res.status(204).end();

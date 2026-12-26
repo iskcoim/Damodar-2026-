@@ -2,6 +2,9 @@
   "version": 2,
   "framework": null,
   "rewrites": [
+    { "source": "/api/newyear2027-checkin", "destination": "/api/newyear2027-console?do=checkin" },
+    { "source": "/api/newyear2027-ticket", "destination": "/api/newyear2027-console?do=ticket" },
+    { "source": "/api/newyear2027-send", "destination": "/api/newyear2027-console?do=send" },
     {
       "source": "/newyear2027",
       "has": [
@@ -62,6 +65,10 @@
     {
       "source": "/newyear2027/register",
       "destination": "/newyear2027-register.html"
+    },
+    {
+      "source": "/newyear2027/ticket",
+      "destination": "/newyear2027-ticket.html"
     },
     {
       "source": "/newyear2027/thankyou",

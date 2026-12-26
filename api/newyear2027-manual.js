@@ -2,6 +2,7 @@
 // A staff member records a booking for someone who paid offline (cash / UPI).
 // It is saved as a PAID booking, so it counts in Conversions, Total collected, participants and the public seat counter.
 const crypto = require('crypto');
+const { sendTicket } = require('../lib/ny27-whatsapp');
 const { neon } = require('@neondatabase/serverless');
 const A = require('../lib/ny27-auth');
 const { TICKETS } = require('./newyear2027');
@@ -113,7 +114,8 @@ module.exports = async function handler(req, res) {
       memory.unshift(row);
     }
     console.log(`ny27-manual ${reference} by ${user.email}: ${ticket.title} x${seats} = ${amount}`);
-    return res.status(200).json({ ok: true, booking: out(row) });
+    const whatsapp = await sendTicket(reference, req);
+    return res.status(200).json({ ok: true, booking: out(row), whatsapp });
   } catch (err) {
     console.error('ny27-manual error:', err.message);
     return res.status(500).json({ error: 'Could not save the booking. Please try again.' });

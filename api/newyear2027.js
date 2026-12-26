@@ -3,6 +3,7 @@
 // POST saves the registration and opens checkout; GET ?ref=NY-… or ?session=kpg_… is the status page.
 const crypto = require('crypto');
 const { neon } = require('@neondatabase/serverless');
+const { sendTicket } = require('../lib/ny27-whatsapp');
 
 const FESTIVAL = 'Welcome 2027 with Krishna — New Year Celebration';
 const TABLE = 'newyear2027_registrations';
@@ -297,6 +298,7 @@ module.exports = async function handler(req, res) {
         : SESSION.test(session) ? await findRow(session, 'session_id') : null;
       if (!found) return res.status(404).json({ error: 'Registration not found.' });
       const row = await syncRow(found);
+      if (row.status === 'paid' || row.status === 'free') await sendTicket(row.reference, req); // sends once
       return res.status(200).json({ reference: row.reference, status: row.status || 'created', amount: row.amount, seats: row.seats || 1, seva: row.ticket, receipt_id: row.receipt_id || null, online: Boolean(row.session_id), failure_reason: row.failure_reason || null });
     }
 
@@ -388,6 +390,7 @@ module.exports = async function handler(req, res) {
           return res.status(409).json({ error: 'These seats were just booked from this number. Please check your seats again.' });
         }
       } catch (err) { console.error(`NY27 ${reference} seat re-check failed:`, err.message); }
+      await sendTicket(reference, req);
       return res.status(200).json({ ok: true, free: true, reference, seats: want, remaining: remaining - want });
     }
 
