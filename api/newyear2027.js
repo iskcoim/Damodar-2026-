@@ -422,8 +422,8 @@ module.exports = async function handler(req, res) {
     const utm = {};
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
 
-    // Which page the lead came from (main page, ?v=b link, tickets page, /book link, register page)
-    const pageSource = ['main', 'v-b', 't1', 'donor', 'special', 'tickets', 'book', 'register'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
+    // Which page the lead came from (main page, ?v=b link, tickets page, /book link, register page, or a short link such as ?wa)
+    const pageSource = ['main', 'v-b', 't1', 'donor', 'special', 'tickets', 'book', 'register', 'whatsapp', 'instagram', 'facebook', 'youtube', 'sms', 'email'].includes(String(body.pageSource)) ? String(body.pageSource) : null;
 
     const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
     const row = { festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone: mobile, email: email || null, amount, seats, participants, reference, status: 'created', page_source: pageSource, ...utm };

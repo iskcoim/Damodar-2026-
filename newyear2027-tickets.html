@@ -213,6 +213,16 @@
         ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
           var v = q.get(k); if (v) { o[k] = v.slice(0, 150); found = true; }
         });
+        // Short links for messages and posts: ?wa (WhatsApp), ?ig, ?fb, ?yt, ?sms, ?email. ?wa=name also saves the name as the campaign.
+        var short = { wa: 'whatsapp', ig: 'instagram', fb: 'facebook', yt: 'youtube', sms: 'sms', email: 'email' };
+        Object.keys(short).some(function (k) {
+          if (!q.has(k)) return false;
+          o.page = short[k]; found = true;
+          if (!o.utm_source) o.utm_source = short[k];
+          if (!o.utm_medium) o.utm_medium = 'message-link';
+          if (!o.utm_campaign && q.get(k)) o.utm_campaign = q.get(k).slice(0, 150);
+          return true;
+        });
         if (!found && q.get('fbclid')) { o.utm_source = 'meta'; o.utm_medium = 'fbclid'; found = true; }
         if (found) { o.t = Date.now(); localStorage.setItem('ny27Utm', JSON.stringify(o)); }
       } catch (_) {}
@@ -475,7 +485,7 @@
       try { const u = JSON.parse(localStorage.getItem('ny27Utm') || 'null'); if (u && Date.now() - (u.t || 0) < 30 * 24 * 3600 * 1000) utm = u; } catch (_) {}
       const res = await fetch('/api/newyear2027', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pageSource: /\/tickets\/?$/.test(location.pathname) ? 'tickets' : (new URLSearchParams(location.search).get('v') === 't1' ? 't1' : 'v-b'), ticket: TICKET, name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, utm, website: '' }),
+        body: JSON.stringify({ pageSource: utm && utm.page ? utm.page : /\/tickets\/?$/.test(location.pathname) ? 'tickets' : (new URLSearchParams(location.search).get('v') === 't1' ? 't1' : 'v-b'), ticket: TICKET, name, phone: mobile, email: useSavedEmail ? '' : email, useSavedEmail, seats, participants, utm, website: '' }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');

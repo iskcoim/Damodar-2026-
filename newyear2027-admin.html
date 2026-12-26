@@ -306,13 +306,13 @@
   }
 
   // Which page the lead came from (saved with each booking since page tracking began)
-  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page (/newyear2027/donor)', special: 'Donor page (/newyear2027/donor)', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)' };
+  const PAGE_LABEL = { main: 'Main page (/newyear2027)', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page (/newyear2027/donor)', special: 'Donor page (/newyear2027/donor)', tickets: 'Tickets page (/tickets)', book: 'Direct booking (/book)', register: 'Register page (opened directly)', whatsapp: 'WhatsApp (?wa link)', instagram: 'Instagram (?ig link)', facebook: 'Facebook (?fb link)', youtube: 'YouTube (?yt link)', sms: 'SMS (?sms link)', email: 'Email (?email link)' };
   const pageLabel = (r) => PAGE_LABEL[r.page_source] || 'Before page tracking';
 
   // Where the booker came from, from the utm_* tags saved with the booking.
   function sourceName(src) {
-    if (!src) return 'Direct / WhatsApp / other';
-    const m = { fb: 'Facebook ad', ig: 'Instagram ad', msg: 'Messenger ad', an: 'Audience Network ad', th: 'Threads ad' };
+    if (!src) return 'Direct / not tracked';
+    const m = { fb: 'Facebook ad', ig: 'Instagram ad', msg: 'Messenger ad', an: 'Audience Network ad', th: 'Threads ad', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', sms: 'SMS', email: 'Email' };
     return m[String(src).toLowerCase()] || src;
   }
   function adSource(r) {
@@ -326,7 +326,7 @@
     const med = String(r.utm_medium || '').trim().toLowerCase();
     if (!src) return { type: 'Direct', label: 'Direct' };
     const names = { fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', instagram: 'Instagram', msg: 'Messenger', messenger: 'Messenger',
-      an: 'Audience Network', th: 'Threads', meta: 'Meta', wa: 'WhatsApp', whatsapp: 'WhatsApp', google: 'Google', yt: 'YouTube', youtube: 'YouTube' };
+      an: 'Audience Network', th: 'Threads', meta: 'Meta', wa: 'WhatsApp', whatsapp: 'WhatsApp', google: 'Google', yt: 'YouTube', youtube: 'YouTube', sms: 'SMS', email: 'Email' };
     const name = names[src] || r.utm_source;
     const isAd = /paid|cpc|ppc|\bad|ads|sponsored|fbclid/.test(med) || ['fb', 'ig', 'msg', 'an', 'th'].includes(src);
     return { type: isAd ? 'Ad' : 'Other', label: isAd ? `${name} ad` : name };
