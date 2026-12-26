@@ -744,7 +744,7 @@
   const ticketBlock = (r) => `<div style="grid-column:1/-1"><dt>Ticket</dt><dd style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">${ticketLinks(r)}</dd></div>`;
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-send]'); if (!b) return;
-    const msg = b.parentElement.querySelector('.sendmsg'); msg.textContent = ''; msg.className = 'sendmsg';
+    const msg = b.closest('.sendslot').parentElement.querySelector('.sendmsg'); msg.textContent = ''; msg.className = 'sendmsg';
     busy(b, async () => {
       const r = await api('/api/newyear2027-send', { ref: b.dataset.send }).catch(() => null);
       if (r) addLine(b.dataset.send, r.data.line);
