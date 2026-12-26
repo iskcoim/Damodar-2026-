@@ -96,6 +96,12 @@
     .lh, .row { display: grid; grid-template-columns: 56px minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1fr) 36px; align-items: center; column-gap: 10px; padding: 0 18px; }
     .lh { height: 42px; background: #FBFAF7; border-bottom: 1px solid var(--line); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
     .list.ent .lh, .list.ent .row { grid-template-columns: 46px minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 30px; }
+    /* Tables with a message log: conversions, donor passes, leads */
+    .list.wide .lh, .list.wide .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .85fr) minmax(0, .95fr) minmax(0, .95fr) minmax(0, 1.05fr) 22px; column-gap: 8px; }
+    .c-log { display: flex; flex-direction: column; gap: 1px; font-size: .72rem; color: var(--muted); }
+    .c-log b { font-size: .8rem; color: var(--ink); font-weight: 600; white-space: nowrap; } .c-log b.bad { color: var(--red); }
+    .tkbtn.sendnow { min-height: 36px; padding: 0 12px; font-size: .78rem; border-radius: 10px; }
+    .loglist { list-style: none; padding: 0; margin: 4px 0 0; } .loglist li { padding: 3px 0; } .loglist li.bad { color: var(--red); }
     .entsum { margin: -4px 4px 12px; font-size: .9rem; color: var(--muted); } .entsum b { color: var(--ink); font-size: 1.05rem; }
     .item { border-bottom: 1px solid var(--line); }
     .item:last-child { border-bottom: 0; }
@@ -139,6 +145,9 @@
       .c-num { grid-area: num; font-size: .82rem; } .c-tk { grid-area: tk; justify-self: end; } .c-chev { grid-area: chev; align-self: center; }
       .list.ent .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev' 'no en en chev'; }
       .c-en { grid-area: en; }
+      .list.wide .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev' 'no en en chev' 'no log log chev'; }
+      .list.wide.fu .row { grid-template-areas: 'no name st chev' 'no num tk chev' 'no log send chev'; }
+      .c-log { grid-area: log; flex-direction: row; gap: 8px; align-items: baseline; } .c-send { grid-area: send; justify-self: end; }
       .detail { padding: 0 14px 18px 50px; }
       .grid { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
       .list { border-radius: 16px; }
@@ -383,7 +392,7 @@
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Manual bookings', scan_tickets: 'Scan tickets' };
 
-  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_SCAN = false, WA_ON = false, MAN = null, MCFG = null;
+  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_SCAN = false, WA_ON = false, FU_ON = false, MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -445,46 +454,74 @@
     const inside = rows.filter((r) => r.checked_in_at), n = (l) => l.reduce((s, r) => s + people(r), 0);
     if ($(id)) $(id).innerHTML = rows.length ? `Entered: <b>${n(inside)}</b> of ${n(rows)} people · ${inside.length} of ${rows.length} booking${rows.length === 1 ? '' : 's'}` : '';
   }
-  // Put the newest entry details on the rows already on screen (an open row stays open).
+  // Message log: newest first. "Sent" means WhatsApp accepted it; "opened" means staff sent it by hand.
+  const logsOf = (r) => (r.logs || []).slice().sort((a, b) => new Date(b.at) - new Date(a.at));
+  const shortTime = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  function logCell(r) {
+    const logs = logsOf(r);
+    if (!logs.length) return '<span>Not sent</span>';
+    const ok = logs.filter((l) => l.ok), api = ok.filter((l) => l.how !== 'hand');
+    const label = !logs[0].ok ? '<b class="bad">Failed</b>' : api.length ? `<b>Sent ${api.length}×</b>` : `<b>Opened ${ok.length}×</b>`;
+    return `${label}<span>${shortTime(logs[0].at)}</span>`;
+  }
+  function logList(r) {
+    const logs = logsOf(r);
+    if (!logs.length) return 'No message sent yet.';
+    return '<ul class="loglist">' + logs.map((l) => {
+      const what = !l.ok ? 'Failed: ' + esc(l.error || 'not accepted') : l.how === 'auto' ? 'Sent automatically' : l.how === 'hand' ? 'WhatsApp opened' : 'Sent';
+      return `<li class="${l.ok ? '' : 'bad'}">${fmt(l.at)} · ${l.kind === 'followup' ? 'Follow-up' : 'Ticket'} · ${what}${l.by ? ' by ' + esc(l.by) : ''}</li>`;
+    }).join('') + '</ul>';
+  }
+  const logBlock = (r) => `<div style="grid-column:1/-1"><dt>Message log</dt><dd class="log-tx">${logList(r)}</dd></div>`;
+  const allRows = () => [].concat(CONV_ALL || [], FREE || [], MAN || [], (LEADS || []).map((o) => o.latest));
+  const itemsOf = (ref) => document.querySelectorAll(`.item[data-ref="${ref}"]`);
+  const put = (item, sel, html) => { const e = item.querySelector(sel); if (e) e.innerHTML = html; };
+  const paintLog = (r) => itemsOf(r.reference).forEach((item) => { put(item, '.c-log', logCell(r)); put(item, '.log-tx', logList(r)); });
+  function addLine(ref, line) {
+    if (line) allRows().filter((r) => r.reference === ref).forEach((r) => { r.logs = [line, ...(r.logs || [])]; paintLog(r); });
+  }
+  // Put the newest entry and message details on the rows already on screen (an open row stays open).
   function mergeEntries(fresh) {
     const by = new Map(fresh.map((r) => [r.reference, r]));
-    [CONV_ALL, FREE, MAN].forEach((l) => (l || []).forEach((r) => {
+    allRows().forEach((r) => {
       const f = by.get(r.reference); if (!f) return;
-      r.checked_in_at = f.checked_in_at || null; r.checked_in_by = f.checked_in_by || null;
-      document.querySelectorAll(`.item[data-ref="${r.reference}"]`).forEach((item) => {
-        item.querySelector('.c-en').innerHTML = entryPill(r); item.querySelector('.entry-tx').innerHTML = entryText(r);
-      });
-    }));
+      if ('checked_in_at' in f) {
+        r.checked_in_at = f.checked_in_at || null; r.checked_in_by = f.checked_in_by || null;
+        itemsOf(r.reference).forEach((item) => { put(item, '.c-en', entryPill(r)); put(item, '.entry-tx', entryText(r)); });
+      }
+      if (f.logs && JSON.stringify(f.logs) !== JSON.stringify(r.logs || [])) { r.logs = f.logs; paintLog(r); }
+    });
     entrySum('entConv', CONV || []); entrySum('entFree', FREE || []); entrySum('entMan', MAN || []);
   }
   async function refreshEntries() {
     if (document.hidden || !USER) return;
-    if (TAB === 'conv' || TAB === 'free') {
+    if (TAB === 'conv' || TAB === 'free' || TAB === 'leads') {
       const r = await api('/api/newyear2027-console?light=1').catch(() => null);
-      if (r && r.ok) mergeEntries([...(r.data.conversions || []), ...(r.data.freePasses || [])]);
+      if (r && r.ok) mergeEntries([...(r.data.conversions || []), ...(r.data.freePasses || []), ...(r.data.leads || []).map((o) => ({ reference: o.latest.reference, logs: o.latest.logs }))]);
     } else if (TAB === 'manual' && MCFG) {
       const r = await api('/api/newyear2027-manual').catch(() => null);
       if (r && r.ok) mergeEntries(r.data.bookings);
     }
   }
   setInterval(refreshEntries, 8000);
-  function list(el, rows, empty, statusOf, detailOf, withEntry) {
+  function list(el, rows, empty, statusOf, detailOf, withEntry, logKind) {
     el.classList.toggle('ent', Boolean(withEntry));
-    el.innerHTML = `<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Status</span>${withEntry ? '<span>Entry</span>' : ''}<span></span></div>` +
+    el.classList.toggle('wide', Boolean(logKind)); el.classList.toggle('fu', logKind === 'followup');
+    el.innerHTML = `<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Status</span>${withEntry ? '<span>Entry</span>' : ''}${logKind ? '<span>Logs</span>' : ''}${logKind === 'followup' ? '<span>Follow up</span>' : ''}<span></span></div>` +
       (rows.length ? rows.map((o, i) => {
         const r = o.latest || o;
-        return `<div class="item" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="false"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-st">${statusOf(r)}</span>${withEntry ? `<span class="c-en">${entryPill(r)}</span>` : ''}<span class="c-chev">${CHEV}</span></div>` +
+        return `<div class="item" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="false"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-st">${statusOf(r)}</span>${withEntry ? `<span class="c-en">${entryPill(r)}</span>` : ''}${logKind ? `<span class="c-log">${logCell(r)}</span>` : ''}${logKind === 'followup' ? `<span class="c-send">${followBtn(r)}</span>` : ''}<span class="c-chev">${CHEV}</span></div>` +
           `<div class="detail" hidden><dl class="grid">${detailOf(o)}</dl></div></div>`;
       }).join('') : `<div class="empty">${empty}</div>`);
   }
   const convDetail = (r) =>
     dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     dl('Participants', esc(r.participants || r.name)) + (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Receipt', esc(r.receipt_id || '—')) +
-    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + ticketBlock(r);
+    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + logBlock(r) + ticketBlock(r);
   const leadDetail = (o) => { const r = o.latest; return dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Attempt status', esc(r.status || 'created')) + dl('Attempts', o.attempts) +
     dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Last attempt', fmt(r.created_at)) +
-    (r.failure_reason ? dl('Gateway note', esc(r.failure_reason)) : ''); };
+    (r.failure_reason ? dl('Gateway note', esc(r.failure_reason)) : '') + logBlock(r); };
   const match = (r, q) => !q || [r.name, r.phone, r.reference, r.email].some((v) => String(v || '').toLowerCase().includes(q));
 
   const searchBox = (id, label) => `<div class="search">${SEARCH}<input type="search" id="${id}" placeholder="Search name, number, reference" aria-label="${label}"></div>`;
@@ -525,9 +562,9 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  function renderConv() { const q = $('qConv').value.trim().toLowerCase(); list($('tConv'), CONV.filter((r) => match(r, q)), 'No paid bookings found.', () => '<span class="pill pill-paid">PAID</span>', convDetail, true); entrySum('entConv', CONV); }
-  function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No donor passes found.', () => '<span class="pill pill-free">DONOR PASS</span>', convDetail, true); entrySum('entFree', FREE); }
-  function renderLeads() { const q = $('qLeads').value.trim().toLowerCase(); list($('tLeads'), LEADS.filter((o) => match(o.latest, q)), 'No unpaid leads.', () => '<span class="pill pill-unpaid">NOT PAID</span>', leadDetail); }
+  function renderConv() { const q = $('qConv').value.trim().toLowerCase(); list($('tConv'), CONV.filter((r) => match(r, q)), 'No paid bookings found.', () => '<span class="pill pill-paid">PAID</span>', convDetail, true, 'ticket'); entrySum('entConv', CONV); }
+  function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No donor passes found.', () => '<span class="pill pill-free">DONOR PASS</span>', convDetail, true, 'ticket'); entrySum('entFree', FREE); }
+  function renderLeads() { const q = $('qLeads').value.trim().toLowerCase(); list($('tLeads'), LEADS.filter((o) => match(o.latest, q)), 'No unpaid leads.', () => '<span class="pill pill-unpaid">NOT PAID</span>', leadDetail, false, 'followup'); }
 
   function renderDash() {
     const sum = (l) => l.reduce((s, r) => s + people(r), 0);
@@ -629,7 +666,32 @@
   const waUrl = (r) => 'https://wa.me/91' + String(r.phone || '').replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(`Hare Krishna 🙏 ${r.name}, your ticket for Welcome 2027 with Krishna (${people(r)} ${people(r) === 1 ? 'person' : 'people'}) is confirmed. Show this QR code at the gate on 31 December: ${ticketUrl(r)}`);
   // Connected: our server sends the QR message. Not connected yet: open WhatsApp with the ticket link typed in.
   const sendBtn = (r) => WA_ON ? `<button type="button" class="tkbtn sendtk" data-send="${esc(r.reference)}">Send ticket</button>`
-    : `<a class="tkbtn sendtk" href="${esc(waUrl(r))}" target="_blank" rel="noopener">Send ticket</a>`;
+    : `<a class="tkbtn sendtk" data-hand="ticket" data-ref="${esc(r.reference)}" href="${esc(waUrl(r))}" target="_blank" rel="noopener">Send ticket</a>`;
+  // Leads: "Send now" reminds someone who did not finish booking.
+  const followText = (r) => `Hare Krishna ${r.name} Ji 🙏\n\nYou started booking for the GRAND NEW YEAR CELEBRATION 2027, but it is not yet complete.\n\nDate: 31 December 2026\nTime: 7:00 PM onwards\nVenue: Kovai Chandra Open Ground, ISKCON Coimbatore\n\nComplete your booking here: ${location.origin}/newyear2027\n\nHaribol!`;
+  const followBtn = (r) => FU_ON ? `<button type="button" class="tkbtn sendtk sendnow" data-follow="${esc(r.reference)}">Send now</button>`
+    : `<a class="tkbtn sendtk sendnow" data-hand="followup" data-ref="${esc(r.reference)}" href="${esc('https://wa.me/91' + String(r.phone || '').replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(followText(r)))}" target="_blank" rel="noopener">Send now</a>`;
+  // Ask before reminding the same person twice.
+  const remindedBefore = (ref) => logsOf(allRows().find((r) => r.reference === ref) || {}).find((l) => l.kind === 'followup' && l.ok);
+  const sayAgain = (l) => window.confirm(`A follow-up was already ${l.how === 'hand' ? 'opened' : 'sent'} on ${fmt(l.at)}. Send again?`);
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest('a[data-hand]'); if (!a) return;
+    const kind = a.dataset.hand, ref = a.dataset.ref, before = kind === 'followup' && remindedBefore(ref);
+    if (before && !sayAgain(before)) { e.preventDefault(); return; }
+    const r = await api('/api/newyear2027-send', { ref, kind, via: 'hand' }).catch(() => null);
+    if (r && r.ok) addLine(ref, r.data.line);
+    else if (r && r.status === 409) itemsOf(ref).forEach((item) => put(item, '.c-log', `<b class="bad">${esc(r.data.error)}</b>`));
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-follow]'); if (!b) return;
+    const ref = b.dataset.follow, before = remindedBefore(ref);
+    if (before && !sayAgain(before)) return;
+    busy(b, async () => {
+      const r = await api('/api/newyear2027-send', { ref, kind: 'followup', again: Boolean(before) }).catch(() => null);
+      if (r && r.data.line) addLine(ref, r.data.line);
+      else itemsOf(ref).forEach((item) => put(item, '.c-log', `<b class="bad">${esc((r && r.data.error) || 'Network error. Please try again.')}</b>`));
+    });
+  });
   const ticketLinks = (r) => `${sendBtn(r)} <a class="tkbtn" href="${esc(ticketUrl(r))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg" role="status"></span>`;
   const ticketBlock = (r) => `<div style="grid-column:1/-1"><dt>Ticket</dt><dd style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">${ticketLinks(r)}</dd></div>`;
   document.addEventListener('click', (e) => {
@@ -637,6 +699,7 @@
     const msg = b.parentElement.querySelector('.sendmsg'); msg.textContent = ''; msg.className = 'sendmsg';
     busy(b, async () => {
       const r = await api('/api/newyear2027-send', { ref: b.dataset.send }).catch(() => null);
+      if (r) addLine(b.dataset.send, r.data.line);
       msg.textContent = r && r.ok ? 'Sent on WhatsApp ✓' : (r && r.data.error) || 'Network error. Please try again.';
       msg.className = 'sendmsg ' + (r && r.ok ? 'ok' : 'bad');
     });
@@ -836,7 +899,7 @@
     if (tab === 'manual') loadManual();
     if (tab === 'scan') loadScan();
     if (tab === 'staff') loadStaff();
-    if (tab === 'conv' || tab === 'free') refreshEntries();
+    if (tab === 'conv' || tab === 'free' || tab === 'leads') refreshEntries();
     window.scrollTo({ top: 0 });
   }
 
@@ -851,8 +914,8 @@
     const box = t.nextElementSibling, open = box.hidden;
     box.hidden = !open; t.setAttribute('aria-expanded', open); t.closest('.kind').classList.toggle('open', open);
   });
-  mainEl.addEventListener('click', (e) => toggle(e.target.closest('.row')));
-  mainEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const r = e.target.closest('.row'); if (r) { e.preventDefault(); toggle(r); } } });
+  mainEl.addEventListener('click', (e) => { if (!e.target.closest('a, button')) toggle(e.target.closest('.row')); });
+  mainEl.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a, button')) { const r = e.target.closest('.row'); if (r) { e.preventDefault(); toggle(r); } } });
 
   /* ---------- load ---------- */
   async function loadData() {
@@ -865,6 +928,7 @@
     HASDB = d.hasDb !== false; USER = d.user; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
     CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
     WA_ON = Boolean(d.whatsappOn);
+    FU_ON = Boolean(d.followupOn);
     HASDASH = USER.role === 'super' || CONV || FREE || LEADS || COLLECTED !== undefined;
     if (CAN_SCAN && USER.role !== 'super' && !/^#[a-z]+$/.test(location.hash)) TAB = 'scan'; // gate staff land straight on the scanner
     if (!HASDASH && TAB === 'dash') TAB = 'manual';

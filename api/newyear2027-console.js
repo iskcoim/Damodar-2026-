@@ -2,7 +2,8 @@
 // Same data as newyear2027-admin.js, but unpaid orders are re-checked against the
 // payment gateway and the answer is SAVED, so the database stops lagging behind.
 const { neon } = require('@neondatabase/serverless');
-const { sendTicket, retryFailed, enabled: whatsappEnabled } = require('../lib/ny27-whatsapp');
+const { sendTicket, retryFailed, enabled: whatsappEnabled, followupEnabled } = require('../lib/ny27-whatsapp');
+const Log = require('../lib/ny27-log');
 // Vercel's free plan allows 12 functions per project, so these three share this one (see the rewrites in vercel.json).
 const SUB = { checkin: require('../lib/ny27-checkin'), ticket: require('../lib/ny27-ticket'), send: require('../lib/ny27-send') };
 const A = require('../lib/ny27-auth');
@@ -43,7 +44,7 @@ async function syncRows(rows, save) {
 }
 
 // What each section is allowed to see. Anything not permitted is never sent to the browser.
-const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content', 'checked_in_at', 'checked_in_by'];
+const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content', 'checked_in_at', 'checked_in_by', 'logs'];
 const pick = (r, withAmount, extra = []) => {
   const o = {};
   [...PUBLIC, ...extra].forEach((k) => { o[k] = r[k] ?? null; });
@@ -65,11 +66,12 @@ function shape(rows, perms) {
     rows.forEach((r) => {
       if (r.status === 'paid' || r.status === 'free' || done.has(String(r.phone))) return;
       const cur = by.get(String(r.phone));
-      if (!cur) by.set(String(r.phone), { latest: r, attempts: 1 });
-      else { cur.attempts++; if (new Date(r.created_at) > new Date(cur.latest.created_at)) cur.latest = r; }
+      const sent = (r.logs || []).filter((l) => l.kind === 'followup');
+      if (!cur) by.set(String(r.phone), { latest: r, attempts: 1, sent });
+      else { cur.attempts++; cur.sent = cur.sent.concat(sent); if (new Date(r.created_at) > new Date(cur.latest.created_at)) cur.latest = r; }
     });
     out.leads = [...by.values()].sort((a, b) => new Date(b.latest.created_at) - new Date(a.latest.created_at))
-      .map((o) => ({ latest: pick(o.latest, true, ['failure_reason']), attempts: o.attempts }));
+      .map((o) => ({ latest: { ...pick(o.latest, true, ['failure_reason']), logs: o.sent.sort((a, b) => new Date(b.at) - new Date(a.at)) }, attempts: o.attempts }));
     if (has('conversions')) out.convertedPeople = new Set(paid.map((r) => String(r.phone))).size;
   }
   return out;
@@ -96,8 +98,10 @@ module.exports = async function handler(req, res) {
       else throw err;
     }
 
+    const withLogs = async (list) => { const map = await Log.byReference(sql); return list.map((r) => ({ ...r, logs: Log.forRow(r, map) })); };
+
     // light=1: the booking tables asking every few seconds who has entered. Only reads the database.
-    if (req.query && req.query.light !== undefined) return res.status(200).json(shape(rows, user.perms));
+    if (req.query && req.query.light !== undefined) return res.status(200).json(shape(await withLogs(rows), user.perms));
 
     let note, updated = 0;
     if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
@@ -115,10 +119,10 @@ module.exports = async function handler(req, res) {
       ({ rows, updated } = await syncRows(rows, save));
     }
     await retryFailed(req); // WhatsApp messages that did not go the first time
-    const out = shape(rows, user.perms);
+    const out = shape(await withLogs(rows), user.perms);
     // Total views = different people who opened the booking pages (one person = 1, however often they return).
     if (user.perms.includes('conversions')) out.views = await visits.stats();
-    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), ...out });
+    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), ...out });
   } catch (err) {
     console.error('ny27-console error:', err.message);
     return res.status(500).json({ error: 'Could not load records.' });
