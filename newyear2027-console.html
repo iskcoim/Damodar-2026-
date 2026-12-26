@@ -95,6 +95,8 @@
     .list { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
     .lh, .row { display: grid; grid-template-columns: 56px minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1fr) 36px; align-items: center; column-gap: 10px; padding: 0 18px; }
     .lh { height: 42px; background: #FBFAF7; border-bottom: 1px solid var(--line); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .list.ent .lh, .list.ent .row { grid-template-columns: 46px minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 30px; }
+    .entsum { margin: -4px 4px 12px; font-size: .9rem; color: var(--muted); } .entsum b { color: var(--ink); font-size: 1.05rem; }
     .item { border-bottom: 1px solid var(--line); }
     .item:last-child { border-bottom: 0; }
     .row { min-height: 60px; padding-top: 10px; padding-bottom: 10px; cursor: pointer; transition: background .12s; outline: none; }
@@ -117,6 +119,8 @@
     .pill-paid { background: var(--green-soft); color: var(--green); }
     .pill-free { background: var(--violet-soft); color: var(--violet); }
     .pill-unpaid { background: var(--amber-soft); color: var(--amber); }
+    .pill-in { background: var(--green); color: #fff; }
+    .pill-wait { background: #F0ECE4; color: var(--muted); }
     .tk { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 500; color: #4B455C; white-space: nowrap; }
     .tk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, #9A94A8); }
     .tk-entry { --dot: #5B8DEF; } .tk-standard { --dot: var(--gold); } .tk-special { --dot: var(--plum); } .tk-elite { --dot: #1A1625; } .tk-reserved { --dot: var(--violet); }
@@ -133,6 +137,8 @@
       .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev'; row-gap: 4px; column-gap: 10px; padding: 14px 14px; min-height: 68px; }
       .c-no { grid-area: no; align-self: start; padding-top: 2px; } .c-name { grid-area: name; } .c-st { grid-area: st; justify-self: end; }
       .c-num { grid-area: num; font-size: .82rem; } .c-tk { grid-area: tk; justify-self: end; } .c-chev { grid-area: chev; align-self: center; }
+      .list.ent .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev' 'no en en chev'; }
+      .c-en { grid-area: en; }
       .detail { padding: 0 14px 18px 50px; }
       .grid { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
       .list { border-radius: 16px; }
@@ -433,18 +439,48 @@
 
   /* ---------- list rendering ---------- */
   function dl(dt, dd) { return `<div><dt>${dt}</dt><dd>${dd}</dd></div>`; }
-  function list(el, rows, empty, statusOf, detailOf) {
-    el.innerHTML = '<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Status</span><span></span></div>' +
+  const entryPill = (r) => r.checked_in_at ? '<span class="pill pill-in">ENTERED</span>' : '<span class="pill pill-wait">NOT YET</span>';
+  const entryText = (r) => r.checked_in_at ? `Entered · ${fmt(r.checked_in_at)}${r.checked_in_by ? ' by ' + esc(r.checked_in_by) : ''}` : 'Not yet';
+  function entrySum(id, rows) {
+    const inside = rows.filter((r) => r.checked_in_at), n = (l) => l.reduce((s, r) => s + people(r), 0);
+    if ($(id)) $(id).innerHTML = rows.length ? `Entered: <b>${n(inside)}</b> of ${n(rows)} people · ${inside.length} of ${rows.length} booking${rows.length === 1 ? '' : 's'}` : '';
+  }
+  // Put the newest entry details on the rows already on screen (an open row stays open).
+  function mergeEntries(fresh) {
+    const by = new Map(fresh.map((r) => [r.reference, r]));
+    [CONV_ALL, FREE, MAN].forEach((l) => (l || []).forEach((r) => {
+      const f = by.get(r.reference); if (!f) return;
+      r.checked_in_at = f.checked_in_at || null; r.checked_in_by = f.checked_in_by || null;
+      document.querySelectorAll(`.item[data-ref="${r.reference}"]`).forEach((item) => {
+        item.querySelector('.c-en').innerHTML = entryPill(r); item.querySelector('.entry-tx').innerHTML = entryText(r);
+      });
+    }));
+    entrySum('entConv', CONV || []); entrySum('entFree', FREE || []); entrySum('entMan', MAN || []);
+  }
+  async function refreshEntries() {
+    if (document.hidden || !USER) return;
+    if (TAB === 'conv' || TAB === 'free') {
+      const r = await api('/api/newyear2027-console?light=1').catch(() => null);
+      if (r && r.ok) mergeEntries([...(r.data.conversions || []), ...(r.data.freePasses || [])]);
+    } else if (TAB === 'manual' && MCFG) {
+      const r = await api('/api/newyear2027-manual').catch(() => null);
+      if (r && r.ok) mergeEntries(r.data.bookings);
+    }
+  }
+  setInterval(refreshEntries, 8000);
+  function list(el, rows, empty, statusOf, detailOf, withEntry) {
+    el.classList.toggle('ent', Boolean(withEntry));
+    el.innerHTML = `<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Status</span>${withEntry ? '<span>Entry</span>' : ''}<span></span></div>` +
       (rows.length ? rows.map((o, i) => {
         const r = o.latest || o;
-        return `<div class="item"><div class="row" tabindex="0" role="button" aria-expanded="false"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-st">${statusOf(r)}</span><span class="c-chev">${CHEV}</span></div>` +
+        return `<div class="item" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="false"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-st">${statusOf(r)}</span>${withEntry ? `<span class="c-en">${entryPill(r)}</span>` : ''}<span class="c-chev">${CHEV}</span></div>` +
           `<div class="detail" hidden><dl class="grid">${detailOf(o)}</dl></div></div>`;
       }).join('') : `<div class="empty">${empty}</div>`);
   }
   const convDetail = (r) =>
     dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     dl('Participants', esc(r.participants || r.name)) + (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Receipt', esc(r.receipt_id || '—')) +
-    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at)) + ticketBlock(r);
+    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + ticketBlock(r);
   const leadDetail = (o) => { const r = o.latest; return dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Attempt status', esc(r.status || 'created')) + dl('Attempts', o.attempts) +
     dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Last attempt', fmt(r.created_at)) +
@@ -453,8 +489,8 @@
 
   const searchBox = (id, label) => `<div class="search">${SEARCH}<input type="search" id="${id}" placeholder="Search name, number, reference" aria-label="${label}"></div>`;
   function buildSections() {
-    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Conversions</h2><p class="section-sub">Paid online bookings. Donor passes and manual bookings have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search conversions')}<div class="list" id="tConv"></div>`;
-    $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<div class="list" id="tFree"></div>`;
+    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Conversions</h2><p class="section-sub">Paid online bookings. Donor passes and manual bookings have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search conversions')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
+    $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
     $('dlConv').addEventListener('click', () => exportCsv('conversions', shownConv(), (r) => 'Paid', false));
     $('dlFree').addEventListener('click', () => exportCsv('donor-passes', shownFree(), () => 'Donor pass', false));
@@ -473,12 +509,12 @@
   };
   function exportCsv(name, rows, statusOf, isLead) {
     const money = rows.some((o) => hasAmt(o.latest || o));
-    const head = ['S.No', 'Name', 'Number', 'Email', 'Ticket', 'Status', 'People', 'Participants'].concat(money ? ['Amount (INR)'] : [], ['Reference', 'Receipt'], isLead ? ['Attempts', 'Gateway note'] : [], ['Booked from', 'Source', isLead ? 'Last attempt (IST)' : 'Registered (IST)']);
+    const head = ['S.No', 'Name', 'Number', 'Email', 'Ticket', 'Status', 'People', 'Participants'].concat(money ? ['Amount (INR)'] : [], ['Reference', 'Receipt'], isLead ? ['Attempts', 'Gateway note'] : ['Entry', 'Entered at (IST)'], ['Booked from', 'Source', isLead ? 'Last attempt (IST)' : 'Registered (IST)']);
     const lines = [head.map(cell).join(',')];
     rows.forEach((o, i) => {
       const r = o.latest || o;
       lines.push([i + 1, r.name, r.phone, r.email, kindOf(r.ticket || ''), statusOf(r), people(r), r.participants || r.name]
-        .concat(money ? [hasAmt(r) ? r.amount : ''] : [], [r.reference, r.receipt_id || ''], isLead ? [o.attempts, r.failure_reason || ''] : [],
+        .concat(money ? [hasAmt(r) ? r.amount : ''] : [], [r.reference, r.receipt_id || ''], isLead ? [o.attempts, r.failure_reason || ''] : [r.checked_in_at ? 'Entered' : 'Not yet', r.checked_in_at ? fmt(r.checked_in_at) : ''],
           [PAGE[r.page_source] || 'Before page tracking', sourceOf(r), fmt(r.created_at)]).map(cell).join(','));
     });
     const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -489,8 +525,8 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  function renderConv() { const q = $('qConv').value.trim().toLowerCase(); list($('tConv'), CONV.filter((r) => match(r, q)), 'No paid bookings found.', () => '<span class="pill pill-paid">PAID</span>', convDetail); }
-  function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No donor passes found.', () => '<span class="pill pill-free">DONOR PASS</span>', convDetail); }
+  function renderConv() { const q = $('qConv').value.trim().toLowerCase(); list($('tConv'), CONV.filter((r) => match(r, q)), 'No paid bookings found.', () => '<span class="pill pill-paid">PAID</span>', convDetail, true); entrySum('entConv', CONV); }
+  function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No donor passes found.', () => '<span class="pill pill-free">DONOR PASS</span>', convDetail, true); entrySum('entFree', FREE); }
   function renderLeads() { const q = $('qLeads').value.trim().toLowerCase(); list($('tLeads'), LEADS.filter((o) => match(o.latest, q)), 'No unpaid leads.', () => '<span class="pill pill-unpaid">NOT PAID</span>', leadDetail); }
 
   function renderDash() {
@@ -606,11 +642,12 @@
     });
   });
   const manDetail = (r) => dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) + dl('Participants', esc(r.participants || r.name)) +
-    dl('Amount', inr(r.amount)) + dl('Paid via', esc(r.payment_mode || '—') + (r.payment_note ? ' · ' + esc(r.payment_note) : '')) + dl('Booked by', esc(r.booked_by || '—')) + dl('Booked on', fmt(r.created_at)) + ticketBlock(r);
+    dl('Amount', inr(r.amount)) + dl('Paid via', esc(r.payment_mode || '—') + (r.payment_note ? ' · ' + esc(r.payment_note) : '')) + dl('Booked by', esc(r.booked_by || '—')) + dl('Booked on', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + ticketBlock(r);
   const shownMan = () => { const q = ($('qMan') ? $('qMan').value : '').trim().toLowerCase(); return (MAN || []).filter((r) => match(r, q)); };
   function renderMan() {
     const rows = shownMan();
-    list($('tMan'), rows, MAN && MAN.length ? 'No bookings match your search.' : 'No manual bookings yet.', () => '<span class="pill pill-paid">PAID</span>', manDetail);
+    list($('tMan'), rows, MAN && MAN.length ? 'No bookings match your search.' : 'No manual bookings yet.', () => '<span class="pill pill-paid">PAID</span>', manDetail, true);
+    entrySum('entMan', MAN || []);
     const all = MAN || [], ppl = all.reduce((s, r) => s + people(r), 0), amt = all.reduce((s, r) => s + (Number(r.amount) || 0), 0);
     $('manSum').textContent = all.length ? `${all.length} booking${all.length === 1 ? '' : 's'} · ${ppl} people · ${inr(amt)}` : '';
   }
@@ -633,7 +670,7 @@
       </form>
       <div class="head-row" style="margin-top:28px"><div><h2 class="section-title" style="margin:0">${USER.role === 'super' ? 'All manual bookings' : 'Your manual bookings'}</h2><p class="section-sub" id="manSum" style="margin:4px 2px 14px"></p></div>
         <button type="button" class="dl" id="dlMan" aria-label="Download CSV">${dlIcon}<span>Download CSV</span></button></div>
-      ${searchBox('qMan', 'Search manual bookings')}<div class="list" id="tMan"></div>`;
+      ${searchBox('qMan', 'Search manual bookings')}<p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>`;
     const seatsEl = $('mSeats');
     const price = () => Number($('mTicket').selectedOptions[0].dataset.price);
     const seats = () => Number(seatsEl.textContent);
@@ -768,6 +805,7 @@
     busy(b, async () => {
       const r = await api('/api/newyear2027-checkin', { action, ref: b.dataset.ref }).catch(() => null);
       if (!r) { showScan({ state: 'invalid', error: 'Network error. Nothing was changed — please check this ticket again.' }); return; }
+      if (r.ok && r.data.reference) mergeEntries([{ reference: r.data.reference, checked_in_at: r.data.used_at, checked_in_by: r.data.used_by }]);
       if (action === 'undo') { if (r.ok) { showScan(r.data); } else { showScan({ state: 'invalid', error: r.data.error }); } loadScan(); return; }
       showScan(r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error, ...r.data }); loadScan();
     });
@@ -798,6 +836,7 @@
     if (tab === 'manual') loadManual();
     if (tab === 'scan') loadScan();
     if (tab === 'staff') loadStaff();
+    if (tab === 'conv' || tab === 'free') refreshEntries();
     window.scrollTo({ top: 0 });
   }
 

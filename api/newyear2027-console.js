@@ -43,7 +43,7 @@ async function syncRows(rows, save) {
 }
 
 // What each section is allowed to see. Anything not permitted is never sent to the browser.
-const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content'];
+const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content', 'checked_in_at', 'checked_in_by'];
 const pick = (r, withAmount, extra = []) => {
   const o = {};
   [...PUBLIC, ...extra].forEach((k) => { o[k] = r[k] ?? null; });
@@ -95,6 +95,9 @@ module.exports = async function handler(req, res) {
       if (/relation.*does not exist|undefined_table/i.test(err.message)) rows = [];
       else throw err;
     }
+
+    // light=1: the booking tables asking every few seconds who has entered. Only reads the database.
+    if (req.query && req.query.light !== undefined) return res.status(200).json(shape(rows, user.perms));
 
     let note, updated = 0;
     if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
