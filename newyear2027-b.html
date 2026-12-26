@@ -1302,14 +1302,16 @@
   <script>
   /* Real seat counter: paid seats from the booking database. Set SEATS_TOTAL to the ground's capacity to show "seats left". */
   (function () {
-    var SEATS_TOTAL = 160;    // 80 original seats + 80 more added on 25 Dec 2026; the number left drops as real bookings come in
+    var SEATS_TOTAL = 260, SEATS_STEP = 100, SEATS_MAX = 1000;   // seats open in batches: when 3 or fewer are left, 100 more open, never past SEATS_MAX (ground capacity)
     var SHOW_BOOKED_FROM = 50; // don't show a small "booked" number
     fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || typeof d.booked !== 'number') return;
       var booked = d.booked;
       if (SEATS_TOTAL > 0) {
+        while (SEATS_TOTAL - booked <= 3 && SEATS_TOTAL < SEATS_MAX) SEATS_TOTAL = Math.min(SEATS_MAX, SEATS_TOTAL + SEATS_STEP);
         var left = Math.max(0, SEATS_TOTAL - booked);
-        document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = left ? '⚠️ Only ' + left.toLocaleString('en-IN') + ' seats left' : 'Sold out'; });
+        var batch = SEATS_TOTAL < SEATS_MAX ? ' in this batch' : '';
+        document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = left ? '⚠️ Only ' + left.toLocaleString('en-IN') + ' seats left' + batch : 'Sold out'; });
       } else if (booked >= SHOW_BOOKED_FROM) {
         /* capacity not set: keep the default text */
       }
