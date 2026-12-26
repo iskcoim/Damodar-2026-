@@ -100,7 +100,10 @@
     .list.wide .lh, .list.wide .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .85fr) minmax(0, .95fr) minmax(0, .95fr) minmax(0, 1.05fr) 22px; column-gap: 8px; }
     .c-log { display: flex; flex-direction: column; gap: 1px; font-size: .72rem; color: var(--muted); }
     .c-log b { font-size: .8rem; color: var(--ink); font-weight: 600; white-space: nowrap; } .c-log b.bad { color: var(--red); }
-    .tkbtn.sendnow { min-height: 36px; padding: 0 12px; font-size: .78rem; border-radius: 10px; }
+    .tkbtn.sendnow, .tkbtn.call { min-height: 36px; padding: 0 12px; font-size: .78rem; border-radius: 10px; }
+    .c-send { display: flex; gap: 6px; }
+    .tkbtn.call { gap: 5px; } .tkbtn.call svg { width: 14px; height: 14px; }
+    .list.wide.fu .lh, .list.wide.fu .row { grid-template-columns: 34px minmax(0, 1.25fr) minmax(0, .95fr) minmax(0, .85fr) minmax(0, .95fr) minmax(0, .9fr) minmax(166px, 1.4fr) 22px; }
     .loglist { list-style: none; padding: 0; margin: 4px 0 0; } .loglist li { padding: 3px 0; } .loglist li.bad { color: var(--red); }
     /* Entered Gate: only the bookings already admitted */
     .list.gate .lh, .list.gate .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1fr) 22px; column-gap: 8px; }
@@ -151,7 +154,8 @@
       .list.gate .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name mem chev' 'no num tk chev' 'no at by chev'; }
       .c-mem { grid-area: mem; justify-self: end; } .m-lbl { display: inline; } .c-at { grid-area: at; } .c-by { grid-area: by; justify-self: end; }
       .list.wide .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev' 'no en en chev' 'no log log chev'; }
-      .list.wide.fu .row { grid-template-areas: 'no name st chev' 'no num tk chev' 'no log send chev'; }
+      .list.wide.fu .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; grid-template-areas: 'no name st chev' 'no num tk chev' 'no log log chev' 'no send send chev'; }
+      .list.wide.fu .c-send { justify-self: stretch; margin-top: 6px; } .list.wide.fu .c-send .tkbtn { flex: 1; min-height: 42px; font-size: .85rem; }
       .c-log { grid-area: log; flex-direction: row; gap: 8px; align-items: baseline; } .c-send { grid-area: send; justify-self: end; }
       .detail { padding: 0 14px 18px 50px; }
       .grid { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
@@ -522,7 +526,7 @@
     el.innerHTML = `<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Status</span>${withEntry ? '<span>Entry</span>' : ''}${logKind ? '<span>Logs</span>' : ''}${logKind === 'followup' ? '<span>Follow up</span>' : ''}<span></span></div>` +
       (rows.length ? rows.map((o, i) => {
         const r = o.latest || o;
-        return `<div class="item" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="false"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-st">${statusOf(r)}</span>${withEntry ? `<span class="c-en">${entryPill(r)}</span>` : ''}${logKind ? `<span class="c-log">${logCell(r)}</span>` : ''}${logKind === 'followup' ? `<span class="c-send">${followBtn(r)}</span>` : ''}<span class="c-chev">${CHEV}</span></div>` +
+        return `<div class="item" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="false"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-st">${statusOf(r)}</span>${withEntry ? `<span class="c-en">${entryPill(r)}</span>` : ''}${logKind ? `<span class="c-log">${logCell(r)}</span>` : ''}${logKind === 'followup' ? `<span class="c-send">${callBtn(r)}${followBtn(r)}</span>` : ''}<span class="c-chev">${CHEV}</span></div>` +
           `<div class="detail" hidden><dl class="grid">${detailOf(o)}</dl></div></div>`;
       }).join('') : `<div class="empty">${empty}</div>`);
   }
@@ -700,6 +704,10 @@
   const followText = (r) => `Hare Krishna ${r.name} Ji 🙏\n\nYou started booking for the GRAND NEW YEAR CELEBRATION 2027, but it is not yet complete.\n\nDate: 31 December 2026\nTime: 7:00 PM onwards\nVenue: Kovai Chandra Open Ground, ISKCON Coimbatore\n\nComplete your booking here: ${location.origin}/newyear2027\n\nHaribol!`;
   const followBtn = (r) => FU_ON ? `<button type="button" class="tkbtn sendtk sendnow" data-follow="${esc(r.reference)}">Send now</button>`
     : `<a class="tkbtn sendtk sendnow" data-hand="followup" data-ref="${esc(r.reference)}" href="${esc('https://wa.me/91' + String(r.phone || '').replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(followText(r)))}" target="_blank" rel="noopener">Send now</a>`;
+  // Call: opens the phone's dialler with the lead's number.
+  const telOf = (p) => { const d = String(p || '').replace(/\D/g, '').replace(/^0+/, ''); return d.length === 10 ? `+91${d}` : `+${d}`; };
+  const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+  const callBtn = (r) => `<a class="tkbtn call" href="tel:${telOf(r.phone)}" aria-label="Call ${esc(r.name)}">${PHONE}Call</a>`;
   // Ask before reminding the same person twice.
   const remindedBefore = (ref) => logsOf(allRows().find((r) => r.reference === ref) || {}).find((l) => l.kind === 'followup' && l.ok);
   const sayAgain = (l) => window.confirm(`A follow-up was already ${l.how === 'hand' ? 'opened' : 'sent'} on ${fmt(l.at)}. Send again?`);
