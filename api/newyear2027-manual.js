@@ -37,7 +37,7 @@ async function ensure(sql) {
   await ready;
 }
 
-const OUT = ['reference', 'name', 'phone', 'email', 'ticket', 'seats', 'participants', 'amount', 'payment_mode', 'payment_note', 'booked_by', 'created_at', 'checked_in_at', 'checked_in_by'];
+const OUT = ['reference', 'name', 'phone', 'email', 'ticket', 'seats', 'participants', 'amount', 'payment_mode', 'payment_note', 'booked_by', 'created_at', 'checked_in_at', 'checked_in_by', 'entered_count'];
 const out = (r) => { const o = {}; OUT.forEach((k) => { o[k] = r[k] ?? null; }); return o; };
 
 module.exports = async function handler(req, res) {

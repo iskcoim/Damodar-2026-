@@ -44,7 +44,7 @@ async function syncRows(rows, save) {
 }
 
 // What each section is allowed to see. Anything not permitted is never sent to the browser.
-const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content', 'checked_in_at', 'checked_in_by', 'logs'];
+const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content', 'checked_in_at', 'checked_in_by', 'entered_count', 'logs'];
 const pick = (r, withAmount, extra = []) => {
   const o = {};
   [...PUBLIC, ...extra].forEach((k) => { o[k] = r[k] ?? null; });

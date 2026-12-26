@@ -70,9 +70,9 @@
       box.innerHTML =
         '<div class="ticket"><div class="top"><div class="eyebrow">Entry ticket</div><h1>Welcome 2027 with Krishna</h1>' +
         '<div class="when">31 December 2026<br>Kovai Chandra Open Ground, ISKCON Coimbatore</div></div><div class="cut"></div>' +
-        '<div class="body"><span class="state ' + (used ? 'bad' : 'ok') + '">' + (used ? 'ALREADY USED · ' + esc(usedAt) : 'VALID FOR ENTRY') + '</span>' +
+        '<div class="body"><span class="state ' + (used ? 'bad' : 'ok') + '">' + (used ? 'ALREADY USED · ' + esc(usedAt) : t.entered ? t.entered + ' OF ' + t.seats + ' ENTERED' : 'VALID FOR ENTRY') + '</span>' +
         '<div class="qr' + (used ? ' dim' : '') + '"><img src="' + q + '" alt="Entry QR code" width="210" height="210"></div>' +
-        '<p class="hint">' + (used ? 'This ticket was already scanned at the gate.' : 'Show this QR code at the gate. One scan admits all ' + esc(people) + '.') + '</p>' +
+        '<p class="hint">' + (used ? 'This ticket was already scanned at the gate.' : t.entered ? 'Show this QR code at the gate for the ' + (t.seats - t.entered) + ' still to enter.' : t.seats > 1 ? 'Show this QR code at the gate. Anyone arriving later can use the same code.' : 'Show this QR code at the gate.') + '</p>' +
         '<div class="name">' + esc(t.name) + '</div>' +
         '<div class="facts"><div class="fact"><span>Ticket</span><b>' + esc(t.ticket) + '</b></div><div class="fact"><span>Admits</span><b>' + esc(people) + '</b></div>' +
         '<div class="fact wide"><span>Reference</span><b class="ref">' + esc(t.reference) + '</b></div></div>' +

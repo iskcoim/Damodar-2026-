@@ -132,6 +132,7 @@
     .pill-free { background: var(--violet-soft); color: var(--violet); }
     .pill-unpaid { background: var(--amber-soft); color: var(--amber); }
     .pill-in { background: var(--green); color: #fff; }
+    .pill-part { background: var(--green-soft); color: var(--green); }
     .pill-wait { background: #F0ECE4; color: var(--muted); }
     .tk { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 500; color: #4B455C; white-space: nowrap; }
     .tk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, #9A94A8); }
@@ -258,6 +259,12 @@
     .sres.ok .big { color: var(--green); } .sres.bad .big { color: var(--red); } .sres.warn .big { color: var(--amber); }
     .sres .ppl { font-family: var(--serif); font-size: 3.2rem; line-height: 1; color: var(--ink); }
     .sres .sname { font-weight: 600; color: var(--ink); font-size: 1.05rem; overflow-wrap: anywhere; } .sres .meta { font-size: .84rem; color: #57516A; line-height: 1.5; overflow-wrap: anywhere; }
+    .pick { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+    .pick p { font-size: .82rem; color: #57516A; font-weight: 600; }
+    .gstep { display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .gstep button { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: #F7F5F1; font-size: 1.7rem; line-height: 1; color: var(--ink); cursor: pointer; }
+    .gstep button:disabled { opacity: .35; cursor: default; }
+    .gstep output { text-align: center; font-family: var(--serif); font-size: 2.4rem; min-width: 56px; color: var(--ink); }
     .sres .btn { width: 100%; } .sres .btn.go { background: var(--green); } .sres .btn.go:hover { background: #0A6445; }
     .recent { padding: 4px 0; } .recent .it { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: .86rem; }
     .recent .it:last-child { border-bottom: 0; } .recent .it small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; } .recent .it em { font-style: normal; font-weight: 600; white-space: nowrap; }
@@ -458,11 +465,15 @@
 
   /* ---------- list rendering ---------- */
   function dl(dt, dd) { return `<div><dt>${dt}</dt><dd>${dd}</dd></div>`; }
-  const entryPill = (r) => r.checked_in_at ? '<span class="pill pill-in">ENTERED</span>' : '<span class="pill pill-wait">NOT YET</span>';
-  const entryText = (r) => r.checked_in_at ? `Entered · ${fmt(r.checked_in_at)}${r.checked_in_by ? ' by ' + esc(r.checked_in_by) : ''}` : 'Not yet';
+  // How many people of a booking are inside. A check-in saved without a number means all of them.
+  const inCount = (r) => !r.checked_in_at ? 0 : Math.min(people(r), Number(r.entered_count) || people(r));
+  const allIn = (r) => inCount(r) >= people(r);
+  const partIn = (r) => `${inCount(r)} of ${people(r)}`;
+  const entryPill = (r) => !r.checked_in_at ? '<span class="pill pill-wait">NOT YET</span>' : allIn(r) ? '<span class="pill pill-in">ENTERED</span>' : `<span class="pill pill-part">${partIn(r)} IN</span>`;
+  const entryText = (r) => r.checked_in_at ? `${allIn(r) ? 'Entered' : partIn(r) + ' entered'} · ${fmt(r.checked_in_at)}${r.checked_in_by ? ' by ' + esc(r.checked_in_by) : ''}` : 'Not yet';
   function entrySum(id, rows) {
     const inside = rows.filter((r) => r.checked_in_at), n = (l) => l.reduce((s, r) => s + people(r), 0);
-    if ($(id)) $(id).innerHTML = rows.length ? `Entered: <b>${n(inside)}</b> of ${n(rows)} people · ${inside.length} of ${rows.length} booking${rows.length === 1 ? '' : 's'}` : '';
+    if ($(id)) $(id).innerHTML = rows.length ? `Entered: <b>${inside.reduce((s, r) => s + inCount(r), 0)}</b> of ${n(rows)} people · ${inside.length} of ${rows.length} booking${rows.length === 1 ? '' : 's'}` : '';
   }
   // Message log: newest first. "Sent" means WhatsApp accepted it; "opened" means staff sent it by hand.
   const logsOf = (r) => (r.logs || []).slice().sort((a, b) => new Date(b.at) - new Date(a.at));
@@ -496,8 +507,8 @@
     allRows().forEach((r) => {
       const f = by.get(r.reference); if (!f) return;
       if ('checked_in_at' in f) {
-        r.checked_in_at = f.checked_in_at || null; r.checked_in_by = f.checked_in_by || null;
-        itemsOf(r.reference).forEach((item) => { put(item, '.c-en', entryPill(r)); put(item, '.entry-tx', entryText(r)); });
+        r.checked_in_at = f.checked_in_at || null; r.checked_in_by = f.checked_in_by || null; r.entered_count = f.entered_count || null;
+        itemsOf(r.reference).forEach((item) => { put(item, '.c-en', entryPill(r)); put(item, '.entry-tx', entryText(r)); item.querySelectorAll('.sendslot').forEach((s) => { s.hidden = allIn(r); }); });
       }
       if (f.logs && JSON.stringify(f.logs) !== JSON.stringify(r.logs || [])) { r.logs = f.logs; paintLog(r); }
     });
@@ -511,7 +522,7 @@
         mergeEntries([...(r.data.conversions || []), ...(r.data.freePasses || []), ...(r.data.leads || []).map((o) => ({ reference: o.latest.reference, logs: o.latest.logs }))]);
         // Rebuilt from the fresh answer, so bookings made after this page was opened show up too.
         const fresh = admitted([].concat(r.data.conversions || [], r.data.freePasses || []));
-        const key = (l) => l.map((x) => x.reference + x.checked_in_at).join();
+        const key = (l) => l.map((x) => x.reference + x.checked_in_at + x.entered_count).join();
         if (key(fresh) !== key(GATE)) { GATE = fresh; renderGate(); }
       }
     } else if (TAB === 'manual' && MCFG) {
@@ -546,11 +557,11 @@
   const shownGate = () => { const q = $('qGate').value.trim().toLowerCase(); return GATE.filter((r) => match(r, q)); };
   function renderGate() {
     if (!$('qGate')) return;
-    const rows = shownGate(), total = GATE.reduce((t, r) => t + people(r), 0);
+    const rows = shownGate(), total = GATE.reduce((t, r) => t + inCount(r), 0);
     const open = new Set([...document.querySelectorAll('#tGate .item.open')].map((i) => i.dataset.ref));
     $('entGate').innerHTML = GATE.length ? `<b>${total}</b> member${total === 1 ? '' : 's'} entered · ${GATE.length} booking${GATE.length === 1 ? '' : 's'}` : '';
     $('tGate').innerHTML = '<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Members</span><span>Entered at</span><span>Approved by</span><span></span></div>' +
-      (rows.length ? rows.map((r, i) => `<div class="item${open.has(r.reference) ? ' open' : ''}" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(r.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-mem"><b>${people(r)}</b><em class="m-lbl"> ${people(r) === 1 ? 'member' : 'members'}</em></span><span class="c-at">${shortTime(r.checked_in_at)}</span><span class="c-by">${esc(r.checked_in_by || '—')}</span><span class="c-chev">${CHEV}</span></div>` +
+      (rows.length ? rows.map((r, i) => `<div class="item${open.has(r.reference) ? ' open' : ''}" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(r.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-mem"><b>${allIn(r) ? inCount(r) : partIn(r)}</b><em class="m-lbl"> ${people(r) === 1 ? 'member' : 'members'}</em></span><span class="c-at">${shortTime(r.checked_in_at)}</span><span class="c-by">${esc(r.checked_in_by || '—')}</span><span class="c-chev">${CHEV}</span></div>` +
         `<div class="detail"${open.has(r.reference) ? '' : ' hidden'}><dl class="grid">${dl('Reference', esc(r.reference))}${dl('Participants', esc(r.participants || r.name))}${dl('Booking type', r.status === 'free' ? 'Donor pass' : r.page_source === 'manual' ? 'Manual booking' : 'Paid online')}</dl></div></div>`).join('')
         : `<div class="empty">${GATE.length ? 'No entries match your search.' : 'Nobody has entered yet.'}</div>`);
     const n = document.querySelector('.tab[data-tab=gate] .n'); if (n) n.textContent = GATE.length;
@@ -584,7 +595,7 @@
     rows.forEach((o, i) => {
       const r = o.latest || o;
       lines.push([i + 1, r.name, r.phone, r.email, kindOf(r.ticket || ''), statusOf(r), people(r), r.participants || r.name]
-        .concat(money ? [hasAmt(r) ? r.amount : ''] : [], [r.reference, r.receipt_id || ''], isLead ? [o.attempts, r.failure_reason || ''] : [r.checked_in_at ? 'Entered' : 'Not yet', r.checked_in_at ? fmt(r.checked_in_at) : ''],
+        .concat(money ? [hasAmt(r) ? r.amount : ''] : [], [r.reference, r.receipt_id || ''], isLead ? [o.attempts, r.failure_reason || ''] : [!r.checked_in_at ? 'Not yet' : allIn(r) ? 'Entered' : partIn(r) + ' entered', r.checked_in_at ? fmt(r.checked_in_at) : ''],
           [PAGE[r.page_source] || 'Before page tracking', sourceOf(r), fmt(r.created_at)]).map(cell).join(','));
     });
     const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -729,7 +740,7 @@
       else itemsOf(ref).forEach((item) => put(item, '.c-log', `<b class="bad">${esc((r && r.data.error) || 'Network error. Please try again.')}</b>`));
     });
   });
-  const ticketLinks = (r) => `${sendBtn(r)} <a class="tkbtn" href="${esc(ticketUrl(r))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg" role="status"></span>`;
+  const ticketLinks = (r) => `<span class="sendslot"${allIn(r) ? ' hidden' : ''}>${sendBtn(r)}</span> <a class="tkbtn" href="${esc(ticketUrl(r))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg" role="status"></span>`;
   const ticketBlock = (r) => `<div style="grid-column:1/-1"><dt>Ticket</dt><dd style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">${ticketLinks(r)}</dd></div>`;
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-send]'); if (!b) return;
@@ -851,7 +862,7 @@
     if (!r || !r.ok) { $('scStats').innerHTML = `<span>${esc((r && r.data.error) || 'Could not load the count.')}</span>`; return; }
     const d = r.data, pct = d.totalPeople ? Math.round(d.admittedPeople / d.totalPeople * 100) : 0;
     $('scStats').innerHTML = `<span>Admitted so far</span><b>${d.admittedPeople} <small style="font-size:.95rem;color:var(--muted);font-family:var(--sans)">of ${d.totalPeople} people</small></b><div class="bar"><i style="width:${pct}%"></i></div><span>${d.admittedBookings} of ${d.totalBookings} bookings checked in</span>`;
-    $('scRecent').innerHTML = d.recent.length ? d.recent.map((x) => `<div class="it"><div>${esc(x.name)}<small>${esc(x.ticket)} · by ${esc(x.by || '—')} · ${fmt(x.at)}</small></div><em>${x.seats} ${x.seats === 1 ? 'person' : 'people'}</em></div>`).join('') : '<div class="empty">No one has been admitted yet.</div>';
+    $('scRecent').innerHTML = d.recent.length ? d.recent.map((x) => `<div class="it"><div>${esc(x.name)}<small>${esc(x.ticket)} · by ${esc(x.by || '—')} · ${fmt(x.at)}</small></div><em>${x.entered < x.seats ? x.entered + ' of ' + x.seats : x.seats} ${x.seats === 1 ? 'person' : 'people'}</em></div>`).join('') : '<div class="empty">No one has been admitted yet.</div>';
   }
   async function startCamera() {
     $('scResult').innerHTML = '';
@@ -890,23 +901,41 @@
     const info = (d.name ? `<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(d.participants || '')}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
     const again = '<button type="button" class="btn alt" data-sc="next">Scan next ticket</button>';
     let h;
-    if (d.state === 'valid') h = `<div class="sres ok"><div class="big">Valid ticket</div><div class="ppl">${ppl(d.seats)}</div>${info}<button type="button" class="btn go" data-sc="admit" data-ref="${esc(d.reference)}">Approve entry</button><button type="button" class="btn alt" data-sc="next">Cancel</button></div>`;
-    else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted</div><div class="ppl">${ppl(d.seats)}</div>${info}<div class="meta">This ticket is now used and will not work again.</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
-    else if (d.state === 'used') h = `<div class="sres bad"><div class="big">Already used</div>${info}<div class="meta"><b>Admitted ${d.used_at ? fmt(d.used_at) : ''}${d.used_by ? ' by ' + esc(d.used_by) : ''}</b></div>${USER.role === 'super' && d.reference ? `<button type="button" class="btn alt" data-sc="undo" data-ref="${esc(d.reference)}">Undo check-in (super admin)</button>` : ''}${again}</div>`;
+    const last = d.used_at ? `${fmt(d.used_at)}${d.used_by ? ' by ' + esc(d.used_by) : ''}` : '';
+    if (d.state === 'valid' || d.state === 'partial') {
+      const left = d.remaining, part = d.state === 'partial';
+      const admit = (label, extra) => `<button type="button" class="btn go" data-sc="admit" data-ref="${esc(d.reference)}" data-seen="${d.entered}"${extra}>${label}</button>`;
+      h = `<div class="sres ok">${d.error ? `<div class="meta"><b>${esc(d.error)}</b></div>` : ''}<div class="big">${part ? 'Still to enter' : 'Valid ticket'}</div><div class="ppl">${ppl(left)}</div>` +
+        (part ? `<div class="meta"><b>${d.entered} of ${d.seats} already inside</b><br>${last}</div>` : '') + info +
+        (left === 1 ? admit('Approve entry', ` data-count="1"`)
+          : admit(`Approve all (${left})`, ` data-count="${left}"`) +
+            `<div class="pick"><p>Or choose how many are entering now</p><div class="gstep"><button type="button" data-step="-1" aria-label="One less" disabled>−</button><output id="scNum">1</output><button type="button" data-step="1" aria-label="One more">+</button></div>${admit('Approve <span id="scNumBtn">1</span>', ` data-pick="1" data-max="${left}"`)}</div>`) +
+        '<button type="button" class="btn alt" data-sc="next">Cancel</button></div>';
+    }
+    else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted</div><div class="ppl">${ppl(d.admitted)}</div>${info}<div class="meta">${d.remaining ? `<b>${d.remaining} of ${d.seats} still to enter.</b><br>Scan the same QR code when they arrive.` : d.seats === 1 ? 'This ticket is now used and will not work again.' : `All ${d.seats} are inside. This ticket will not work again.`}</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
+    else if (d.state === 'used') h = `<div class="sres bad"><div class="big">Already used</div>${info}<div class="meta"><b>${d.seats > 1 ? `All ${d.seats} are inside. Last admitted ` : 'Admitted '}${last}</b></div>${again}</div>`;
     else if (d.state === 'unconfirmed') h = `<div class="sres warn"><div class="big">Payment not confirmed</div>${info}<div class="meta">Do not admit yet. Ask them to show the payment receipt or call the temple.</div>${again}</div>`;
     else if (d.state === 'camera') h = `<div class="sres warn"><div class="big">Camera not available</div><div class="meta">${esc(d.error)}</div></div>`;
     else h = `<div class="sres bad"><div class="big">Not a valid ticket</div><div class="meta">${esc(d.error || 'We could not find this ticket.')}</div>${again}</div>`;
     $('scResult').innerHTML = h; $('scResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+  // − and + choose how many of the booking are entering now.
+  document.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-step]'); if (!s) return;
+    const box = s.closest('.pick'), max = Number(box.querySelector('[data-pick]').dataset.max);
+    const n = Math.min(max, Math.max(1, Number($('scNum').textContent) + Number(s.dataset.step)));
+    $('scNum').textContent = n; $('scNumBtn').textContent = n;
+    box.querySelector('[data-step="-1"]').disabled = n <= 1; box.querySelector('[data-step="1"]').disabled = n >= max;
+  });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sc]'); if (!b) return;
     if (b.dataset.sc === 'next') { resumeScan(); loadScan(); return; }
     const action = b.dataset.sc;
+    const count = b.dataset.pick ? Number($('scNum').textContent) : Number(b.dataset.count);
     busy(b, async () => {
-      const r = await api('/api/newyear2027-checkin', { action, ref: b.dataset.ref }).catch(() => null);
-      if (!r) { showScan({ state: 'invalid', error: 'Network error. Nothing was changed — please check this ticket again.' }); return; }
-      if (r.ok && r.data.reference) mergeEntries([{ reference: r.data.reference, checked_in_at: r.data.used_at, checked_in_by: r.data.used_by }]);
-      if (action === 'undo') { if (r.ok) { showScan(r.data); } else { showScan({ state: 'invalid', error: r.data.error }); } loadScan(); return; }
+      const r = await api('/api/newyear2027-checkin', { action, ref: b.dataset.ref, count, seen: Number(b.dataset.seen) }).catch(() => null);
+      if (!r) { showScan({ state: 'invalid', error: 'Network error. Scan this ticket again to see how many have entered.' }); return; }
+      if (r.ok && r.data.reference) mergeEntries([{ reference: r.data.reference, checked_in_at: r.data.used_at, checked_in_by: r.data.used_by, entered_count: r.data.entered }]);
       showScan(r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error, ...r.data }); loadScan();
     });
   });
