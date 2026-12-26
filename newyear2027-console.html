@@ -460,7 +460,7 @@
     $('regForm').reset(); $('authForms').hidden = true; $('thanks').hidden = false;
     });
   });
-  $('hdScan').addEventListener('click', () => { show('scan'); window.scrollTo(0, 0); if (!SC.stream) startCamera(); });
+  $('hdScan').addEventListener('click', () => { show('scan'); window.scrollTo(0, 0); if (!SC.stream) startCamera(); else reviveCamera(); });
   $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); TAB = 'dash'; history.replaceState(null, '', location.pathname + location.search); $('hdScan').hidden = true; showAuth(); setMode(false); }));
 
   /* ---------- list rendering ---------- */
@@ -864,16 +864,39 @@
     $('scStats').innerHTML = `<span>Admitted so far</span><b>${d.admittedPeople} <small style="font-size:.95rem;color:var(--muted);font-family:var(--sans)">of ${d.totalPeople} people</small></b><div class="bar"><i style="width:${pct}%"></i></div><span>${d.admittedBookings} of ${d.totalBookings} bookings checked in</span>`;
     $('scRecent').innerHTML = d.recent.length ? d.recent.map((x) => `<div class="it"><div>${esc(x.name)}<small>${esc(x.ticket)} · by ${esc(x.by || '—')} · ${fmt(x.at)}</small></div><em>${x.entered < x.seats ? x.entered + ' of ' + x.seats : x.seats} ${x.seats === 1 ? 'person' : 'people'}</em></div>`).join('') : '<div class="empty">No one has been admitted yet.</div>';
   }
-  async function startCamera() {
-    $('scResult').innerHTML = '';
+  // A phone stops the camera when the screen locks or another app is opened, and does not say so: the page still
+  // showed "Stop scanning" but read nothing until refreshed. These notice that and start the camera again.
+  const camDead = () => { const t = SC.stream && SC.stream.getVideoTracks()[0]; return Boolean(SC.stream) && (!t || t.readyState !== 'live' || t.muted); };
+  function restartCamera() { stopCamera(); startCamera(true); }
+  function reviveCamera() {
+    if (!SC.stream) return;
+    if (camDead()) { restartCamera(); return; }
+    SC.moved = Date.now();
+    const v = $('scVideo'); if (v && v.paused) v.play().catch(restartCamera);
+  }
+  const back = () => { if (!document.hidden && TAB === 'scan') setTimeout(reviveCamera, 500); };
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('pageshow', back);
+  // keep = leave the ticket on screen (the camera is only being restarted underneath it).
+  async function startCamera(keep) {
+    if (SC.starting) return;
+    SC.starting = true;
+    try { await openCamera(keep); } finally { SC.starting = false; }
+  }
+  async function openCamera(keep) {
+    if (!keep) $('scResult').innerHTML = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showScan({ state: 'camera', error: 'This browser cannot open the camera. Type the reference number instead.' }); return; }
     try {
       const jsQR = await loadJsQR();
       SC.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
       const v = $('scVideo'); v.srcObject = SC.stream; await v.play();
-      $('scBox').classList.add('on'); setScanBtn(true); SC.paused = false;
+      $('scBox').classList.add('on'); setScanBtn(true); SC.paused = Boolean($('scResult').innerHTML); SC.moved = Date.now();
       const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
       SC.timer = setInterval(() => {
+        // The phone ended the camera, or no new picture for a few seconds: start it again.
+        const track = SC.stream.getVideoTracks()[0];
+        if (track && !track.muted && v.currentTime !== SC.frame) { SC.frame = v.currentTime; SC.moved = Date.now(); }
+        if (!document.hidden && (!track || track.readyState !== 'live' || Date.now() - SC.moved > 4000)) { restartCamera(); return; }
         if (SC.paused || SC.busy || !v.videoWidth) return;
         const k = Math.min(1, 640 / v.videoWidth); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
         x.drawImage(v, 0, 0, c.width, c.height);
@@ -888,12 +911,24 @@
       showScan({ state: 'camera', error: /Permission|NotAllowed/i.test(String(e && e.name + e.message)) ? 'Camera permission was blocked. Allow the camera for this site, or type the reference number.' : 'Could not start the camera. You can type the reference number instead.' });
     }
   }
-  function resumeScan() { $('scResult').innerHTML = ''; SC.paused = false; SC.busy = false; if (!SC.stream) $('scRef').focus(); }
+  // Mobile signal drops, and a phone's first request after the screen was off often fails. Try once more by itself.
+  // Repeating an approval is safe: the server counts it only while the number inside is still the one staff saw.
+  async function gate(url, body) {
+    const once = () => api(url, body).catch(() => null);
+    const r = await once(); if (r) return { r, again: false };
+    await new Promise((done) => setTimeout(done, 1200));
+    return { r: await once(), again: true };
+  }
+  function resumeScan() {
+    $('scResult').innerHTML = ''; SC.paused = false; SC.busy = false;
+    if (!SC.stream) { $('scRef').focus(); return; }
+    reviveCamera(); $('scBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   async function lookupTicket(ref) {
     SC.paused = true; SC.busy = true;
     $('scResult').innerHTML = '<div class="boot" style="padding:24px 0"><div class="spinner"></div></div>';
-    const r = await api('/api/newyear2027-checkin?ref=' + encodeURIComponent(ref)).catch(() => null);
-    showScan(!r ? { state: 'invalid', error: 'Network error. Please try again.' } : r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error || 'Could not check this ticket.', ...r.data });
+    const { r } = await gate('/api/newyear2027-checkin?ref=' + encodeURIComponent(ref));
+    showScan(!r ? { state: 'offline', reference: ref } : r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error || 'Could not check this ticket.', ...r.data });
   }
   function showScan(d) {
     SC.paused = true; SC.busy = true;
@@ -915,6 +950,7 @@
     else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted</div><div class="ppl">${ppl(d.admitted)}</div>${info}<div class="meta">${d.remaining ? `<b>${d.remaining} of ${d.seats} still to enter.</b><br>Scan the same QR code when they arrive.` : d.seats === 1 ? 'This ticket is now used and will not work again.' : `All ${d.seats} are inside. This ticket will not work again.`}</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
     else if (d.state === 'used') h = `<div class="sres bad"><div class="big">Already used</div>${info}<div class="meta"><b>${d.seats > 1 ? `All ${d.seats} are inside. Last admitted ` : 'Admitted '}${last}</b></div>${again}</div>`;
     else if (d.state === 'unconfirmed') h = `<div class="sres warn"><div class="big">Payment not confirmed</div>${info}<div class="meta">Do not admit yet. Ask them to show the payment receipt or call the temple.</div>${again}</div>`;
+    else if (d.state === 'offline') h = `<div class="sres warn"><div class="big">No connection</div><div class="meta">The phone could not reach the website. This does <b>not</b> mean the ticket is wrong.<br>Check the signal and try again.</div><button type="button" class="btn go" data-sc="retry" data-ref="${esc(d.reference)}">Try again</button>${again}</div>`;
     else if (d.state === 'camera') h = `<div class="sres warn"><div class="big">Camera not available</div><div class="meta">${esc(d.error)}</div></div>`;
     else h = `<div class="sres bad"><div class="big">Not a valid ticket</div><div class="meta">${esc(d.error || 'We could not find this ticket.')}</div>${again}</div>`;
     $('scResult').innerHTML = h; $('scResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -930,11 +966,15 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sc]'); if (!b) return;
     if (b.dataset.sc === 'next') { resumeScan(); loadScan(); return; }
+    if (b.dataset.sc === 'retry') { lookupTicket(b.dataset.ref); return; }
     const action = b.dataset.sc;
     const count = b.dataset.pick ? Number($('scNum').textContent) : Number(b.dataset.count);
     busy(b, async () => {
-      const r = await api('/api/newyear2027-checkin', { action, ref: b.dataset.ref, count, seen: Number(b.dataset.seen) }).catch(() => null);
-      if (!r) { showScan({ state: 'invalid', error: 'Network error. Scan this ticket again to see how many have entered.' }); return; }
+      const seen = Number(b.dataset.seen);
+      let { r, again } = await gate('/api/newyear2027-checkin', { action, ref: b.dataset.ref, count, seen });
+      if (!r) { showScan({ state: 'offline', reference: b.dataset.ref }); return; }
+      // The first try did arrive and only its reply was lost: show it as approved, not as a clash.
+      if (again && !r.ok && r.data.entered === seen + count && r.data.used_by === USER.name) r = { ok: true, data: { ...r.data, state: 'admitted', admitted: count, error: undefined } };
       if (r.ok && r.data.reference) mergeEntries([{ reference: r.data.reference, checked_in_at: r.data.used_at, checked_in_by: r.data.used_by, entered_count: r.data.entered }]);
       showScan(r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error, ...r.data }); loadScan();
     });
