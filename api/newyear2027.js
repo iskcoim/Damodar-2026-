@@ -337,6 +337,21 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    // Page diagnostics: the browser reports why a payment could not start or failed. Saved on the booking so the admin "Reason" column shows it.
+    if (body.kind === 'paylog') {
+      const ref = clean(body.ref, 40), stage = clean(body.stage, 40), msg = clean(body.msg, 160), ua = clean(body.ua, 160), m4 = clean(body.mobile4, 4).replace(/\D/g, '');
+      const text = `Page: ${stage}${msg ? ' - ' + msg : ''} | ${ua}`.slice(0, 280);
+      console.error(`NY27 pay issue [${stage}] ref=${ref || '-'} mobile=...${m4} ${msg} | ${ua}`);
+      try {
+        const found = REF.test(ref) ? await findRow(ref) : null;
+        if (found && found.status === 'created') {
+          const old = String(found.failure_reason || '');
+          if (!old.includes('Page: ' + stage)) await updateRow(ref, { failure_reason: ((old ? old + ' || ' : '') + text).slice(0, 400) });
+        }
+      } catch (err) { console.error('NY27 pay issue not saved:', err.message); }
+      return res.status(200).json({ ok: true });
+    }
+
     const name  = clean(body.name, 120);
     const phone = clean(body.phone, 20);
     let email = clean(body.email, 200).toLowerCase();
