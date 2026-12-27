@@ -142,7 +142,7 @@
           <option value="">Failed, expired and pending</option>
           <option value="failed">Failed only</option>
           <option value="expired">Expired only</option>
-          <option value="created">Pending only</option>
+          <option value="created">Form submitted, not paid</option>
         </select>
         <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem"><input type="checkbox" id="fuHideTest" checked> Hide test bookings</label>
       </div>
@@ -158,7 +158,7 @@
       <select id="filterStatus">
         <option value="">All Statuses</option>
         <option value="paid">Paid</option>
-        <option value="created">Pending</option>
+        <option value="created">Form submitted, not paid</option>
         <option value="failed">Failed</option>
         <option value="expired">Expired</option>
         <option value="free">Free pass</option>
@@ -190,7 +190,8 @@
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-  const pill = (s) => `<span class="pill pill-${s || 'created'}">${(s || 'created').toUpperCase()}</span>`;
+  const PILL_TEXT = { created: 'FORM SUBMITTED · NOT PAID' };
+  const pill = (s) => `<span class="pill pill-${s || 'created'}">${PILL_TEXT[s || 'created'] || (s || 'created').toUpperCase()}</span>`;
   // Pass kind from the saved title (older bookings say "Entry + Dinner" for Standard)
   const kindOf = (t) => /elite/i.test(t) ? 'elite' : /premium|special/i.test(t) ? 'premium' : /standard|dinner/i.test(t) ? 'standard' : 'entry';
   const KIND_LABEL = { elite: 'Elite', premium: 'Special', standard: 'Standard', entry: 'Event-Only' };

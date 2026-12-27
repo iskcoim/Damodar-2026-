@@ -757,6 +757,15 @@
         });
       }
       function err(id, msg) { const e = $(id); e.textContent = msg; e.style.display = 'block'; }
+      // Quiet diagnostics: if a payment cannot start or fails, tell the server why (shown in the admin "Reason" column). No effect on the payment itself.
+      function logIssue(stage, msg, ref) {
+        try {
+          var ua = navigator.userAgent || '', inApp = /Instagram|FBAN|FBAV|WhatsApp|; wv\)|Line\//i.test(ua) ? ' [in-app browser]' : '';
+          var m = ($('regMobile') && $('regMobile').value || '').slice(-4);
+          fetch('/api/newyear2027', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+            body: JSON.stringify({ kind: 'paylog', ref: ref || '', stage: stage, msg: String(msg || ''), mobile4: m, ua: ua.slice(0, 120) + inApp, website: '' }) }).catch(function () {});
+        } catch (_) {}
+      }
 
       $('regSubmitBtn').addEventListener('click', async () => {
         if ($('regHp').value) return;
@@ -801,24 +810,29 @@
           } else if (data.checkout && loaded && window.Razorpay) {
             document.querySelectorAll('.stepper li').forEach((li) => li.classList.add('on'));
             const { key_id, ...rest } = data.checkout;
-            new window.Razorpay({
+            const rz = new window.Razorpay({
               ...rest,
               key: key_id,
               theme: { color: '#C8871A' },
               modal: {
                 ondismiss: () => {
+                  logIssue('window_closed', 'payment window closed before paying', data.reference);
                   btn.disabled = false; updateTotal();
                   err('regErr', 'Payment was not completed. Your booking (ref ' + data.reference + ') is saved — tap Pay again to finish.');
                 },
               },
-            }).open();
+            });
+            rz.on('payment.failed', (r) => { logIssue('payment_failed', (r && r.error && (r.error.description || r.error.reason)) || 'payment failed', data.reference); });
+            rz.open();
           } else {
             // The booking is saved, but online payment could not start: nothing was charged
+            logIssue('checkout_unavailable', 'razorpay script loaded=' + loaded + ', checkout from server=' + Boolean(data.checkout), data.reference);
             btn.disabled = false; updateTotal();
             err('regErr', 'Online payment could not start for this pass right now, and nothing was charged. Please try again in a while, or call / WhatsApp +91 90422 16108 with your reference ' + data.reference + '.');
           }
         } catch (e) {
           if (useSavedEmail && /email/i.test(e.message || '')) { clearSavedEmail(true); err('emailErr', 'Please enter your email address.'); }
+          logIssue('error', e.message || 'unknown error');
           err('regErr', e.message || 'Something went wrong. Please try again.');
           btn.disabled = false; updateTotal();
         }
