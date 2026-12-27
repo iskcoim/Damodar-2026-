@@ -551,7 +551,7 @@
 
   // Real seats left: TOTAL minus seats already PAID (the server counts only paid bookings). If the count cannot be read, no number is shown.
   (function () {
-    var TOTAL = 260, STEP = 100, MAX = 1000;   // seats open in batches: when 3 or fewer are left, 100 more open, never past MAX (ground capacity)
+    var TOTAL = 296, STEP = 100, MAX = 1000;   // seats open in batches: when 3 or fewer are left, 100 more open, never past MAX (ground capacity)
     fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || typeof d.booked !== 'number' || d.booked < 0) return;
       while (TOTAL - d.booked <= 3 && TOTAL < MAX) TOTAL = Math.min(MAX, TOTAL + STEP);
