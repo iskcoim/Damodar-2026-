@@ -752,7 +752,7 @@
           if (window.Razorpay) return res(true);
           const sc = document.createElement('script');
           sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
-          sc.onload = () => res(true); sc.onerror = () => res(false);
+          sc.onload = () => res(true); sc.onerror = () => res(false); setTimeout(() => res(!!window.Razorpay), 10000);  // never wait forever on a half-loaded script
           document.body.appendChild(sc);
         });
       }
@@ -787,7 +787,6 @@
         const btn = $('regSubmitBtn');
         btn.disabled = true; btn.textContent = 'Opening secure payment…';
         try {
-          const loaded = await loadRazorpay();
           // Which page the lead came from: /book link, the main event page (it leaves a note), or the register page opened directly
           let pageSource = 'register';
           try { if (/\/newyear2027\/book\/?$/.test(location.pathname)) pageSource = 'book'; else if (sessionStorage.getItem('ny27Entry') === 't1') pageSource = 't1'; else if (sessionStorage.getItem('ny27Entry') === 'main') pageSource = 'main'; } catch (_) {}
@@ -805,6 +804,8 @@
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
           try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
+          // The booking is saved first; only then do we wait for the payment window, so a slow or blocked Razorpay can never lose the lead
+          const loaded = await loadRazorpay();
           if (data.checkout && data.checkout.url && !data.checkout.key_id) {
             window.location.href = data.checkout.url;
           } else if (data.checkout && loaded && window.Razorpay) {

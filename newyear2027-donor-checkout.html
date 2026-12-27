@@ -344,7 +344,7 @@
     return new Promise((res) => {
       if (window.Razorpay) return res(true);
       const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      sc.onload = () => res(true); sc.onerror = () => res(false); document.body.appendChild(sc);
+      sc.onload = () => res(true); sc.onerror = () => res(false); setTimeout(() => res(!!window.Razorpay), 10000);  // never wait forever on a half-loaded script document.body.appendChild(sc);
     });
   }
   $('confirm').addEventListener('click', async () => {
@@ -367,10 +367,10 @@
         return;
       }
       if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * S.extra, currency: 'INR', num_items: S.extra, content_name: S.found ? 'New Year 2027 Special Seating' : 'New Year 2027 Standard Seating' }); } catch (_) {} }
-      const loaded = await loadRazorpay();
       const extraNames = guests.slice(Math.max(0, S.take - 1));
       const data = await post({ ...who, seats: S.extra, participants: S.take ? extraNames : [name, ...extraNames], pageSource: 'donor' });
       try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
+      const loaded = await loadRazorpay();
       if (data.checkout && data.checkout.url && !data.checkout.key_id) { location.href = data.checkout.url; }
       else if (data.checkout && loaded && window.Razorpay) {
         const { key_id, ...rest } = data.checkout;
