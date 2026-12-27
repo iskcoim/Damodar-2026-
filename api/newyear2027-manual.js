@@ -1,6 +1,6 @@
 // Welcome 2027 — manual bookings (staff console, permission "manual_bookings").
 // A staff member records a booking for someone who paid offline (cash / UPI).
-// It is saved as a PAID booking, so it counts in Conversions, Total collected, participants and the public seat counter.
+// It is saved as a PAID booking, so it counts in Total collected, participants and the public seat counter.
 const crypto = require('crypto');
 const { sendTicket } = require('../lib/ny27-whatsapp');
 const { neon } = require('@neondatabase/serverless');
@@ -38,7 +38,7 @@ async function ensure(sql) {
 }
 
 const OUT = ['reference', 'name', 'phone', 'email', 'ticket', 'seats', 'participants', 'amount', 'payment_mode', 'payment_note', 'booked_by', 'created_at', 'checked_in_at', 'checked_in_by', 'entered_count'];
-const out = (r) => { const o = {}; OUT.forEach((k) => { o[k] = r[k] ?? null; }); return o; };
+const out = (r) => { const o = {}; OUT.forEach((k) => { o[k] = r[k] ?? null; }); o.booked_by = A.staffName(r.booked_by_id, o.booked_by); return o; };
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -80,7 +80,9 @@ module.exports = async function handler(req, res) {
     if (!Number.isFinite(seats) || seats < 1 || seats > 10) return res.status(400).json({ error: 'People must be between 1 and 10.' });
     const mode = MODES.includes(b.mode) ? b.mode : null;
     if (!mode) return res.status(400).json({ error: 'Please choose how the payment was received.' });
-    const note = clean(b.note, 120);
+    // UPI money is not handed over by hand, so the transaction ID is the proof: it is required.
+    const note = mode === 'UPI' ? String(b.note ?? '').replace(/\s+/g, '').slice(0, 120) : clean(b.note, 120);
+    if (mode === 'UPI' && !/^(?=.*\d)[A-Za-z0-9]{8,35}$/.test(note)) return res.status(400).json({ error: 'Please enter the UPI transaction ID.' });
     if (hasLink(note)) return res.status(400).json({ error: 'The payment note cannot contain a link.' });
     const names = (Array.isArray(b.participants) ? b.participants : []).slice(0, seats).map((n) => clean(n, 80)).filter((n) => n && !hasLink(n));
     const participants = names.length ? names.join('; ') : name;

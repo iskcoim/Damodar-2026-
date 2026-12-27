@@ -4,8 +4,8 @@
 const { neon } = require('@neondatabase/serverless');
 const { sendTicket, retryFailed, enabled: whatsappEnabled, followupEnabled } = require('../lib/ny27-whatsapp');
 const Log = require('../lib/ny27-log');
-// Vercel's free plan allows 12 functions per project, so these four share this one (see the rewrites in vercel.json).
-const SUB = { checkin: require('../lib/ny27-checkin'), ticket: require('../lib/ny27-ticket'), send: require('../lib/ny27-send'), sync: require('../lib/ny27-sync') };
+// Vercel's free plan allows 12 functions per project, so these five share this one (see the rewrites in vercel.json).
+const SUB = { checkin: require('../lib/ny27-checkin'), ticket: require('../lib/ny27-ticket'), send: require('../lib/ny27-send'), sync: require('../lib/ny27-sync'), accounts: require('../lib/ny27-accounts') };
 const A = require('../lib/ny27-auth');
 const visits = require('./newyear2027-visit');
 

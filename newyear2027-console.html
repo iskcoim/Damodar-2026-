@@ -227,6 +227,7 @@
     .stepper button { width: 48px; height: 100%; font-size: 1.3rem; color: var(--plum); font-weight: 600; } .stepper button:disabled { opacity: .3; }
     .stepper output { min-width: 40px; text-align: center; font-weight: 600; font-size: 1.05rem; }
     .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .modes.filt { margin: 0 0 12px; } .modes.filt b { margin-left: 6px; font-weight: 600; opacity: .6; }
     .modes label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: #FBFAF8; font-size: .86rem; cursor: pointer; user-select: none; letter-spacing: 0; color: var(--ink); font-weight: 500; }
     .modes input { position: absolute; opacity: 0; pointer-events: none; }
     .modes label:has(input:checked) { border-color: var(--gold); background: var(--gold-soft); color: #6B4A0A; font-weight: 600; }
@@ -238,6 +239,58 @@
     .mform .btn { width: 100%; }
     .mform .btn:disabled:not(.loading) { opacity: .45; cursor: not-allowed; }
     @media (max-width: 520px) { .mform .two { grid-template-columns: 1fr; } }
+
+    /* Cash handover */
+    .c-money { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; } .c-money small { font-size: .72rem; color: var(--muted); }
+    .acc-all + .acc-mine { margin-top: 14px; }
+    .acc-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.14); }
+    .acc-sum > div { display: flex; flex-direction: column; justify-content: space-between; }
+    .acc-sum span { display: block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.66); }
+    .acc-sum b { display: block; margin-top: 4px; font-family: var(--serif); font-weight: 500; font-size: clamp(1.15rem, 5vw, 1.7rem); font-variant-numeric: lining-nums; } .acc-sum b.gold { color: #F2C14E; }
+    .acc-row { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, .7fr) repeat(3, minmax(0, .8fr)) 132px; align-items: center; column-gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .acc-row > span:not(:first-child):not(:last-child) { text-align: right; }
+    .acc-row.head { background: #FBFAF7; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-top: 13px; padding-bottom: 13px; }
+    .acc-row.total { font-weight: 700; background: #FBFAF7; border-bottom: 0; }
+    .acc-row .nm { font-weight: 600; overflow-wrap: anywhere; } .acc-row .due { font-weight: 700; color: var(--amber); } .acc-row .due.zero { color: var(--green); }
+    .acc-row .act { display: flex; justify-content: flex-end; }
+    .acc-row .mix { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 4px; font-weight: 400; }
+    .acc-row .mix .tk { font-size: .76rem; } .acc-row .mix b { color: var(--ink); font-weight: 700; } .acc-row .mix .none { opacity: .45; }
+    .acc-row i { display: none; font-style: normal; font-size: .72rem; color: var(--muted); font-weight: 500; }
+    .acc-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 14px 18px 16px; border-bottom: 1px solid var(--line); background: #FCFBF8; }
+    .acc-form label { display: grid; gap: 5px; font-size: .72rem; font-weight: 600; color: #57516A; }
+    .acc-form input { height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+    .acc-form .amt { width: 130px; } .acc-form .grow { flex: 1; min-width: 180px; } .acc-form .tkbtn { min-height: 44px; }
+    .acc-form .error { width: 100%; margin: 0; } .acc-form .error:empty { display: none; }
+    .acc-log { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 4px 12px; padding: 13px 18px; border-bottom: 1px solid var(--line); font-size: .88rem; }
+    .acc-log:last-child { border-bottom: 0; }
+    .acc-log time { font-size: .76rem; color: var(--muted); padding-top: 2px; }
+    .acc-log small { display: block; font-size: .76rem; color: var(--muted); margin-top: 1px; overflow-wrap: anywhere; }
+    .acc-log em { font-style: normal; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .acc-log em.in { color: var(--green); }
+    .acc-log.off { opacity: .55; } .acc-log.off em { text-decoration: line-through; }
+    .acc-log .undo { font-size: .74rem; font-weight: 600; color: var(--red); text-decoration: underline; text-underline-offset: 3px; min-height: 28px; }
+    @media (max-width: 720px) {
+      .acc-row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; padding: 14px; }
+      .acc-row.head { display: none; }
+      .acc-row .nm { grid-column: 1 / -1; font-size: 1rem; }
+      .acc-row > span:not(:first-child):not(:last-child) { text-align: left; }
+      .acc-row .bk { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; font-weight: 700; }
+      .acc-row i { display: block; }
+      .acc-row .act { grid-column: 1 / -1; } .acc-row .act .tkbtn { flex: 1; }
+      .acc-form { padding: 14px; } .acc-form .amt, .acc-form .grow, .acc-form label { width: 100%; }
+      .acc-log { grid-template-columns: minmax(0, 1fr) auto; padding: 13px 14px; }
+      .acc-log time { grid-column: 1 / -1; }
+    }
+
+    /* Header shortcuts: Scan ticket is the main one, Manual booking sits quietly beside it */
+    .hdbtns { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-top: 18px; }
+    .hdbtns:not(:has(> button:not([hidden]))) { display: none; }
+    .hdbtns .scancta { margin-top: 0; flex: 0 1 440px; }
+    .hdmanual { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: 18px; border: 1px solid rgba(217,180,90,.5); background: rgba(255,255,255,.08); color: #fff; font-size: .95rem; font-weight: 600; }
+    .hdmanual svg { width: 22px; height: 22px; color: #FFD87A; flex: none; }
+    .hdmanual:hover { background: rgba(255,255,255,.14); } .hdmanual:active { transform: scale(.98); }
+    .hdmanual:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    @media (max-width: 720px) { .hdbtns .scancta { flex: 1 1 100%; max-width: none; } .hdmanual { flex: 1 1 100%; border-radius: 16px; } }
 
     /* Scan tickets */
     .scanstats { display: grid; gap: 8px; }
@@ -340,11 +393,17 @@
     <div class="who" id="who" hidden><span><b id="whoName"></b></span><button type="button" id="logout">Sign out</button></div></div>
   <h1>Welcome 2027 with Krishna</h1>
   <p class="meta">Console · 31 December 2026 · Kovai Chandra Open Ground</p>
+  <div class="hdbtns">
   <button type="button" id="hdScan" class="scancta" hidden>
     <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3h3"/></svg><i></i></span>
     <span class="tx"><b>Scan ticket</b><small>Open the camera and admit guests</small></span>
     <span class="go" aria-hidden="true">›</span>
   </button>
+  <button type="button" id="hdManual" class="hdmanual" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M12 9.5v5M9.5 12h5"/></svg>
+    <span>Manual booking</span>
+  </button>
+  </div>
 </div></header>
 
 <div class="tabbar" id="tabsBar" hidden>
@@ -389,13 +448,15 @@
   <section id="dash" hidden></section>
   <section id="staff" hidden></section>
   <section id="manual" hidden></section>
+  <section id="manpay" hidden></section>
+  <section id="accounts" hidden></section>
   <section id="scan" hidden></section>
     <section id="gate" hidden></section>
 
   <section id="conv" hidden>
-    <h2 class="section-title" style="margin-top:4px">Conversions</h2>
-    <p class="section-sub">Paid online bookings. Donor passes and manual bookings have their own tabs.</p>
-    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qConv" placeholder="Search name, number, reference" aria-label="Search conversions"></div>
+    <h2 class="section-title" style="margin-top:4px">Online Payments</h2>
+    <p class="section-sub">Paid online bookings. Donor passes and manual payments have their own tabs.</p>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qConv" placeholder="Search name, number, reference" aria-label="Search online payments"></div>
     <div class="list" id="tConv"></div>
   </section>
 
@@ -545,7 +606,7 @@
   const sourceOf = (r) => r.utm_source ? [SRC[r.utm_source] || r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / not tracked';
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  const PERM_LABEL = { conversions: 'Conversions', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Manual bookings', scan_tickets: 'Scan tickets' };
+  const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Manual bookings', scan_tickets: 'Scan tickets' };
 
   let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_SCAN = false, WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
 
@@ -565,9 +626,9 @@
   /* ---------- screens ---------- */
   function showAuth(msg) {
     closeBandShow();
-    USER = null; MCFG = null; MAN = null; $('manual').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
+    USER = null; MCFG = null; MAN = null; ACC = null; $('manual').innerHTML = ''; $('manpay').innerHTML = ''; $('accounts').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
     $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'accounts', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
     $('loginWrap').hidden = false; $('thanks').hidden = true; $('authForms').hidden = false;
     $('liError').textContent = msg || '';
   }
@@ -600,7 +661,8 @@
     });
   });
   $('hdScan').addEventListener('click', () => { show('scan'); window.scrollTo(0, 0); if (!SC.stream) startCamera(); else reviveCamera(); });
-  $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); TAB = 'dash'; history.replaceState(null, '', location.pathname + location.search); $('hdScan').hidden = true; showAuth(); setMode(false); }));
+  $('hdManual').addEventListener('click', () => { show('manual'); window.scrollTo(0, 0); });
+  $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); TAB = 'dash'; history.replaceState(null, '', location.pathname + location.search); $('hdScan').hidden = $('hdManual').hidden = true; showAuth(); setMode(false); }));
 
   /* ---------- list rendering ---------- */
   function dl(dt, dd) { return `<div><dt>${dt}</dt><dd>${dd}</dd></div>`; }
@@ -664,7 +726,7 @@
         const key = (l) => l.map((x) => x.reference + x.checked_in_at + x.entered_count).join();
         if (key(fresh) !== key(GATE)) { GATE = fresh; renderGate(); }
       }
-    } else if (TAB === 'manual' && MCFG) {
+    } else if (TAB === 'manpay' && MCFG) {
       const r = await api('/api/newyear2027-manual').catch(() => null);
       if (r && r.ok) mergeEntries(r.data.bookings);
     }
@@ -706,13 +768,13 @@
     const n = document.querySelector('.tab[data-tab=gate] .n'); if (n) n.textContent = GATE.length;
   }
   function buildSections() {
-    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Conversions</h2><p class="section-sub">Paid online bookings. Donor passes and manual bookings have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search conversions')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
+    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Online Payments</h2><p class="section-sub">Paid online bookings. Donor passes and manual payments have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search online payments')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
     $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
     $('gate').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Entered Gate</h2><p class="section-sub">Only the bookings approved at the gate, newest first.</p></div><button type="button" class="dl" id="dlGate" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qGate', 'Search entered bookings')}<p class="entsum" id="entGate"></p><div class="list gate" id="tGate"></div>`;
     $('dlGate').addEventListener('click', () => exportCsv('entered-gate', shownGate(), (r) => r.status === 'free' ? 'Donor pass' : 'Paid', false));
     $('qGate').addEventListener('input', renderGate);
-    $('dlConv').addEventListener('click', () => exportCsv('conversions', shownConv(), (r) => 'Paid', false));
+    $('dlConv').addEventListener('click', () => exportCsv('online-payments', shownConv(), (r) => 'Paid', false));
     $('dlFree').addEventListener('click', () => exportCsv('donor-passes', shownFree(), () => 'Donor pass', false));
     $('dlLeads').addEventListener('click', () => exportCsv('leads', shownLeads(), () => 'Not paid', true));
     $('qConv').addEventListener('input', renderConv); $('qFree').addEventListener('input', renderFree); $('qLeads').addEventListener('input', renderLeads);
@@ -737,6 +799,9 @@
         .concat(money ? [hasAmt(r) ? r.amount : ''] : [], [r.reference, r.receipt_id || ''], isLead ? [o.attempts, r.failure_reason || ''] : [!r.checked_in_at ? 'Not yet' : allIn(r) ? 'Entered' : partIn(r) + ' entered', r.checked_in_at ? fmt(r.checked_in_at) : ''],
           [PAGE[r.page_source] || 'Before page tracking', sourceOf(r), fmt(r.created_at)]).map(cell).join(','));
     });
+    saveCsv(name, lines);
+  }
+  function saveCsv(name, lines) {
     const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
@@ -892,12 +957,19 @@
   });
   const manDetail = (r) => dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) + dl('Participants', esc(r.participants || r.name)) +
     dl('Amount', inr(r.amount)) + dl('Paid via', esc(r.payment_mode || '—') + (r.payment_note ? ' · ' + esc(r.payment_note) : '')) + dl('Booked by', esc(r.booked_by || '—')) + dl('Booked on', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + ticketBlock(r);
-  const shownMan = () => { const q = ($('qMan') ? $('qMan').value : '').trim().toLowerCase(); return (MAN || []).filter((r) => match(r, q)); };
+  // Manual Payments can be narrowed to Cash or UPI; the list, totals, log and CSV all follow.
+  const manMode = () => (document.querySelector('input[name=manFilter]:checked') || {}).value || '';
+  const modeMan = () => (MAN || []).filter((r) => !manMode() || r.payment_mode === manMode());
+  const shownMan = () => { const q = ($('qMan') ? $('qMan').value : '').trim().toLowerCase(); return modeMan().filter((r) => match(r, q)); };
   function renderMan() {
     const rows = shownMan();
-    list($('tMan'), rows, MAN && MAN.length ? 'No bookings match your search.' : 'No manual bookings yet.', () => '<span class="pill pill-paid">PAID</span>', manDetail, true);
-    entrySum('entMan', MAN || []);
-    const all = MAN || [], ppl = all.reduce((s, r) => s + people(r), 0), amt = all.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    list($('tMan'), rows, modeMan().length ? 'No bookings match your search.' : manMode() ? `No ${manMode()} bookings yet.` : 'No manual payments yet.', (r) => `<span class="c-money"><span class="pill pill-paid">${inr(r.amount)} · ${esc(String(r.payment_mode || 'PAID').toUpperCase())}</span><small>by ${esc(r.booked_by || '—')}</small></span>`, manDetail, true);
+    entrySum('entMan', modeMan());
+    const log = $('manLog');
+    if (log) log.innerHTML = rows.map((r) => `<div class="acc-log"><time>${shortTime(r.created_at)}</time>${accLine({ type: 'booking', staff: r.booked_by || '—', ticket: String(r.ticket || '').replace(/^Welcome 2027 — /, ''), seats: people(r), customer: r.name, mode: r.payment_mode === 'UPI' ? 'UPI' : 'Cash', amount: Number(r.amount) || 0, reference: r.reference, note: r.payment_note || '' })}</div>`).join('') || '<div class="empty">Nothing yet.</div>';
+    const badge = document.querySelector('.tab[data-tab=manpay] .n'); if (badge) badge.textContent = (MAN || []).length;
+    ['', 'Cash', 'UPI'].forEach((m) => { $('manN' + m).textContent = (MAN || []).filter((r) => !m || r.payment_mode === m).length; });
+    const all = modeMan(), ppl = all.reduce((s, r) => s + people(r), 0), amt = all.reduce((s, r) => s + (Number(r.amount) || 0), 0);
     $('manSum').textContent = all.length ? `${all.length} booking${all.length === 1 ? '' : 's'} · ${ppl} people · ${inr(amt)}` : '';
   }
   function manualShell() {
@@ -912,18 +984,23 @@
         <div class="two"><div class="field"><label for="mTicket">Ticket</label><select id="mTicket">${tks}</select></div>
         <div class="field"><label>People</label><div class="stepper"><button type="button" id="mMinus" aria-label="One person fewer">−</button><output id="mSeats" aria-live="polite">1</output><button type="button" id="mPlus" aria-label="One more person">+</button></div></div></div>
         <div class="field"><label>Payment received by</label><div class="modes">${modes}</div></div>
-        <div class="field"><label for="mNote">Payment note <em>(optional, e.g. UPI transaction ID)</em></label><input type="text" id="mNote" maxlength="120" autocomplete="off"></div>
+        <div class="field"><label for="mNote" id="mNoteLbl"></label><input type="text" id="mNote" maxlength="120" autocomplete="off"></div>
         <div class="mtotal"><span id="mTotalLbl"></span><b id="mTotal"></b></div>
         <button type="submit" class="btn" id="mSave">Save booking</button>
         <p class="error" id="mErr" role="alert" style="margin:0"></p><div id="mDone"></div>
-      </form>
-      <div class="head-row" style="margin-top:28px"><div><h2 class="section-title" style="margin:0">${USER.role === 'super' ? 'All manual bookings' : 'Your manual bookings'}</h2><p class="section-sub" id="manSum" style="margin:4px 2px 14px"></p></div>
+      </form>`;
+    $('manpay').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Manual Payments</h2><p class="section-sub">${USER.role === 'super' ? 'All manual bookings' : 'Your manual bookings'}, paid by cash or UPI.</p></div>
         <button type="button" class="dl" id="dlMan" aria-label="Download CSV">${dlIcon}<span>Download CSV</span></button></div>
-      ${searchBox('qMan', 'Search manual bookings')}<p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>`;
+      ${searchBox('qMan', 'Search manual payments')}<div class="modes filt" role="radiogroup" aria-label="Filter by payment">${['', 'Cash', 'UPI'].map((m) => `<label><input type="radio" name="manFilter" value="${m}" ${m ? '' : 'checked'}>${m || 'All'} <b id="manN${m}"></b></label>`).join('')}</div><p class="section-sub" id="manSum"></p><p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>${USER.role === 'super' ? '<h2 class="section-title">Log</h2><div class="panel" id="manLog"></div>' : ''}`;
     const seatsEl = $('mSeats');
     const price = () => Number($('mTicket').selectedOptions[0].dataset.price);
     const seats = () => Number(seatsEl.textContent);
+    const mode = () => ($('mForm').querySelector('input[name=mMode]:checked') || {}).value;
+    const upiOk = (v) => /^(?=.*\d)[A-Za-z0-9]{8,35}$/.test(v);
     function sync() {
+      const upi = mode() === 'UPI';
+      $('mNoteLbl').innerHTML = upi ? 'UPI transaction ID <em>(required)</em>' : 'Payment note <em>(optional)</em>';
+      $('mNote').required = upi;
       const n = seats();
       $('mMinus').disabled = n <= 1; $('mPlus').disabled = n >= 10;
       $('mTotalLbl').textContent = `${n} × ${inr(price())}`; $('mTotal').textContent = inr(price() * n);
@@ -931,21 +1008,24 @@
     $('mMinus').addEventListener('click', () => { seatsEl.textContent = Math.max(1, seats() - 1); sync(); });
     $('mPlus').addEventListener('click', () => { seatsEl.textContent = Math.min(10, seats() + 1); sync(); });
     $('mTicket').addEventListener('change', sync); sync();
+    $('mForm').querySelectorAll('input[name=mMode]').forEach((i) => i.addEventListener('change', () => { $('mErr').textContent = ''; sync(); }));
     $('qMan').addEventListener('input', renderMan);
-    $('dlMan').addEventListener('click', () => exportCsv('manual-bookings', shownMan(), () => 'Paid (manual)', false));
+    document.querySelectorAll('input[name=manFilter]').forEach((i) => i.addEventListener('change', renderMan));
+    $('dlMan').addEventListener('click', () => exportCsv('manual-payments', shownMan(), () => 'Paid (manual)', false));
     $('mForm').addEventListener('submit', (e) => {
       e.preventDefault(); $('mErr').textContent = ''; $('mDone').innerHTML = '';
       const name = $('mName').value.trim(), phone = $('mPhone').value.replace(/\D/g, '').slice(-10);
       if (name.length < 2) { $('mErr').textContent = 'Please enter the booker’s full name.'; $('mName').focus(); return; }
       if (!/^[6-9]\d{9}$/.test(phone)) { $('mErr').textContent = 'Please enter a valid 10-digit mobile number.'; $('mPhone').focus(); return; }
-      const body = { ticket: $('mTicket').value, name, phone, email: $('mEmail').value.trim(), seats: seats(), participants: [name],
-        mode: ($('mForm').querySelector('input[name=mMode]:checked') || {}).value, note: $('mNote').value.trim() };
+      const note = mode() === 'UPI' ? $('mNote').value.replace(/\s+/g, '') : $('mNote').value.trim();
+      if (mode() === 'UPI' && !upiOk(note)) { $('mErr').textContent = 'Please enter the UPI transaction ID.'; $('mNote').focus(); return; }
+      const body = { ticket: $('mTicket').value, name, phone, email: $('mEmail').value.trim(), seats: seats(), participants: [name], mode: mode(), note };
       busy($('mSave'), async () => {
         const r = await api('/api/newyear2027-manual', body).catch(() => null);
         if (!r) { $('mErr').textContent = 'Network error. Nothing was saved — please try again.'; return; }
         if (!r.ok) { $('mErr').textContent = r.data.error || 'Could not save the booking.'; return; }
         const b = r.data.booking;
-        $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking saved</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b>${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(b)}</div></div></div>`;
+        $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking saved</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b>${b.payment_mode === 'Cash' ? `<br>Cash ${inr(b.amount)} to be given to the temple. It is listed in Cash Handover.` : ''}${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(b)}</div></div></div>`;
         $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; seatsEl.textContent = '1'; sync();
         MAN = [{ ...b, page_source: 'manual' }, ...(MAN || [])]; renderMan();
       });
@@ -954,9 +1034,9 @@
   async function loadManual() {
     if (!CAN_MANUAL) return;
     if (!MCFG) {
-      $('manual').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
+      $('manual').innerHTML = $('manpay').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
       const r = await api('/api/newyear2027-manual').catch(() => null);
-      if (!r || !r.ok) { $('manual').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load manual bookings.') + '</div>'; return; }
+      if (!r || !r.ok) { $('manual').innerHTML = $('manpay').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load manual bookings.') + '</div>'; return; }
       MCFG = r.data; MAN = r.data.bookings.map((b) => ({ ...b, page_source: 'manual' }));
       manualShell(); renderMan();
     } else {
@@ -964,6 +1044,83 @@
       if (r && r.ok) { MAN = r.data.bookings.map((b) => ({ ...b, page_source: 'manual' })); renderMan(); }
     }
   }
+
+  /* ---------- accounts: cash from manual bookings ---------- */
+  let ACC = null;
+  const accLine = (l) => l.type === 'booking'
+    ? `<div>Booked by <b>${esc(l.staff)}</b> · ${esc(l.ticket)} × ${l.seats} for ${esc(l.customer)}<small>${l.mode === 'Cash' ? `${esc(l.staff)} needs to give ${inr(l.amount)} to the temple` : 'Paid by UPI · nothing to hand over'} · ${esc(l.reference)}${l.note ? ' · ' + (l.mode === 'UPI' ? 'Txn ID ' : '') + esc(l.note) : ''}</small></div><em>${inr(l.amount)}<small>${l.mode}</small></em>`
+    : `<div>Received from <b>${esc(l.staff)}</b><small>Recorded by ${esc(l.by)}${l.note ? ' · ' + esc(l.note) : ''}${l.cancelledAt ? ` · CANCELLED ${fmt(l.cancelledAt)} by ${esc(l.cancelledBy || '')}` : ''}</small>${!l.cancelledAt ? `<button type="button" class="undo" data-cancel="${esc(l.id)}">Cancel this entry</button>` : ''}</div><em class="in">${inr(l.amount)}<small>received</small></em>`;
+  function renderAccounts() {
+    const a = ACC, title = '<h2 class="section-title" style="margin-top:4px">Cash Handover</h2>';
+    const mine = (due) => `<div class="hero acc-mine"><div class="lbl">Amount you need to pay</div><div class="val">${inr(due)}</div><div class="sub">${due > 0 ? 'Cash from your manual bookings. Please give it to the temple.' : 'Nothing to pay.'}</div></div>`;
+    // Staff are told one thing only: what they still have to pay.
+    if (a.scope === 'mine') {
+      $('accounts').innerHTML = title + mine(a.due);
+      return;
+    }
+    const t = a.totals, one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const mix = (p) => `<span class="mix">${[['tk-standard', 'Standard', p.standard], ['tk-special', 'Special', p.special], ['tk-entry', 'Event Only', p.event]].map(([c, n, v]) => `<span class="tk ${c}${v ? '' : ' none'}">${n} <b>${v}</b></span>`).join('')}</span>`;
+    const sold = (p) => `<span class="bk"><i>Tickets sold</i>${p.tickets}</span>`;
+    const rows = a.people.map((p) => `<div class="acc-row" data-staff="${esc(p.id)}"><span class="nm">${esc(p.name)}${mix(p)}</span>${sold(p)}<span><i>Cash collected</i>${inr(p.cash)}</span><span><i>Given</i>${inr(p.given)}</span><span class="due${p.due > 0 ? '' : ' zero'}"><i>To give</i>${inr(p.due)}</span><span class="act">${p.due > 0 ? '<button type="button" class="tkbtn" data-receive>Received cash</button>' : p.cash ? '<span class="pill pill-paid">SETTLED</span>' : `<span class="pill pill-wait">${p.upi ? 'UPI ONLY' : 'NO BOOKINGS'}</span>`}</span></div>`).join('');
+    $('accounts').innerHTML = `${title}<p class="section-sub">Money from manual bookings. Cash stays with the person who booked until it is given to the temple.</p>
+      <div class="hero acc-all"><div class="lbl">Overall manual bookings</div><div class="val">${inr(t.cash + t.upi)}</div><div class="sub">${one(t.bookings, 'booking')} · ${one(t.tickets, 'ticket')} · ${t.entered} entered · UPI ${inr(t.upi)}</div>
+        <div class="acc-sum"><div><span>Cash collected</span><b>${inr(t.cash)}</b></div><div><span>Given</span><b>${inr(t.given)}</b></div><div><span>To give</span><b class="gold">${inr(t.due)}</b></div></div></div>
+      ${mine(Math.max(0, (a.people.find((p) => p.id === 'super') || {}).due || 0))}
+      <h2 class="section-title">By person</h2>
+      <div class="list">${a.people.length ? `<div class="acc-row head"><span>Name</span><span>Tickets sold</span><span>Cash collected</span><span>Given</span><span>To give</span><span></span></div>${rows}${a.people.length > 1 ? `<div class="acc-row total"><span class="nm">Total${mix(t)}</span>${sold(t)}<span><i>Cash collected</i>${inr(t.cash)}</span><span><i>Given</i>${inr(t.given)}</span><span><i>To give</i>${inr(t.due)}</span><span></span></div>` : ''}` : '<div class="empty">Nobody has manual booking access yet.</div>'}</div>
+      <div class="head-row" style="margin-top:28px"><h2 class="section-title" style="margin:0">Cash received</h2><button type="button" class="dl" id="dlAcc" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>
+      <div class="panel" style="margin-top:12px">${a.log.filter((l) => l.type === 'received').map((l) => `<div class="acc-log${l.cancelledAt ? ' off' : ''}"><time>${shortTime(l.at)}</time>${accLine(l)}</div>`).join('') || '<div class="empty">No cash received yet.</div>'}</div>`;
+    $('dlAcc').addEventListener('click', exportAccounts);
+  }
+  function exportAccounts() {
+    const lines = [['Date (IST)', 'Entry', 'Person', 'Customer', 'Ticket', 'People', 'Paid by', 'Amount (INR)', 'Reference', 'Note', 'Recorded by', 'Cancelled']].concat(ACC.log.map((l) => l.type === 'booking'
+      ? [fmt(l.at), 'Booking', l.staff, l.customer, l.ticket, l.seats, l.mode, l.amount, l.reference, l.note, '', '']
+      : [fmt(l.at), 'Cash received', l.staff, '', '', '', '', l.amount, '', l.note, l.by, l.cancelledAt ? 'Yes' : '']));
+    saveCsv('cash-handover', lines.map((r) => r.map(cell).join(',')));
+  }
+  async function loadAccounts() {
+    if (!CAN_MANUAL) return;
+    if (!ACC) $('accounts').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
+    const r = await api('/api/newyear2027-accounts').catch(() => null);
+    if (!r || !r.ok) { $('accounts').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load cash handover.') + '</div>'; ACC = null; return; }
+    ACC = r.data; renderAccounts();
+  }
+  $('accounts').addEventListener('click', (e) => {
+    const open = e.target.closest('button[data-receive]');
+    if (open) {
+      const row = open.closest('.acc-row'), p = ACC.people.find((x) => x.id === row.dataset.staff);
+      const had = row.nextElementSibling && row.nextElementSibling.classList.contains('acc-form');
+      $('accounts').querySelectorAll('.acc-form').forEach((f) => f.remove());
+      if (had) return;
+      row.insertAdjacentHTML('afterend', `<form class="acc-form" novalidate data-staff="${esc(p.id)}" data-seen="${p.given}" data-name="${esc(p.name)}"><label>Amount received (₹)<input class="amt" type="number" inputmode="numeric" min="1" max="${p.due}" step="1" value="${p.due}"></label><label class="grow">Note (optional)<input type="text" maxlength="120" class="grow"></label><button type="submit" class="tkbtn sendtk">Confirm ${inr(p.due)} received</button><p class="error" role="alert"></p></form>`);
+      return;
+    }
+    const undo = e.target.closest('button[data-cancel]');
+    if (!undo) return;
+    const l = ACC.log.find((x) => x.type === 'received' && x.id === undo.dataset.cancel);
+    if (!window.confirm(`Cancel the entry of ${inr(l.amount)} received from ${l.staff}? It will be shown as cancelled.`)) return;
+    busy(undo, async () => {
+      const r = await api('/api/newyear2027-accounts', { action: 'cancel', id: l.id }).catch(() => null);
+      if (!r || !r.ok) window.alert((r && r.data.error) || 'Network error. Please try again.');
+      await loadAccounts();
+    });
+  });
+  $('accounts').addEventListener('input', (e) => {
+    const f = e.target.closest('.acc-form'); if (!f || !e.target.classList.contains('amt')) return;
+    f.querySelector('button').textContent = `Confirm ${inr(Math.floor(Number(e.target.value) || 0))} received`;
+  });
+  $('accounts').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target, err = f.querySelector('.error'), [amt, note] = f.querySelectorAll('input');
+    err.textContent = '';
+    busy(f.querySelector('button'), async () => {
+      const r = await api('/api/newyear2027-accounts', { action: 'receive', staffId: f.dataset.staff, seen: Number(f.dataset.seen), amount: Number(amt.value), note: note.value }).catch(() => null);
+      if (!r) { err.textContent = 'Network error. Please reload this tab and check before trying again.'; return; }
+      if (r.status === 409) { ACC = r.data; renderAccounts(); window.alert(r.data.error); return; }
+      if (!r.ok) { err.textContent = r.data.error || 'Could not save.'; return; }
+      ACC = r.data; renderAccounts();
+    });
+  });
 
   /* ---------- scan tickets ---------- */
   const SC = { stream: null, timer: 0, paused: false, lib: null, busy: false };
@@ -1126,11 +1283,13 @@
     if (CAN_SCAN && USER.role !== 'super') t.push(['scan', 'Scan Tickets']);
     if (HASDASH) t.push(['dash', 'Dashboard']);
     if (CAN_SCAN && USER.role === 'super') t.push(['scan', 'Scan Tickets']);
-    if (CONV) t.push(['conv', 'Conversions', CONV.length]);
+    if (CONV) t.push(['conv', 'Online Payments', CONV.length]);
+    if (CAN_MANUAL) t.push(['manpay', 'Manual Payments', USER.role === 'super' && MANROWS ? MANROWS.length : undefined]);
     if (FREE) t.push(['free', 'Donor Passes', FREE.length]);
     if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
     if (CONV || FREE) t.push(['gate', 'Entered Gate', GATE.length]);
     if (CAN_MANUAL) t.push(['manual', 'Manual Booking']);
+    if (CAN_MANUAL) t.push(['accounts', 'Cash Handover']);
     if (USER.role === 'super') t.push(['staff', 'Staff', 0]);
     document.querySelector('.tabs').innerHTML = t.map(([k, label, n]) => `<button type="button" class="tab" data-tab="${k}">${label}${n === undefined ? '' : ` <span class="n">${n}</span>`}</button>`).join('');
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
@@ -1140,10 +1299,13 @@
     TAB = tab;
     history.replaceState(null, '', '#' + tab); // keep the same section open after a refresh
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
+    document.querySelector('.tab.on').scrollIntoView({ block: 'nearest', inline: 'nearest' }); // on a phone the chosen tab can be off screen
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'accounts', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
     if (tab !== 'scan') { stopCamera(); closeBandShow(); }
     $('hdScan').hidden = !CAN_SCAN || tab === 'scan';
-    if (tab === 'manual') loadManual();
+    $('hdManual').hidden = !CAN_MANUAL || tab === 'manual';
+    if (tab === 'manual' || tab === 'manpay') loadManual();
+    if (tab === 'accounts') loadAccounts();
     if (tab === 'scan') loadScan();
     if (tab === 'staff') loadStaff();
     if (tab === 'conv' || tab === 'free' || tab === 'leads' || tab === 'gate') refreshEntries();
@@ -1180,7 +1342,7 @@
     if (CAN_SCAN && USER.role !== 'super' && !/^#[a-z]+$/.test(location.hash)) TAB = 'scan'; // gate staff land straight on the scanner
     if (!HASDASH && TAB === 'dash') TAB = 'manual';
     $('syncNote').hidden = !d.syncSkipped; $('syncNote').textContent = d.syncSkipped || '';
-    $('whoName').textContent = USER.role === 'super' ? 'Super Admin' : USER.name; $('who').hidden = false;
+    $('whoName').textContent = USER.name; $('who').hidden = false;
     GATE = admitted([].concat(CONV_ALL || [], FREE || []));
     buildSections(); buildTabs(); renderDash(); renderGate();
     if (CONV) renderConv(); if (FREE) renderFree(); if (LEADS) renderLeads();
