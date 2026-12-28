@@ -556,10 +556,10 @@
       if (!d || typeof d.booked !== 'number' || d.booked < 0) return;
       while (TOTAL - d.booked <= 3 && TOTAL < MAX) TOTAL = Math.min(MAX, TOTAL + STEP);
       var left = Math.max(0, TOTAL - d.booked);
-      var batch = TOTAL < MAX ? ' in this batch' : '';  // more seats open later, so say "in this batch" until the final one
+      var word = left === 1 ? 'ticket' : 'tickets';
       if (!left) { $('seatLine').textContent = 'Sold out'; $('barUrg').textContent = 'Sold out'; $('cta').disabled = true; $('heroCta').disabled = true; $('heroCta').style.background = '#b9b9c0'; return; }
-      $('seatLine').textContent = 'Only ' + left + ' seats left' + batch;
-      $('barUrg').textContent = 'Only ' + left + (batch ? ' left' + batch : ' seats left');
+      $('seatLine').textContent = 'Only ' + left + ' ' + word + ' left';
+      $('barUrg').textContent = 'Only ' + left + ' ' + word + ' left';
     }).catch(function () {});
     var days = Math.ceil((new Date('2026-12-31T19:00:00+05:30') - Date.now()) / 86400000);
     if (days > 1) $('daysLeft').textContent = days + ' days to go';
