@@ -557,7 +557,8 @@
       while (TOTAL - d.booked <= 3 && TOTAL < MAX) TOTAL = Math.min(MAX, TOTAL + STEP);
       var left = Math.max(0, TOTAL - d.booked);
       var word = left === 1 ? 'ticket' : 'tickets';
-      if (!left) { $('seatLine').textContent = 'Sold out'; $('barUrg').textContent = 'Sold out'; $('cta').disabled = true; $('heroCta').disabled = true; $('heroCta').style.background = '#b9b9c0'; return; }
+      // Booking is never switched off by the counter: it only changes the wording
+      if (!left) { $('seatLine').textContent = 'Filling fast'; $('barUrg').textContent = 'Filling fast'; return; }
       $('seatLine').textContent = 'Only ' + left + ' ' + word + ' left';
       $('barUrg').textContent = 'Only ' + left + ' ' + word + ' left';
     }).catch(function () {});

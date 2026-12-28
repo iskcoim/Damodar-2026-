@@ -1311,7 +1311,7 @@
         while (SEATS_TOTAL - booked <= 3 && SEATS_TOTAL < SEATS_MAX) SEATS_TOTAL = Math.min(SEATS_MAX, SEATS_TOTAL + SEATS_STEP);
         var left = Math.max(0, SEATS_TOTAL - booked);
         var word = left === 1 ? 'ticket' : 'tickets';
-        document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = left ? '⚠️ Only ' + left.toLocaleString('en-IN') + ' ' + word + ' left' : 'Sold out'; });
+        document.querySelectorAll('.seat-line').forEach(function (e) { e.textContent = left ? '⚠️ Only ' + left.toLocaleString('en-IN') + ' ' + word + ' left' : 'Filling fast'; });
       } else if (booked >= SHOW_BOOKED_FROM) {
         /* capacity not set: keep the default text */
       }
