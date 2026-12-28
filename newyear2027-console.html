@@ -136,7 +136,7 @@
     .pill-wait { background: #F0ECE4; color: var(--muted); }
     .tk { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 500; color: #4B455C; white-space: nowrap; }
     .tk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, #9A94A8); }
-    .tk-entry { --dot: #5B8DEF; } .tk-standard { --dot: var(--gold); } .tk-special { --dot: var(--plum); } .tk-elite { --dot: #1A1625; } .tk-reserved { --dot: var(--violet); }
+    .tk-voucher { --dot: #2F9E8F; } .tk-volunteer { --dot: #8250C4; } .tk-entry { --dot: #5B8DEF; } .tk-standard { --dot: var(--gold); } .tk-special { --dot: var(--plum); } .tk-elite { --dot: #1A1625; } .tk-reserved { --dot: var(--violet); }
 
     /* Phones: each row becomes a card */
     @media (max-width: 720px) {
@@ -240,6 +240,38 @@
     .mform .btn:disabled:not(.loading) { opacity: .45; cursor: not-allowed; }
     @media (max-width: 520px) { .mform .two { grid-template-columns: 1fr; } }
 
+    .mform input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    .stepper input { width: 64px; height: 100%; border: 0; background: transparent; text-align: center; font: inherit; font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .seg.bk { max-width: 560px; background: #ECE8E0; }
+    .seg.bk button { padding: 0 6px; }
+    #vPeople { display: grid; gap: 8px; }
+    .vrow { display: grid; grid-template-columns: 26px minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+    .vrow > span { font-size: .84rem; font-weight: 600; color: var(--gold); }
+    .mform .vrow input[readonly] { color: var(--muted); background: #F2EFE9; }
+    @media (max-width: 520px) { .vrow { grid-template-columns: 22px minmax(0, 1fr); } .vrow .vp { grid-column: 2; } .vrow + .vrow { padding-top: 8px; border-top: 1px solid var(--line); } }
+
+    /* Voucher and volunteer lists */
+    .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr) minmax(0, 1fr) 22px; column-gap: 8px; }
+    .list.vol .lh, .list.vol .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 22px; column-gap: 8px; }
+    .c-grp { font-size: .86rem; color: #57516A; overflow-wrap: anywhere; }
+    .mem { list-style: none; padding: 0; margin: 6px 0 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .mem li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; color: var(--ink); }
+    .mem li + li { border-top: 1px solid var(--line); }
+    .mem li > div { min-width: 0; overflow-wrap: anywhere; }
+    .mem em { font-style: normal; font-size: .66rem; font-weight: 700; letter-spacing: .08em; color: var(--gold); margin-left: 4px; }
+    .mem small { display: block; font-size: .76rem; color: var(--muted); margin-top: 2px; }
+    .mem .ok { color: var(--green); } .mem .bad { color: var(--red); }
+    .mem .tkbtn { min-height: 36px; padding: 0 14px; font-size: .78rem; border-radius: 10px; }
+    .mok > div { min-width: 0; flex: 1; }
+    @media (max-width: 720px) {
+      .list.vou .row, .list.vol .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; row-gap: 4px; }
+      .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev' 'no num log chev'; }
+      .list.vol .row { grid-template-areas: 'no name en chev' 'no grp grp chev' 'no num log chev'; }
+      .list.vou .c-en, .list.vol .c-en { justify-self: end; } .c-grp { grid-area: grp; }
+      .list.vou .c-log, .list.vol .c-log { justify-self: end; }
+    }
+
     /* Cash handover */
     .c-money { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; } .c-money small { font-size: .72rem; color: var(--muted); }
     .acc-all + .acc-mine { margin-top: 14px; }
@@ -321,10 +353,12 @@
     /* Gate wristbands */
     .bandhint { --band: #FFFFFF; justify-self: center; display: inline-flex; align-items: center; gap: 9px; font-size: .95rem; font-weight: 500; color: var(--ink); }
     .bandhint.yellow { --band: #FFC40C; }
+    .bandhint.purple { --band: #7E4ABE; }
     .bandhint i { width: 12px; height: 12px; border-radius: 50%; background: var(--band); box-shadow: 0 0 0 1px rgba(22,19,42,.2); }
     body.bs-open { overflow: hidden; }
     .bandshow { --band: #F4F2EC; --glow: rgba(214,222,255,.17); position: fixed; inset: 0; z-index: 1000; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: #fff; padding: calc(18px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom)); background: radial-gradient(120% 70% at 50% 34%, var(--glow), transparent 62%), #0B0918; animation: bs-fade .35s ease-out both; }
     .bandshow.yellow { --band: #FFCF24; --glow: rgba(255,196,40,.22); }
+    .bandshow.purple { --band: #C39BF0; --glow: rgba(150,90,220,.3); }
     .bs-mid { margin: auto 0; display: flex; flex-direction: column; align-items: center; }
     .bs-top { margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .52em; text-indent: .52em; text-transform: uppercase; color: #D9B766; animation: bs-up .8s .1s cubic-bezier(.2,.8,.2,1) both; }
     .bs-stage { position: relative; display: grid; place-items: center; margin: 6px 0 2px; }
@@ -449,6 +483,8 @@
   <section id="staff" hidden></section>
   <section id="manual" hidden></section>
   <section id="manpay" hidden></section>
+  <section id="vouchers" hidden></section>
+  <section id="volunteers" hidden></section>
   <section id="accounts" hidden></section>
   <section id="scan" hidden></section>
     <section id="gate" hidden></section>
@@ -484,9 +520,9 @@
   const people = (r) => Number(r.seats) || 1;
   const hasAmt = (r) => r.amount !== undefined && r.amount !== null;
 
-  const kindOf = (t) => /elite/i.test(t) ? 'Elite' : /reserved/i.test(t) ? 'Reserved Seat' : /premium|special/i.test(t) ? 'Special' : /standard|dinner/i.test(t) ? 'Standard' : 'Event-Only';
-  // Wristband colour at the gate: reserved and special seating are yellow, everyone else is white.
-  const bandOf = (t) => ['Special', 'Reserved Seat', 'Elite'].includes(kindOf(t || '')) ? 'yellow' : 'white';
+  const kindOf = (t) => /voucher/i.test(t) ? 'Voucher' : /volunteer/i.test(t) ? 'Volunteer' : /elite/i.test(t) ? 'Elite' : /reserved/i.test(t) ? 'Reserved Seat' : /premium|special/i.test(t) ? 'Special' : /standard|dinner/i.test(t) ? 'Standard' : 'Event-Only';
+  // Wristband colour at the gate: volunteers are purple, reserved and special seating are yellow, everyone else is white.
+  const bandOf = (t) => kindOf(t || '') === 'Volunteer' ? 'purple' : ['Special', 'Reserved Seat', 'Elite'].includes(kindOf(t || '')) ? 'yellow' : 'white';
   const bandWords = (c, n) => `${c} ${n === 1 ? 'band' : 'bands'}`;
 
   /* ---------- wristband reveal ---------- */
@@ -520,14 +556,14 @@
     const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = VH * dpr;
     const g = cv.getContext('2d');
-    const base = colour === 'yellow' ? [255, 196, 12] : [240, 238, 232];
+    const base = colour === 'yellow' ? [255, 196, 12] : colour === 'purple' ? [126, 74, 190] : [240, 238, 232];
     // The print on the band, drawn once and then wrapped round it.
     const tex = document.createElement('canvas'), TW = Math.round(Math.PI * 2 * R * 3), TH = H * 3;
     tex.width = TW; tex.height = TH;
     const t = tex.getContext('2d');
-    t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillStyle = '#1B1536';
+    t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillStyle = colour === 'purple' ? '#FFFFFF' : '#1B1536';
     const print = (words, x, size, weight) => { t.font = `${weight} ${size}px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`; [x - TW, x, x + TW].forEach((at) => t.fillText(words, at, TH / 2 + 2)); };
-    print('WELCOME 2027', 0, 44, 700);
+    print(colour === 'purple' ? 'VOLUNTEER' : 'WELCOME 2027', 0, 44, 700);
     print('✦', TW * 0.19, 30, 400); print('✦', TW * 0.81, 30, 400);
     print('HARE KRISHNA', TW * 0.33, 30, 600); print('ISKCON COIMBATORE', TW * 0.66, 30, 600);
     const tone = (k, shine) => `rgb(${base.map((v) => { const c = Math.min(255, v * k); return Math.round(c + (255 - c) * shine); }).join(',')})`;
@@ -599,16 +635,16 @@
     frame(0); requestAnimationFrame(step);
     setTimeout(() => { if (cv.isConnected) frame(END); }, END * 1000 + 250); // finishes even if the phone paused the animation
   }
-  const KCLASS = { 'Event-Only': 'tk-entry', Standard: 'tk-standard', Special: 'tk-special', Elite: 'tk-elite', 'Reserved Seat': 'tk-reserved' };
+  const KCLASS = { Voucher: 'tk-voucher', Volunteer: 'tk-volunteer', 'Event-Only': 'tk-entry', Standard: 'tk-standard', Special: 'tk-special', Elite: 'tk-elite', 'Reserved Seat': 'tk-reserved' };
   const ticketBadge = (t) => { const k = kindOf(t || ''); return `<span class="tk ${KCLASS[k]}">${k}</span>`; };
   const PAGE = { main: 'Main page', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page', special: 'Donor page', tickets: 'Tickets page', book: 'Direct booking', register: 'Register page', manual: 'Manual booking', whatsapp: '?wa link (WhatsApp)', instagram: '?ig link (Instagram)', facebook: '?fb link (Facebook)', youtube: '?yt link (YouTube)', sms: '?sms link (SMS)', email: '?email link (Email)' };
   const SRC = { wa: 'WhatsApp ad', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', sms: 'SMS', email: 'Email' };
   const sourceOf = (r) => r.utm_source ? [SRC[r.utm_source] || r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / not tracked';
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Manual bookings', scan_tickets: 'Scan tickets' };
+  const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Individual booking', voucher_bookings: 'Voucher booking', volunteer_bookings: 'Volunteer booking', scan_tickets: 'Scan tickets' };
 
-  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_SCAN = false, WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
+  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_VOLUNTEER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -626,9 +662,9 @@
   /* ---------- screens ---------- */
   function showAuth(msg) {
     closeBandShow();
-    USER = null; MCFG = null; MAN = null; ACC = null; $('manual').innerHTML = ''; $('manpay').innerHTML = ''; $('accounts').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
+    USER = null; MCFG = null; MAN = null; ACC = null; PASS = null; $('manual').innerHTML = ''; $('manpay').innerHTML = ''; $('accounts').innerHTML = ''; $('vouchers').innerHTML = ''; $('volunteers').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
     $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'accounts', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'vouchers', 'volunteers', 'accounts', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
     $('loginWrap').hidden = false; $('thanks').hidden = true; $('authForms').hidden = false;
     $('liError').textContent = msg || '';
   }
@@ -722,10 +758,12 @@
       if (r && r.ok) {
         mergeEntries([...(r.data.conversions || []), ...(r.data.freePasses || []), ...(r.data.leads || []).map((o) => ({ reference: o.latest.reference, logs: o.latest.logs }))]);
         // Rebuilt from the fresh answer, so bookings made after this page was opened show up too.
-        const fresh = admitted([].concat(r.data.conversions || [], r.data.freePasses || []));
+        const fresh = admitted([].concat(r.data.conversions || [], r.data.freePasses || [], r.data.passEntries || []));
         const key = (l) => l.map((x) => x.reference + x.checked_in_at + x.entered_count).join();
         if (key(fresh) !== key(GATE)) { GATE = fresh; renderGate(); }
       }
+    } else if (TAB === 'vouchers' || TAB === 'volunteers') {
+      await loadPasses();
     } else if (TAB === 'manpay' && MCFG) {
       const r = await api('/api/newyear2027-manual').catch(() => null);
       if (r && r.ok) mergeEntries(r.data.bookings);
@@ -756,6 +794,7 @@
   // Everyone already admitted, newest first. Members = the people on that booking.
   const admitted = (rows) => rows.filter((r) => r.checked_in_at).sort((a, b) => new Date(b.checked_in_at) - new Date(a.checked_in_at));
   const shownGate = () => { const q = $('qGate').value.trim().toLowerCase(); return GATE.filter((r) => match(r, q)); };
+  const gateType = (r) => r.status === 'voucher' ? 'Voucher booking' : r.status === 'volunteer' ? 'Volunteer booking' : r.status === 'free' ? 'Donor pass' : r.page_source === 'manual' ? 'Manual booking' : 'Paid online';
   function renderGate() {
     if (!$('qGate')) return;
     const rows = shownGate(), total = GATE.reduce((t, r) => t + inCount(r), 0);
@@ -763,7 +802,7 @@
     $('entGate').innerHTML = GATE.length ? `<b>${total}</b> member${total === 1 ? '' : 's'} entered · ${GATE.length} booking${GATE.length === 1 ? '' : 's'}` : '';
     $('tGate').innerHTML = '<div class="lh"><span>S.No</span><span>Name</span><span>Number</span><span>Ticket</span><span>Members</span><span>Entered at</span><span>Approved by</span><span></span></div>' +
       (rows.length ? rows.map((r, i) => `<div class="item${open.has(r.reference) ? ' open' : ''}" data-ref="${esc(r.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(r.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(r.name)}</span><span class="c-num">${esc(r.phone)}</span><span class="c-tk">${ticketBadge(r.ticket)}</span><span class="c-mem"><b>${allIn(r) ? inCount(r) : partIn(r)}</b><em class="m-lbl"> ${people(r) === 1 ? 'member' : 'members'}</em></span><span class="c-at">${shortTime(r.checked_in_at)}</span><span class="c-by">${esc(r.checked_in_by || '—')}</span><span class="c-chev">${CHEV}</span></div>` +
-        `<div class="detail"${open.has(r.reference) ? '' : ' hidden'}><dl class="grid">${dl('Reference', esc(r.reference))}${dl('Participants', esc(r.participants || r.name))}${dl('Booking type', r.status === 'free' ? 'Donor pass' : r.page_source === 'manual' ? 'Manual booking' : 'Paid online')}</dl></div></div>`).join('')
+        `<div class="detail"${open.has(r.reference) ? '' : ' hidden'}><dl class="grid">${dl('Reference', esc(r.reference))}${dl('Participants', esc(r.participants || r.name))}${dl('Booking type', gateType(r))}${r.group ? dl(r.status === 'voucher' ? 'Department' : 'Team', esc(r.group)) : ''}</dl></div></div>`).join('')
         : `<div class="empty">${GATE.length ? 'No entries match your search.' : 'Nobody has entered yet.'}</div>`);
     const n = document.querySelector('.tab[data-tab=gate] .n'); if (n) n.textContent = GATE.length;
   }
@@ -772,7 +811,7 @@
     $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
     $('gate').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Entered Gate</h2><p class="section-sub">Only the bookings approved at the gate, newest first.</p></div><button type="button" class="dl" id="dlGate" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qGate', 'Search entered bookings')}<p class="entsum" id="entGate"></p><div class="list gate" id="tGate"></div>`;
-    $('dlGate').addEventListener('click', () => exportCsv('entered-gate', shownGate(), (r) => r.status === 'free' ? 'Donor pass' : 'Paid', false));
+    $('dlGate').addEventListener('click', () => exportCsv('entered-gate', shownGate(), (r) => r.group ? gateType(r) : r.status === 'free' ? 'Donor pass' : 'Paid', false));
     $('qGate').addEventListener('input', renderGate);
     $('dlConv').addEventListener('click', () => exportCsv('online-payments', shownConv(), (r) => 'Paid', false));
     $('dlFree').addEventListener('click', () => exportCsv('donor-passes', shownFree(), () => 'Donor pass', false));
@@ -976,7 +1015,7 @@
     const modes = MCFG.modes.map((m, i) => `<label><input type="radio" name="mMode" value="${esc(m)}" ${i === 0 ? 'checked' : ''}>${esc(m)}</label>`).join('');
     const tks = MCFG.tickets.map((t) => `<option value="${esc(t.key)}" data-price="${t.price}">${esc(t.title)} — ${inr(t.price)}</option>`).join('');
     const dlIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
-    $('manual').innerHTML = `<h2 class="section-title" style="margin-top:4px">Manual Booking</h2><p class="section-sub">Book a ticket for someone who paid you directly (cash or UPI). It is saved as a paid booking.</p>
+    $('mbInd').innerHTML = `<p class="section-sub">Book a ticket for someone who paid you directly (cash or UPI). It is saved as a paid booking.</p>
       <form class="panel mform" id="mForm" autocomplete="off" novalidate>
         <div class="two"><div class="field"><label for="mName">Booker’s full name</label><input type="text" id="mName" maxlength="80" autocomplete="off"></div>
         <div class="field"><label for="mPhone">Mobile number</label><input type="tel" id="mPhone" inputmode="numeric" maxlength="14" placeholder="10-digit number" autocomplete="off"></div></div>
@@ -1034,15 +1073,250 @@
   async function loadManual() {
     if (!CAN_MANUAL) return;
     if (!MCFG) {
-      $('manual').innerHTML = $('manpay').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
+      $('mbInd').innerHTML = $('manpay').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
       const r = await api('/api/newyear2027-manual').catch(() => null);
-      if (!r || !r.ok) { $('manual').innerHTML = $('manpay').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load manual bookings.') + '</div>'; return; }
+      if (!r || !r.ok) { $('mbInd').innerHTML = $('manpay').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load manual bookings.') + '</div>'; return; }
       MCFG = r.data; MAN = r.data.bookings.map((b) => ({ ...b, page_source: 'manual' }));
       manualShell(); renderMan();
     } else {
       const r = await api('/api/newyear2027-manual').catch(() => null);
       if (r && r.ok) { MAN = r.data.bookings.map((b) => ({ ...b, page_source: 'manual' })); renderMan(); }
     }
+  }
+
+  /* ---------- voucher and volunteer bookings ---------- */
+  // Voucher: one QR code for a whole department. Volunteer: one person, one team. Both are free passes.
+  let PASS = null, BOOK_KIND = '';
+  const PNOTE = {}; // last message per booking, kept while the lists redraw
+  const PKIND = { voucher: { tab: 'vouchers', list: 'tVou', q: 'qVou' }, volunteer: { tab: 'volunteers', list: 'tVol', q: 'qVol' } };
+  const passRows = (type) => (PASS && PASS[type]) || [];
+  const findPass = (ref) => passRows('voucher').concat(passRows('volunteer')).find((p) => p.reference === ref);
+  const passUrl = (p) => location.origin + '/newyear2027/ticket?ref=' + encodeURIComponent(p.reference);
+  const passWa = (p, m) => 'https://wa.me/91' + m.phone + '?text=' + encodeURIComponent(`Hare Krishna 🙏 ${m.name}, your ${p.type} pass for Welcome 2027 with Krishna (${p.group}) is ready. Show this QR code at the gate on 31 December: ${passUrl(p)}`);
+  const passEntered = (p) => !p.checked_in_at ? 0 : Math.min(p.seats, Number(p.entered_count) || p.seats);
+  const passEntry = (p) => !p.checked_in_at ? '<span class="pill pill-wait">NOT YET</span>' : passEntered(p) >= p.seats ? '<span class="pill pill-in">ENTERED</span>' : `<span class="pill pill-part">${passEntered(p)} of ${p.seats} IN</span>`;
+  const sentCount = (p) => p.members.filter((m) => m.sentAt || m.openedAt).length;
+  const passSent = (p) => {
+    const bad = p.members.filter((m) => m.error && !m.sentAt).length, n = sentCount(p);
+    if (bad) return `<b class="bad">${bad} failed</b>`;
+    if (!n) return '<span>Not sent</span>';
+    return p.members.length === 1 ? '<b>Sent</b>' : `<b>${n} of ${p.members.length} sent</b>`;
+  };
+  const memberState = (m) => m.sentAt ? `<span class="ok">Sent · ${shortTime(m.sentAt)}</span>` : m.error ? `<span class="bad">Failed: ${esc(m.error)}</span>` : m.openedAt ? `<span>WhatsApp opened · ${shortTime(m.openedAt)}</span>` : '<span>Not sent</span>';
+  const memberSend = (p, m, i) => passEntered(p) >= p.seats ? '' : PASS.whatsappOn
+    ? `<button type="button" class="tkbtn sendtk" data-psend="${esc(p.reference)}" data-i="${i}">${m.sentAt ? 'Send again' : 'Send'}</button>`
+    : `<a class="tkbtn sendtk" data-phand="${esc(p.reference)}" data-i="${i}" href="${esc(passWa(p, m))}" target="_blank" rel="noopener">Send ticket</a>`;
+  const memberList = (p) => `<ul class="mem">${p.members.map((m, i) => `<li><div><b>${esc(m.name)}</b>${i === 0 && p.type === 'voucher' ? ' <em>HOD</em>' : ''}<small>${esc(m.phone)} · ${memberState(m)}</small></div>${memberSend(p, m, i)}</li>`).join('')}</ul>`;
+  function passDetail(p) {
+    const left = PASS.whatsappOn && passEntered(p) < p.seats && p.members.length > 1 ? p.members.filter((m) => !m.sentAt).length : 0;
+    const note = PNOTE[p.reference];
+    return dl(p.type === 'voucher' ? 'Department' : 'Team', esc(p.group)) + (p.type === 'volunteer' ? dl('Email', esc(p.email || '—')) : '') +
+      dl('Reference', esc(p.reference)) + dl('Added by', esc(p.booked_by || '—')) + dl('Added on', fmt(p.created_at)) +
+      dl('Entry', p.checked_in_at ? `${passEntered(p) >= p.seats ? 'Entered' : passEntered(p) + ' of ' + p.seats + ' entered'} · ${fmt(p.checked_in_at)} by ${esc(p.checked_in_by || '—')}` : 'Not yet') +
+      `<div style="grid-column:1/-1"><dt>${p.type === 'voucher' ? 'People · one QR code for all' : 'WhatsApp'}</dt><dd>${memberList(p)}</dd></div>` +
+      `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px">${left ? `<button type="button" class="tkbtn sendtk" data-pall="${esc(p.reference)}">Send to ${left} not sent yet</button>` : ''}<a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg ${note ? note.cls : ''}" role="status">${note ? esc(note.text) : ''}</span></div>`;
+  }
+  const passMatch = (p, q) => !q || [p.name, p.group, p.reference, p.email].concat(p.members.flatMap((m) => [m.name, m.phone])).some((v) => String(v || '').toLowerCase().includes(q));
+  const shownPasses = (type) => { const q = $(PKIND[type].q).value.trim().toLowerCase(); return passRows(type).filter((p) => passMatch(p, q)); };
+  function renderPasses(type) {
+    const k = PKIND[type], el = $(k.list); if (!el) return;
+    const rows = shownPasses(type), all = passRows(type), vou = type === 'voucher';
+    const open = new Set([...el.querySelectorAll('.item.open')].map((i) => i.dataset.ref));
+    el.innerHTML = `<div class="lh"><span>S.No</span><span>${vou ? 'Department' : 'Name'}</span><span>${vou ? 'HOD' : 'Team'}</span><span>Number</span>${vou ? '<span>People</span>' : ''}<span>Entry</span><span>WhatsApp</span><span></span></div>` +
+      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(vou ? p.group : p.name)}</span><span class="c-grp">${esc(vou ? p.name : p.group)}</span><span class="c-num">${esc(p.phone)}</span>${vou ? `<span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span>` : ''}<span class="c-en">${passEntry(p)}</span><span class="c-log">${passSent(p)}</span><span class="c-chev">${CHEV}</span></div>` +
+        `<div class="detail"${open.has(p.reference) ? '' : ' hidden'}><dl class="grid">${passDetail(p)}</dl></div></div>`).join('')
+        : `<div class="empty">${all.length ? 'No bookings match your search.' : vou ? 'No voucher bookings yet.' : 'No volunteer bookings yet.'}</div>`);
+    const ppl = all.reduce((s, p) => s + p.seats, 0), inside = all.reduce((s, p) => s + passEntered(p), 0);
+    $(vou ? 'sumVou' : 'sumVol').innerHTML = all.length ? (vou ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered` : `<b>${all.length}</b> volunteer${all.length === 1 ? '' : 's'} · ${inside} entered`) : '';
+    const badge = document.querySelector(`.tab[data-tab=${k.tab}] .n`); if (badge) badge.textContent = all.length;
+  }
+  const renderAllPasses = () => ['voucher', 'volunteer'].forEach(renderPasses);
+  function keepPass(p) {
+    const list = PASS[p.type], i = list.findIndex((x) => x.reference === p.reference);
+    if (i < 0) list.unshift(p); else list[i] = p;
+    renderPasses(p.type);
+  }
+  async function loadPasses() {
+    if (!CAN_VOUCHER && !CAN_VOLUNTEER) return;
+    const r = await api('/api/newyear2027-passes').catch(() => null);
+    if (!r || !r.ok) {
+      if (PASS) return;
+      const msg = '<div class="info">' + esc((r && r.data.error) || 'Could not load these bookings.') + '</div>';
+      ['mbVou', 'mbVol', 'tVou', 'tVol'].forEach((id) => { if ($(id)) $(id).innerHTML = msg; });
+      return;
+    }
+    const changed = !PASS || JSON.stringify(r.data) !== JSON.stringify(PASS);
+    const first = !PASS;
+    PASS = r.data;
+    if (first) passForms();
+    if (changed) { renderAllPasses(); fillDepartments(); }
+  }
+  const fillDepartments = () => { const d = $('depts'); if (d) d.innerHTML = [...new Set(passRows('voucher').map((p) => p.group))].map((g) => `<option value="${esc(g)}">`).join(''); };
+
+  // Sends a department's QR code a few people at a time, showing how far it has got.
+  async function sendGroup(ref, resend, say) {
+    let from = 0, sent = 0, failed = 0;
+    while (from !== null) {
+      const p = findPass(ref);
+      say(`Sending on WhatsApp… ${Math.min(from, p.members.length)} of ${p.members.length}`, '');
+      const r = await api('/api/newyear2027-passes', { action: 'send', ref, from, resend }).catch(() => null);
+      if (!r || !r.ok) { say((r && r.data.error) || 'Network error. Some messages may not have gone.', 'bad'); return; }
+      sent += r.data.sent; failed += r.data.failed; from = r.data.next; keepPass(r.data.pass);
+    }
+    say(failed ? `${sent} sent, ${failed} failed. Open the booking to send again.` : `Sent to ${sent} ${sent === 1 ? 'person' : 'people'} ✓`, failed ? 'bad' : 'ok');
+  }
+  const noteOn = (ref) => (text, cls) => {
+    PNOTE[ref] = { text, cls };
+    document.querySelectorAll(`.item[data-ref="${ref}"] .sendmsg, [data-pnote="${ref}"]`).forEach((e) => { e.textContent = text; e.className = 'sendmsg ' + cls; });
+  };
+  document.addEventListener('click', (e) => {
+    const all = e.target.closest('button[data-pall]');
+    if (all) { busy(all, () => sendGroup(all.dataset.pall, false, noteOn(all.dataset.pall))); return; }
+    const one = e.target.closest('button[data-psend]');
+    if (!one) return;
+    const ref = one.dataset.psend, say = noteOn(ref);
+    busy(one, async () => {
+      say('Sending…', '');
+      const r = await api('/api/newyear2027-passes', { action: 'send', ref, index: Number(one.dataset.i) }).catch(() => null);
+      if (!r || !r.ok) { say((r && r.data.error) || 'Network error. Please try again.', 'bad'); return; }
+      say(r.data.sent ? 'Sent on WhatsApp ✓' : 'WhatsApp did not accept the message.', r.data.sent ? 'ok' : 'bad');
+      keepPass(r.data.pass);
+    });
+  });
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest('a[data-phand]'); if (!a) return;
+    const r = await api('/api/newyear2027-passes', { action: 'hand', ref: a.dataset.phand, index: Number(a.dataset.i) }).catch(() => null);
+    if (r && r.ok) keepPass(r.data.pass);
+  });
+
+  // The Manual Booking tab offers each kind of booking the person has access to.
+  function bookShell() {
+    const kinds = [CAN_MANUAL && ['mbInd', 'Individual'], CAN_VOUCHER && ['mbVou', 'Voucher'], CAN_VOLUNTEER && ['mbVol', 'Volunteer']].filter(Boolean);
+    if (!kinds.length) { $('manual').innerHTML = ''; return; }
+    if (!kinds.some(([id]) => id === BOOK_KIND)) BOOK_KIND = kinds[0][0];
+    $('manual').innerHTML = `<h2 class="section-title" style="margin-top:4px">Manual Booking</h2>` +
+      (kinds.length > 1 ? `<div class="seg bk" style="grid-template-columns:repeat(${kinds.length},1fr)" role="tablist">${kinds.map(([id, n]) => `<button type="button" data-book="${id}" class="${id === BOOK_KIND ? 'on' : ''}">${n} Booking</button>`).join('')}</div>` : '') +
+      kinds.map(([id]) => `<div id="${id}"${id === BOOK_KIND ? '' : ' hidden'}><div class="skel"><i></i><i></i></div></div>`).join('');
+    $('manual').querySelectorAll('[data-book]').forEach((b) => b.addEventListener('click', () => {
+      BOOK_KIND = b.dataset.book;
+      $('manual').querySelectorAll('[data-book]').forEach((x) => x.classList.toggle('on', x === b));
+      kinds.forEach(([id]) => { $(id).hidden = id !== BOOK_KIND; });
+    }));
+  }
+  const okBox = (html) => `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div>${html}</div></div>`;
+  const phoneOk = (v) => /^[6-9]\d{9}$/.test(v);
+  const digits = (v) => String(v).replace(/\D/g, '').slice(-10);
+  // Saves a booking; asks first when the same department or volunteer is already there.
+  async function savePass(body, err) {
+    let r = await api('/api/newyear2027-passes', body).catch(() => null);
+    if (r && r.status === 409 && r.data.duplicate) {
+      if (!window.confirm(`${r.data.error}\n\nSave one more anyway?`)) { err.textContent = r.data.error; return null; }
+      r = await api('/api/newyear2027-passes', { ...body, again: true }).catch(() => null);
+    }
+    if (!r) { err.textContent = 'Network error. Please check the list before saving again.'; return null; }
+    if (!r.ok) { err.textContent = r.data.error || 'Could not save the booking.'; return null; }
+    return r.data;
+  }
+  const savedBox = (p, extra) => okBox(`<b>Booking saved</b><br>${p.type === 'voucher' ? `${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'person' : 'people'} · one QR code` : `${esc(p.name)} · ${esc(p.group)}`}<br>Reference <b>${esc(p.reference)}</b><br><span class="sendmsg" role="status" data-pnote="${esc(p.reference)}">${extra}</span>${PASS.whatsappOn ? '' : memberList(p)}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
+
+  function passForms() { if (CAN_VOUCHER && PASS.voucher) voucherForm(); if (CAN_VOLUNTEER && PASS.volunteer) volunteerForm(); }
+  function voucherForm() {
+    const max = PASS.maxMembers;
+    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department, sent to every person in it. No payment.</p>
+      <form class="panel mform" id="vForm" autocomplete="off" novalidate>
+        <div class="two"><div class="field"><label for="vHod">Name of the HOD</label><input type="text" id="vHod" maxlength="80"></div>
+        <div class="field"><label for="vDept">Department</label><input type="text" id="vDept" maxlength="60" list="depts"><datalist id="depts"></datalist></div></div>
+        <div class="field"><label for="vCount">How many people <em>(including the HOD)</em></label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
+        <div class="field"><label>Name and mobile number of each person</label><div id="vPeople"></div></div>
+        <button type="submit" class="btn" id="vSave">Save voucher booking</button>
+        <p class="error" id="vErr" role="alert" style="margin:0"></p><div id="vDone"></div>
+      </form>`;
+    const box = $('vPeople');
+    const row = (i) => `<div class="vrow"><span>${i + 1}</span><input type="text" class="vn" maxlength="80" placeholder="${i ? 'Name' : 'HOD (name from above)'}" aria-label="Name of person ${i + 1}"${i ? '' : ' readonly tabindex="-1"'}><input type="tel" class="vp" inputmode="numeric" maxlength="14" placeholder="Mobile number" aria-label="Mobile number of person ${i + 1}"></div>`;
+    // Rows are added or removed one at a time, so nothing already typed is lost.
+    const setCount = (n) => {
+      n = Math.min(max, Math.max(1, Math.floor(n) || 1));
+      while (box.children.length < n) box.insertAdjacentHTML('beforeend', row(box.children.length));
+      while (box.children.length > n) box.lastElementChild.remove();
+      $('vCount').value = n; $('vMinus').disabled = n <= 1; $('vPlus').disabled = n >= max;
+      box.querySelector('.vn').value = $('vHod').value;
+    };
+    setCount(1); fillDepartments();
+    $('vMinus').addEventListener('click', () => setCount(box.children.length - 1));
+    $('vPlus').addEventListener('click', () => setCount(box.children.length + 1));
+    // While a number is being typed ("1", then "12") rows are only added; they are removed once typing is finished.
+    $('vCount').addEventListener('input', () => { if (Number($('vCount').value) > box.children.length) setCount(Number($('vCount').value)); });
+    $('vCount').addEventListener('change', () => setCount(Number($('vCount').value)));
+    $('vCount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setCount(Number($('vCount').value)); } });
+    $('vHod').addEventListener('input', () => { box.querySelector('.vn').value = $('vHod').value; });
+    $('vForm').addEventListener('submit', (e) => {
+      e.preventDefault(); $('vErr').textContent = ''; $('vDone').innerHTML = '';
+      setCount(Number($('vCount').value));
+      const fail = (text, input) => { $('vErr').textContent = text; if (input) input.focus(); };
+      const name = $('vHod').value.trim(), department = $('vDept').value.trim();
+      if (name.length < 2) return fail('Please enter the name of the HOD.', $('vHod'));
+      if (department.length < 2) return fail('Please enter the department name.', $('vDept'));
+      const members = [];
+      for (const [i, r] of [...box.children].entries()) {
+        const n = r.querySelector('.vn'), ph = r.querySelector('.vp');
+        if (i && n.value.trim().length < 2) return fail(`Please enter the name of person ${i + 1}.`, n);
+        if (!phoneOk(digits(ph.value))) return fail(`Please enter a valid 10-digit mobile number for person ${i + 1}.`, ph);
+        members.push({ name: i ? n.value.trim() : name, phone: digits(ph.value) });
+      }
+      busy($('vSave'), async () => {
+        const data = await savePass({ action: 'create', type: 'voucher', name, department, members }, $('vErr'));
+        if (!data) return;
+        const p = data.pass;
+        keepPass(p); fillDepartments();
+        $('vDone').innerHTML = savedBox(p, data.whatsapp === 'off' ? 'WhatsApp is not connected here. Send it to each person below.' : 'Sending on WhatsApp…');
+        $('vHod').value = ''; $('vDept').value = ''; box.innerHTML = ''; setCount(1);
+        if (data.whatsapp === 'pending') await sendGroup(p.reference, false, noteOn(p.reference));
+      });
+    });
+  }
+  function volunteerForm() {
+    $('mbVol').innerHTML = `<p class="section-sub">For a volunteer. Each person gets their own QR code. No payment.</p>
+      <form class="panel mform" id="tForm" autocomplete="off" novalidate>
+        <div class="two"><div class="field"><label for="tName">Name</label><input type="text" id="tName" maxlength="80"></div>
+        <div class="field"><label for="tPhone">Mobile number</label><input type="tel" id="tPhone" inputmode="numeric" maxlength="14" placeholder="10-digit number"></div></div>
+        <div class="two"><div class="field"><label for="tEmail">Email <em>(optional)</em></label><input type="email" id="tEmail" inputmode="email" autocapitalize="off" maxlength="120"></div>
+        <div class="field"><label for="tTeam">Team</label><select id="tTeam"><option value="">Choose the team</option>${PASS.teams.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div></div>
+        <button type="submit" class="btn" id="tSave">Save volunteer booking</button>
+        <p class="error" id="tErr" role="alert" style="margin:0"></p><div id="tDone"></div>
+      </form>`;
+    $('tForm').addEventListener('submit', (e) => {
+      e.preventDefault(); $('tErr').textContent = ''; $('tDone').innerHTML = '';
+      const fail = (text, input) => { $('tErr').textContent = text; input.focus(); };
+      const name = $('tName').value.trim(), phone = digits($('tPhone').value), team = $('tTeam').value;
+      if (name.length < 2) return fail('Please enter the volunteer’s name.', $('tName'));
+      if (!phoneOk(phone)) return fail('Please enter a valid 10-digit mobile number.', $('tPhone'));
+      if (!team) return fail('Please choose the team.', $('tTeam'));
+      busy($('tSave'), async () => {
+        const data = await savePass({ action: 'create', type: 'volunteer', name, phone, email: $('tEmail').value.trim(), team }, $('tErr'));
+        if (!data) return;
+        keepPass(data.pass);
+        $('tDone').innerHTML = savedBox(data.pass, data.whatsapp === 'sent' ? 'Ticket sent on WhatsApp ✓' : data.whatsapp === 'failed' ? 'WhatsApp message did not go. Open Volunteer Bookings to send again.' : 'WhatsApp is not connected here. Send it below.');
+        $('tName').value = ''; $('tPhone').value = ''; $('tEmail').value = ''; // the team stays: volunteers are often added team by team
+      });
+    });
+  }
+  function passSections() {
+    const head = (type, title, sub, qid, label) => `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">${title}</h2><p class="section-sub">${sub}</p></div><button type="button" class="dl" id="dl${qid}" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>` +
+      `<div class="search">${SEARCH}<input type="search" id="q${qid}" placeholder="${label}" aria-label="${label}"></div><p class="entsum" id="sum${qid}"></p><div class="list ${qid.toLowerCase()}" id="t${qid}"><div class="empty">Loading…</div></div>`;
+    $('vouchers').innerHTML = head('voucher', 'Voucher Bookings', 'Department passes. One QR code for each department.', 'Vou', 'Search department, name, number');
+    $('volunteers').innerHTML = head('volunteer', 'Volunteer Bookings', 'Volunteers and the team each one is in.', 'Vol', 'Search name, team, number');
+    Object.keys(PKIND).forEach((type) => {
+      const id = PKIND[type].q.slice(1);
+      $('q' + id).addEventListener('input', () => renderPasses(type));
+      $('dl' + id).addEventListener('click', () => exportPasses(type));
+    });
+  }
+  // One line for each person, so a department can be read as a list.
+  function exportPasses(type) {
+    const head = ['S.No', type === 'voucher' ? 'Department' : 'Team', 'Name', 'Number', 'Email', 'Reference', 'People on the QR', 'Entered', 'WhatsApp sent (IST)', 'Added by', 'Added on (IST)'];
+    let n = 0;
+    const lines = [head].concat(shownPasses(type).flatMap((p) => p.members.map((m) => [++n, p.group, m.name, m.phone, p.email || '', p.reference, p.seats, passEntered(p), m.sentAt ? fmt(m.sentAt) : '', p.booked_by || '', fmt(p.created_at)])));
+    saveCsv(type + '-bookings', lines.map((r) => r.map(cell).join(',')));
   }
 
   /* ---------- accounts: cash from manual bookings ---------- */
@@ -1225,17 +1499,18 @@
     const { r } = await gate('/api/newyear2027-checkin?ref=' + encodeURIComponent(ref));
     showScan(!r ? { state: 'offline', reference: ref } : r.ok ? r.data : { state: r.data.state || 'invalid', error: r.data.error || 'Could not check this ticket.', ...r.data });
   }
+  const shortNames = (v) => { const n = String(v || '').split('; '); return n.length > 6 ? `${n.slice(0, 6).join('; ')} and ${n.length - 6} more` : n.join('; '); };
   function showScan(d) {
     closeBandShow(); stopCamera(); SC.paused = true; SC.busy = true;
     const ppl = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
-    const info = (d.name ? `<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(d.participants || '')}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
+    const info = (d.name ? `<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(shortNames(d.participants))}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
     const again = '<button type="button" class="btn alt" data-sc="next">Start scanning</button>';
     let h;
     const last = d.used_at ? `${fmt(d.used_at)}${d.used_by ? ' by ' + esc(d.used_by) : ''}` : '';
     if (d.state === 'valid' || d.state === 'partial') {
       const left = d.remaining, part = d.state === 'partial';
       const admit = (label, extra) => `<button type="button" class="btn go" data-sc="admit" data-ref="${esc(d.reference)}" data-seen="${d.entered}"${extra}>${label}</button>`;
-      h = `<div class="sres ok">${d.error ? `<div class="meta"><b>${esc(d.error)}</b></div>` : ''}<div class="big">${part ? 'Still to enter' : 'Valid ticket'}</div><div class="ppl">${ppl(left)}</div><div class="bandhint ${bandOf(d.ticket)}"><i></i>${bandOf(d.ticket) === 'yellow' ? 'Yellow' : 'White'} band</div>` +
+      h = `<div class="sres ok">${d.error ? `<div class="meta"><b>${esc(d.error)}</b></div>` : ''}<div class="big">${part ? 'Still to enter' : 'Valid ticket'}</div><div class="ppl">${ppl(left)}</div><div class="bandhint ${bandOf(d.ticket)}"><i></i>${bandOf(d.ticket).replace(/^./, (c) => c.toUpperCase())} band</div>` +
         (part ? `<div class="meta"><b>${d.entered} of ${d.seats} already inside</b><br>${last}</div>` : '') + info +
         (left === 1 ? admit('Approve entry', ` data-count="1"`)
           : admit(`Approve all (${left})`, ` data-count="${left}"`) +
@@ -1285,10 +1560,12 @@
     if (CAN_SCAN && USER.role === 'super') t.push(['scan', 'Scan Tickets']);
     if (CONV) t.push(['conv', 'Online Payments', CONV.length]);
     if (CAN_MANUAL) t.push(['manpay', 'Manual Payments', USER.role === 'super' && MANROWS ? MANROWS.length : undefined]);
+    if (CAN_VOUCHER) t.push(['vouchers', 'Voucher Bookings', passRows('voucher').length]);
+    if (CAN_VOLUNTEER) t.push(['volunteers', 'Volunteer Bookings', passRows('volunteer').length]);
     if (FREE) t.push(['free', 'Donor Passes', FREE.length]);
     if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
-    if (CONV || FREE) t.push(['gate', 'Entered Gate', GATE.length]);
-    if (CAN_MANUAL) t.push(['manual', 'Manual Booking']);
+    if (CONV || FREE || CAN_VOUCHER || CAN_VOLUNTEER) t.push(['gate', 'Entered Gate', GATE.length]);
+    if (CAN_MANUAL || CAN_VOUCHER || CAN_VOLUNTEER) t.push(['manual', 'Manual Booking']);
     if (CAN_MANUAL) t.push(['accounts', 'Cash Handover']);
     if (USER.role === 'super') t.push(['staff', 'Staff', 0]);
     document.querySelector('.tabs').innerHTML = t.map(([k, label, n]) => `<button type="button" class="tab" data-tab="${k}">${label}${n === undefined ? '' : ` <span class="n">${n}</span>`}</button>`).join('');
@@ -1300,11 +1577,12 @@
     history.replaceState(null, '', '#' + tab); // keep the same section open after a refresh
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     document.querySelector('.tab.on').scrollIntoView({ block: 'nearest', inline: 'nearest' }); // on a phone the chosen tab can be off screen
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'accounts', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
+    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'vouchers', 'volunteers', 'accounts', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
     if (tab !== 'scan') { stopCamera(); closeBandShow(); }
     $('hdScan').hidden = !CAN_SCAN || tab === 'scan';
-    $('hdManual').hidden = !CAN_MANUAL || tab === 'manual';
+    $('hdManual').hidden = !(CAN_MANUAL || CAN_VOUCHER || CAN_VOLUNTEER) || tab === 'manual';
     if (tab === 'manual' || tab === 'manpay') loadManual();
+    if (tab === 'manual' || tab === 'vouchers' || tab === 'volunteers') loadPasses();
     if (tab === 'accounts') loadAccounts();
     if (tab === 'scan') loadScan();
     if (tab === 'staff') loadStaff();
@@ -1335,7 +1613,7 @@
     if (!r.ok) { $('boot').innerHTML = '<span>' + esc(r.data.error || 'Could not load.') + '</span>'; return; }
     const d = r.data;
     HASDB = d.hasDb !== false; USER = d.user; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
-    CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
+    CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_VOUCHER = (USER.perms || []).includes('voucher_bookings'); CAN_VOLUNTEER = (USER.perms || []).includes('volunteer_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
     WA_ON = Boolean(d.whatsappOn);
     FU_ON = Boolean(d.followupOn);
     HASDASH = USER.role === 'super' || CONV || FREE || LEADS || COLLECTED !== undefined;
@@ -1343,10 +1621,11 @@
     if (!HASDASH && TAB === 'dash') TAB = 'manual';
     $('syncNote').hidden = !d.syncSkipped; $('syncNote').textContent = d.syncSkipped || '';
     $('whoName').textContent = USER.name; $('who').hidden = false;
-    GATE = admitted([].concat(CONV_ALL || [], FREE || []));
-    buildSections(); buildTabs(); renderDash(); renderGate();
+    GATE = admitted([].concat(CONV_ALL || [], FREE || [], d.passEntries || []));
+    PASS = null; buildSections(); bookShell(); passSections(); buildTabs(); renderDash(); renderGate();
     if (CONV) renderConv(); if (FREE) renderFree(); if (LEADS) renderLeads();
     $('boot').hidden = true; $('tabsBar').hidden = false; show(TAB);
+    loadPasses(); // for the counts on the two tabs
   }
 
   (async function boot() {

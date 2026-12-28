@@ -4,8 +4,9 @@
 const { neon } = require('@neondatabase/serverless');
 const { sendTicket, retryFailed, enabled: whatsappEnabled, followupEnabled } = require('../lib/ny27-whatsapp');
 const Log = require('../lib/ny27-log');
-// Vercel's free plan allows 12 functions per project, so these five share this one (see the rewrites in vercel.json).
-const SUB = { checkin: require('../lib/ny27-checkin'), ticket: require('../lib/ny27-ticket'), send: require('../lib/ny27-send'), sync: require('../lib/ny27-sync'), accounts: require('../lib/ny27-accounts') };
+const Passes = require('../lib/ny27-passes');
+// Vercel's free plan allows 12 functions per project, so these six share this one (see the rewrites in vercel.json).
+const SUB = { checkin: require('../lib/ny27-checkin'), ticket: require('../lib/ny27-ticket'), send: require('../lib/ny27-send'), sync: require('../lib/ny27-sync'), accounts: require('../lib/ny27-accounts'), passes: Passes };
 const A = require('../lib/ny27-auth');
 const visits = require('./newyear2027-visit');
 
@@ -100,8 +101,11 @@ module.exports = async function handler(req, res) {
 
     const withLogs = async (list) => { const map = await Log.byReference(sql); return list.map((r) => ({ ...r, logs: Log.forRow(r, map) })); };
 
+    // Voucher and volunteer passes live in their own table; only the admitted ones are needed here, for Entered Gate.
+    const passEntries = await Passes.gateRows(sql, user.perms);
+
     // light=1: the booking tables asking every few seconds who has entered. Only reads the database.
-    if (req.query && req.query.light !== undefined) return res.status(200).json(shape(await withLogs(rows), user.perms));
+    if (req.query && req.query.light !== undefined) return res.status(200).json({ ...shape(await withLogs(rows), user.perms), passEntries });
 
     let note, updated = 0;
     if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
@@ -122,7 +126,7 @@ module.exports = async function handler(req, res) {
     const out = shape(await withLogs(rows), user.perms);
     // Total views = different people who opened the booking pages (one person = 1, however often they return).
     if (user.perms.includes('conversions')) out.views = await visits.stats();
-    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), ...out });
+    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), passEntries, ...out });
   } catch (err) {
     console.error('ny27-console error:', err.message);
     return res.status(500).json({ error: 'Could not load records.' });

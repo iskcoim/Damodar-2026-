@@ -256,6 +256,7 @@ app.get('/api/newyear2027-ticket', require('./lib/ny27-ticket'));
 app.post('/api/newyear2027-send', require('./lib/ny27-send'));
 app.all('/api/newyear2027-sync', require('./lib/ny27-sync'));
 app.all('/api/newyear2027-accounts', require('./lib/ny27-accounts'));
+app.all('/api/newyear2027-passes', require('./lib/ny27-passes'));
 app.get('/newyear2027/ticket', (req, res) => { res.sendFile(path.join(__dirname, 'newyear2027-ticket.html')); });
 app.post('/api/newyear2027-visit', express.text({ type: 'text/plain' }), require('./api/newyear2027-visit'));
 app.all('/api/newyear2027-auth', require('./api/newyear2027-auth'));

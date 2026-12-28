@@ -75,6 +75,7 @@
         '<p class="hint">' + (used ? 'This ticket was already scanned at the gate.' : t.entered ? 'Show this QR code at the gate for the ' + (t.seats - t.entered) + ' still to enter.' : t.seats > 1 ? 'Show this QR code at the gate. Anyone arriving later can use the same code.' : 'Show this QR code at the gate.') + '</p>' +
         '<div class="name">' + esc(t.name) + '</div>' +
         '<div class="facts"><div class="fact"><span>Ticket</span><b>' + esc(t.ticket) + '</b></div><div class="fact"><span>Admits</span><b>' + esc(people) + '</b></div>' +
+        (t.group ? '<div class="fact wide"><span>' + esc(t.groupLabel) + '</span><b>' + esc(t.group) + '</b></div>' : '') +
         '<div class="fact wide"><span>Reference</span><b class="ref">' + esc(t.reference) + '</b></div></div>' +
         '<div class="btns"><a class="btn primary" href="' + q + '&download=1" download>Save QR image</a><button class="btn" type="button" onclick="window.print()">Print ticket</button></div></div></div>';
     }).catch(function () { fail('Could not load your ticket. Please check your internet and try again.'); });
