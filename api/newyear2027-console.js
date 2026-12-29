@@ -101,7 +101,7 @@ module.exports = async function handler(req, res) {
 
     const withLogs = async (list) => { const map = await Log.byReference(sql); return list.map((r) => ({ ...r, logs: Log.forRow(r, map) })); };
 
-    // Voucher and volunteer passes live in their own table; only the admitted ones are needed here, for Entered Gate.
+    // Voucher passes live in their own table; only the admitted ones are needed here, for Entered Gate.
     const passEntries = await Passes.gateRows(sql, user.perms);
 
     // light=1: the booking tables asking every few seconds who has entered. Only reads the database.
