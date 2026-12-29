@@ -41,6 +41,7 @@ const ensureTable = () => ready || (ready = (async () => {
   await sql.query(`alter table ${TABLE} add column if not exists utm_source text, add column if not exists utm_medium text,
      add column if not exists utm_campaign text, add column if not exists utm_term text, add column if not exists utm_content text`);
   await sql.query(`alter table ${TABLE} add column if not exists page_source text`);
+  await sql.query(`alter table ${TABLE} add column if not exists entitled integer`);
 })().catch((err) => { ready = null; throw err; }));
 
 /**
@@ -64,15 +65,17 @@ async function callDonorApi(mobile) {
   const r = await fetch(`${url}${url.includes('?') ? '&' : '?'}mobile=${encodeURIComponent(mobile)}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`eligibility API ${r.status}`);
   const d = await r.json();
-  const out = (d.outputs || []).find((o) => String(o.name).toLowerCase() === 'count') || (d.outputs || [])[0];
+  // Stick to the service's own answer: the output named count (or g3, its current name). If it ever returns something else, trust nothing.
+  const outs = d.outputs || [];
+  const out = outs.find((o) => /^(count|g3)$/i.test(String(o.name))) || (outs.length === 1 ? outs[0] : null);
   const n = Math.floor(Number(out && out.value));
   if (!Number.isFinite(n) || n < 0) throw new Error('eligibility API returned no count');
   return Math.min(MAX_DONOR_SEATS, n);
 }
-async function donorSeatsFromApi(mobile) {
+async function donorSeatsFromApi(mobile, fresh) {
   if (!process.env.DONOR_API_URL || !process.env.DONOR_API_TOKEN) return undefined;
   const hit = apiCache.get(mobile);
-  if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.n;
+  if (!fresh && hit && Date.now() - hit.at < 60 * 1000) return hit.n;
   if (apiTrusted.ok === null || Date.now() - apiTrusted.at > 10 * 60 * 1000) {
     const control = await callDonorApi('0000000000');
     apiTrusted = { ok: control === 0, at: Date.now() };
@@ -83,9 +86,9 @@ async function donorSeatsFromApi(mobile) {
   apiCache.set(mobile, { n, at: Date.now() });
   return n;
 }
-async function donorSeats(mobile) {
+async function donorSeats(mobile, fresh) {
   try {
-    const fromApi = await donorSeatsFromApi(mobile);
+    const fromApi = await donorSeatsFromApi(mobile, fresh);
     if (fromApi !== undefined && fromApi > 0) return fromApi;
   } catch (err) { console.error('NY27 eligibility API failed:', err.message); }
   if (!sql) return TEST_DONOR_SEATS[mobile] || null;
@@ -108,10 +111,10 @@ async function insert(row) {
   await ensureTable();
   await sql.query(
     `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, seats, participants, reference, status,
-       utm_source, utm_medium, utm_campaign, utm_term, utm_content, page_source)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+       utm_source, utm_medium, utm_campaign, utm_term, utm_content, page_source, entitled)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
     [row.festival, row.ticket, row.scheme_id, row.name, row.phone, row.email, row.amount, row.seats, row.participants, row.reference, row.status,
-     row.utm_source || null, row.utm_medium || null, row.utm_campaign || null, row.utm_term || null, row.utm_content || null, row.page_source || null],
+     row.utm_source || null, row.utm_medium || null, row.utm_campaign || null, row.utm_term || null, row.utm_content || null, row.page_source || null, row.entitled == null ? null : row.entitled],
   );
 }
 
@@ -376,7 +379,7 @@ module.exports = async function handler(req, res) {
         return res.status(429).json({ error: 'Too many attempts from this number. Please try again in an hour.' });
       }
       let total, claimed;
-      try { total = await donorSeats(mobile); claimed = await claimedSeats(mobile); } catch (err) {
+      try { total = await donorSeats(mobile, true); claimed = await claimedSeats(mobile); } catch (err) {
         console.error('NY27 seat check failed:', err.message);
         return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });
       }
@@ -390,7 +393,7 @@ module.exports = async function handler(req, res) {
       for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) utm[k] = clean(utmIn[k], 150) || null;
       const names = (Array.isArray(body.participants) ? body.participants : []).slice(0, want).map((n) => clean(n, 80)).filter((n) => n && !hasLink(n));
       const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
-      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Reserved Seat', scheme_id: null, name, phone: mobile, email, amount: 0, seats: want, participants: names.length ? names.join('; ') : name, reference, status: 'free', page_source: 'donor', ...utm };
+      const row = { festival: FESTIVAL, ticket: 'Welcome 2027 — Reserved Seat', scheme_id: null, name, phone: mobile, email, amount: 0, seats: want, participants: names.length ? names.join('; ') : name, reference, status: 'free', page_source: 'donor', entitled: total, ...utm };
       try { await insert(row); } catch (err) {
         console.error(`NY27 ${reference} reserved seats could not be saved:`, err.message);
         return res.status(500).json({ error: 'Sorry, something went wrong. Please try again or WhatsApp us.' });

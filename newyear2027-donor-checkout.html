@@ -240,7 +240,7 @@
       const wl = document.querySelector('.welcome small');
       if (S.remaining <= 0) {
         wl.textContent = 'Your entitled seats';
-        $('resCount').textContent = 'All ' + S.reserved + ' booked ✓';
+        $('resCount').textContent = 'All ' + Math.max(S.claimed, S.reserved) + ' booked ✓';
         $('resNote').textContent = 'Your entitled seats are fully booked. You can add more seats below at ' + inr(PRICE) + ' each.';
       } else if (S.claimed > 0) {
         wl.textContent = S.claimed + ' of ' + S.reserved + ' entitled seats booked';
