@@ -345,7 +345,6 @@
       <div class="saved-email" id="savedEmail" hidden><span>✉️ <b id="savedEmailText"></b> <small>(from our records)</small></span><button type="button" class="linkb" id="changeEmail">Change</button></div>
       <div class="err" id="emailErr"></div>
     </label>
-    <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="form-err" id="regErr"></p>
     <p class="secure">Secure payment by Razorpay. Your seat is confirmed once payment succeeds.</p>
   </div>
@@ -477,7 +476,6 @@
   }
 
   async function pay() {
-    if ($('regHp').value) return;
     const mobile = $('regMobile').value.trim(), name = $('regName').value.trim(), email = $('regEmail').value.trim();
     ['mobileErr', 'nameErr', 'emailErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
     let ok = true;

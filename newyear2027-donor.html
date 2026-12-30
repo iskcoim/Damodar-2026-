@@ -1166,7 +1166,6 @@
         <div class="stepper" id="stepper"><button type="button" id="minus" aria-label="One fewer extra ticket">−</button><span id="qty">0</span><button type="button" id="plus" aria-label="One more extra ticket">+</button></div>
       </div>
       <p class="pay-sum" id="paySum"></p>
-      <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="form-err" id="regErr"></p>
       <button id="claimBtn" type="button">Confirm my seat</button>
       <p class="claim-note">Extra tickets are paid securely by Razorpay (UPI, card, net banking).</p>
@@ -1268,7 +1267,6 @@
   };
 
   async function submit() {
-    if ($('regHp').value) return;
     const mobile = $('regMobile').value.trim(), name = $('regName').value.trim(), email = $('regEmail').value.trim();
     ['mobileErr', 'nameErr', 'emailErr', 'regErr'].forEach((id) => { $(id).style.display = 'none'; });
     let ok = true;

@@ -165,7 +165,6 @@
     <section class="step" id="s4">
       <h1>Review &amp; <span>confirm</span></h1>
       <div class="rev" id="rev"></div>
-      <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="form-err" id="formErr"></p>
       <button class="btn" id="confirm" type="button">Confirm</button>
       <p class="note" id="payNote" style="display:none">Additional seats are paid securely by Razorpay (UPI, card, net banking).</p>
@@ -349,7 +348,6 @@
     });
   }
   $('confirm').addEventListener('click', async () => {
-    if ($('hp').value) return;
     const btn = $('confirm'); const label = btn.textContent; btn.disabled = true; btn.textContent = 'Please wait…'; hide('formErr');
     const name = $('name').value.trim();
     const guests = [...document.querySelectorAll('.gname')].map((i) => i.value.trim());

@@ -587,7 +587,6 @@
           </div>
           <div id="peopleList" class="people"></div>
 
-          <input type="text" id="regHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="total-box">
             <div>
               <div class="total-label">Total</div>
@@ -770,7 +769,6 @@
       }
 
       $('regSubmitBtn').addEventListener('click', async () => {
-        if ($('regHp').value) return;
         const mobile = $('regMobile').value.trim();
         const name = $('regName').value.trim();
         const email = $('regEmail').value.trim();
