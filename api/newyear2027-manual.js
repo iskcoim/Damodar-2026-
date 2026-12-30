@@ -6,11 +6,14 @@ const { sendTicket } = require('../lib/ny27-whatsapp');
 const { neon } = require('@neondatabase/serverless');
 const A = require('../lib/ny27-auth');
 const { TICKETS } = require('./newyear2027');
+const R = require('../lib/ny27-repeat');
 
 const TABLE = 'newyear2027_registrations';
 const FESTIVAL = 'Welcome 2027 with Krishna — New Year Celebration';
 const MODES = ['Cash', 'UPI'];
-const MANUAL_TICKETS = ['nyd', 'nyp', 'nyc']; // Standard, Special and Event Entry (₹199, event only)
+const MANUAL_TICKETS = ['nyd', 'nyp', 'nyc']; // Standard, Special and Event Entry (event only)
+const priceOf = (key) => (key === 'nyc' ? R.EVENT_PRICE : TICKETS[key].price);
+const ALREADY = 'This mobile number has already used its one repeat booking.';
 const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 const hasLink = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
 const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v);
@@ -32,12 +35,15 @@ async function ensure(sql) {
       add column if not exists utm_source text, add column if not exists utm_medium text, add column if not exists utm_campaign text,
       add column if not exists utm_term text, add column if not exists utm_content text, add column if not exists page_source text`);
     await sql.query(`alter table ${TABLE} add column if not exists payment_mode text, add column if not exists payment_note text,
-      add column if not exists booked_by text, add column if not exists booked_by_id text`);
+      add column if not exists booked_by text, add column if not exists booked_by_id text, add column if not exists repeat_of text,
+      add column if not exists repeat_phone text`);
+    // Filled only on repeat bookings, so two staff pressing at once still cannot give one number two repeats.
+    await sql.query(`create unique index if not exists ny27_one_repeat on ${TABLE} (repeat_phone)`);
   })().catch((e) => { ready = null; throw e; });
   await ready;
 }
 
-const OUT = ['reference', 'name', 'phone', 'email', 'ticket', 'seats', 'participants', 'amount', 'payment_mode', 'payment_note', 'booked_by', 'created_at', 'checked_in_at', 'checked_in_by', 'entered_count'];
+const OUT = ['reference', 'name', 'phone', 'email', 'ticket', 'seats', 'participants', 'amount', 'payment_mode', 'payment_note', 'booked_by', 'repeat_of', 'created_at', 'checked_in_at', 'checked_in_by', 'entered_count'];
 const out = (r) => { const o = {}; OUT.forEach((k) => { o[k] = r[k] ?? null; }); o.booked_by = A.staffName(r.booked_by_id, o.booked_by); return o; };
 
 module.exports = async function handler(req, res) {
@@ -50,23 +56,41 @@ module.exports = async function handler(req, res) {
     const mine = (r) => user.role === 'super' || String(r.booked_by_id) === String(user.id);
 
     if (req.method === 'GET') {
-      let rows = [];
+      let rows = [], used = new Set();
       if (sql) {
         await ensure(sql);
+        // Every repeat booking, whoever made it: a number gets only one.
+        used = R.usedBy(await sql.query(`select phone, repeat_of from ${TABLE} where repeat_of is not null`));
         rows = user.role === 'super'
           ? await sql.query(`select * from ${TABLE} where page_source = 'manual' order by id desc limit 500`)
           : await sql.query(`select * from ${TABLE} where page_source = 'manual' and booked_by_id = $1 order by id desc limit 500`, [String(user.id)]);
       } else rows = memory.filter(mine);
       return res.status(200).json({
-        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key)).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only' : t.title.replace(/^Welcome 2027 — /, ''), price: t.price })),
+        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key)).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only' : t.title.replace(/^Welcome 2027 — /, ''), price: priceOf(key) })),
+        repeatPrice: R.REPEAT_PRICE,
         modes: MODES,
-        bookings: rows.map(out),
+        bookings: rows.map((r) => ({ ...out(r), repeat_ok: R.mayRepeat(r, used) })),
         scope: user.role === 'super' ? 'all' : 'mine',
       });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
     const b = req.body && typeof req.body === 'object' ? req.body : {};
+
+    // Repeat booking: the name and number come from the earlier Event Only booking, never from the screen.
+    let repeat = null;
+    if (b.repeatOf !== undefined) {
+      if (sql) {
+        await ensure(sql);
+        [repeat] = await sql.query(
+          `select reference, name, phone, email, status, scheme_id, amount, seats, repeat_of from ${TABLE} where reference = $1`,
+          [clean(b.repeatOf, 40)]);
+      }
+      if (!repeat || !R.atOldPrice(repeat)) return res.status(400).json({ error: 'Repeat booking is only for an Event Only ticket booked at ₹199.' });
+      const had = await sql.query(`select reference from ${TABLE} where repeat_phone = $1 limit 1`, [R.digits(repeat.phone)]);
+      if (had.length) return res.status(409).json({ error: `${ALREADY} (${had[0].reference})` });
+      b.ticket = 'nyc'; b.name = repeat.name; b.phone = repeat.phone; b.email = repeat.email || '';
+    }
 
     const ticket = MANUAL_TICKETS.includes(b.ticket) ? TICKETS[b.ticket] : null;
     if (!ticket) return res.status(400).json({ error: 'Please choose a ticket.' });
@@ -86,7 +110,7 @@ module.exports = async function handler(req, res) {
     if (hasLink(note)) return res.status(400).json({ error: 'The payment note cannot contain a link.' });
     const names = (Array.isArray(b.participants) ? b.participants : []).slice(0, seats).map((n) => clean(n, 80)).filter((n) => n && !hasLink(n));
     const participants = names.length ? names.join('; ') : name;
-    const price = ticket.price * seats;
+    const price = (repeat ? R.REPEAT_PRICE : priceOf(b.ticket)) * seats;
     // What the staff member says they collected: the price or more, never less. It is what they must hand over, so it is what is saved.
     // (A page opened before this was added sends nothing.)
     const amount = b.collected === undefined ? price : Number(b.collected);
@@ -99,7 +123,7 @@ module.exports = async function handler(req, res) {
     const row = {
       festival: FESTIVAL, ticket: ticket.title, scheme_id: ticket.scheme_id, name, phone, email: email || null, amount, seats, participants,
       reference, status: 'paid', receipt_id: `MANUAL-${reference.slice(3)}`, page_source: 'manual', payment_mode: mode, payment_note: note || null,
-      booked_by: user.name, booked_by_id: String(user.id), created_at: new Date().toISOString(),
+      booked_by: user.name, booked_by_id: String(user.id), repeat_of: repeat ? repeat.reference : null, created_at: new Date().toISOString(),
     };
 
     if (sql) {
@@ -111,9 +135,9 @@ module.exports = async function handler(req, res) {
       if (dup.length) return res.status(409).json({ error: `This looks like a double tap: ${dup[0].reference} was just saved for the same number. Check the list below.` });
       await sql.query(
         `insert into ${TABLE} (festival, ticket, scheme_id, name, phone, email, amount, seats, participants, reference, status, receipt_id,
-           paid_at, page_source, payment_mode, payment_note, booked_by, booked_by_id)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'paid',$11, now(),'manual',$12,$13,$14,$15)`,
-        [row.festival, row.ticket, row.scheme_id, name, phone, row.email, amount, seats, participants, reference, row.receipt_id, mode, row.payment_note, user.name, row.booked_by_id]);
+           paid_at, page_source, payment_mode, payment_note, booked_by, booked_by_id, repeat_of, repeat_phone)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'paid',$11, now(),'manual',$12,$13,$14,$15,$16,$17)`,
+        [row.festival, row.ticket, row.scheme_id, name, phone, row.email, amount, seats, participants, reference, row.receipt_id, mode, row.payment_note, user.name, row.booked_by_id, row.repeat_of, repeat ? phone : null]);
     } else {
       if (memory.some((m) => m.booked_by_id === row.booked_by_id && m.phone === phone && m.ticket === row.ticket && m.seats === seats && Date.now() - new Date(m.created_at) < 120000)) {
         return res.status(409).json({ error: 'This looks like a double tap. Check the list below.' });
@@ -124,6 +148,7 @@ module.exports = async function handler(req, res) {
     const whatsapp = await sendTicket(reference, req);
     return res.status(200).json({ ok: true, booking: out(row), whatsapp });
   } catch (err) {
+    if (/ny27_one_repeat|repeat_phone/i.test(err.message) && /duplicate|unique/i.test(err.message)) return res.status(409).json({ error: ALREADY });
     console.error('ny27-manual error:', err.message);
     return res.status(500).json({ error: 'Could not save the booking. Please try again.' });
   }

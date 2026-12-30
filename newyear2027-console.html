@@ -245,12 +245,11 @@
     .seg.bk { max-width: 560px; background: #ECE8E0; }
     .seg.bk button { padding: 0 6px; }
     #vPeople { display: grid; gap: 8px; }
-    .vrow { display: grid; grid-template-columns: 26px minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+    .vrow { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: center; }
     .vrow > span { font-size: .84rem; font-weight: 600; color: var(--gold); }
-    @media (max-width: 520px) { .vrow { grid-template-columns: 22px minmax(0, 1fr); } .vrow .vp { grid-column: 2; } .vrow + .vrow { padding-top: 8px; border-top: 1px solid var(--line); } }
 
     /* Voucher list */
-    .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .5fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .9fr) 22px; column-gap: 8px; }
+    .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, .6fr) minmax(0, 1fr) 22px; column-gap: 8px; }
     .c-grp { font-size: .86rem; color: #57516A; overflow-wrap: anywhere; }
     .vdue { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; margin-bottom: 10px; border-radius: 14px; background: var(--gold-soft); color: #6B4A0A; font-size: .84rem; }
     .vdue b { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; font-variant-numeric: lining-nums; } .vdue small { width: 100%; font-size: .76rem; opacity: .8; }
@@ -258,6 +257,8 @@
     .vpay input[type="text"] { width: 100%; margin-bottom: 10px; }
     .vgot { display: flex; flex-wrap: wrap; gap: 8px; } .vgot input { flex: 1; min-width: 150px; } .vgot .tkbtn { min-height: 48px; }
     .vgot .tkbtn.on { border-color: var(--green); color: var(--green); }
+    .rpt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--gold); border-radius: 14px; font-size: .86rem; }
+    .rpt[hidden] { display: none; } .mform input[readonly] { opacity: .65; }
     .upiqr { margin: 0; padding: 14px; justify-self: center; width: 100%; max-width: 300px; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
     .upiqr[hidden] { display: none; } .upiqr img { display: block; width: 100%; height: auto; }
     .upiqr figcaption { display: grid; gap: 2px; margin-top: 8px; } .upiqr b { font-size: 1.05rem; } .upiqr span { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -273,10 +274,8 @@
     .mok > div { min-width: 0; flex: 1; }
     @media (max-width: 720px) {
       .list.vou .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; row-gap: 4px; }
-      .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev' 'no num log chev' 'no pay pay chev'; }
-      .list.vou .c-pay { grid-area: pay; }
+      .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev'; }
       .list.vou .c-en { justify-self: end; } .c-grp { grid-area: grp; }
-      .list.vou .c-log { justify-self: end; }
     }
 
     /* Cash handover */
@@ -986,7 +985,7 @@
       else itemsOf(ref).forEach((item) => put(item, '.c-log', `<b class="bad">${esc((r && r.data.error) || 'Network error. Please try again.')}</b>`));
     });
   });
-  const ticketLinks = (r) => `<span class="sendslot"${allIn(r) ? ' hidden' : ''}>${sendBtn(r)}</span> <a class="tkbtn" href="${esc(ticketUrl(r))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg" role="status"></span>`;
+  const ticketLinks = (r) => `<span class="sendslot"${allIn(r) ? ' hidden' : ''}>${sendBtn(r)}</span> <a class="tkbtn" href="${esc(ticketUrl(r))}" target="_blank" rel="noopener">Open ticket</a>${r.repeat_ok && CAN_MANUAL ? ` <button type="button" class="tkbtn" data-repeat="${esc(r.reference)}">Repeat booking</button>` : ''}<span class="sendmsg" role="status"></span>`;
   const ticketBlock = (r) => `<div style="grid-column:1/-1"><dt>Ticket</dt><dd style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">${ticketLinks(r)}</dd></div>`;
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-send]'); if (!b) return;
@@ -999,7 +998,7 @@
     });
   });
   const manDetail = (r) => dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) + dl('Participants', esc(r.participants || r.name)) +
-    dl('Amount', inr(r.amount)) + dl('Paid via', esc(r.payment_mode || '—') + (r.payment_note ? ' · ' + esc(r.payment_note) : '')) + dl('Booked by', esc(r.booked_by || '—')) + dl('Booked on', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + ticketBlock(r);
+    dl('Amount', inr(r.amount)) + dl('Paid via', esc(r.payment_mode || '—') + (r.payment_note ? ' · ' + esc(r.payment_note) : '')) + dl('Booked by', esc(r.booked_by || '—')) + (r.repeat_of ? dl('Repeat of', esc(r.repeat_of)) : '') + dl('Booked on', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + ticketBlock(r);
   // Manual Payments can be narrowed to Cash or UPI; the list, totals, log and CSV all follow.
   const manMode = () => (document.querySelector('input[name=manFilter]:checked') || {}).value || '';
   const modeMan = () => (MAN || []).filter((r) => !manMode() || r.payment_mode === manMode());
@@ -1015,12 +1014,30 @@
     const all = modeMan(), ppl = all.reduce((s, r) => s + people(r), 0), amt = all.reduce((s, r) => s + (Number(r.amount) || 0), 0);
     $('manSum').textContent = all.length ? `${all.length} booking${all.length === 1 ? '' : 's'} · ${ppl} people · ${inr(amt)}` : '';
   }
+  // Repeat booking: opens the individual form for someone who booked Event Only at ₹199. Once per mobile number.
+  let startRepeat = null;
+  const repeatUsed = (phone) => {
+    const num = digits(phone);
+    [...(CONV || []), ...(MAN || [])].forEach((x) => { if (digits(x.phone) === num) x.repeat_ok = false; });
+    if (CONV) renderConv();
+    renderMan();
+  };
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-repeat]'); if (!b) return;
+    const r = [...(CONV || []), ...(MAN || [])].find((x) => x.reference === b.dataset.repeat); if (!r) return;
+    BOOK_KIND = 'mbInd';
+    show('manual');
+    await loadManual();
+    const tab = document.querySelector('[data-book=mbInd]'); if (tab) tab.click();
+    if (startRepeat) startRepeat(r);
+  });
   function manualShell() {
     const modes = MCFG.modes.map((m, i) => `<label><input type="radio" name="mMode" value="${esc(m)}" ${i === 0 ? 'checked' : ''}>${esc(m)}</label>`).join('');
     const tks = MCFG.tickets.map((t) => `<option value="${esc(t.key)}" data-price="${t.price}">${esc(t.title)} — ${inr(t.price)}</option>`).join('');
     const dlIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
     $('mbInd').innerHTML = `<p class="section-sub">Book a ticket for someone who paid you directly (cash or UPI). It is saved as a paid booking.</p>
       <form class="panel mform" id="mForm" autocomplete="off" novalidate>
+        <div class="rpt" id="mRepeat" hidden><span id="mRepeatTxt"></span><button type="button" class="tkbtn" id="mRepeatEnd">Cancel</button></div>
         <div class="two"><div class="field"><label for="mName">Booker’s full name</label><input type="text" id="mName" maxlength="80" autocomplete="off"></div>
         <div class="field"><label for="mPhone">Mobile number</label><input type="tel" id="mPhone" inputmode="numeric" maxlength="14" placeholder="10-digit number" autocomplete="off"></div></div>
         <div class="field"><label for="mEmail">Email <em>(optional)</em></label><input type="email" id="mEmail" inputmode="email" autocapitalize="off" maxlength="120" autocomplete="off"></div>
@@ -1066,6 +1083,31 @@
       got = true; gotShow();
     });
     $('mNote').addEventListener('input', () => { if (got && mode() === 'UPI') ungot(); });
+    let repeat = null;
+    const clearForm = () => {
+      $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; $('mAmt').value = ''; seatsEl.textContent = '1';
+      $('mForm').querySelector('input[name=mMode]').checked = true; $('mErr').textContent = '';
+    };
+    const repeatEnd = () => {
+      if (!repeat) return;
+      repeat = null; $('mRepeat').hidden = true;
+      ['mName', 'mPhone', 'mEmail'].forEach((id) => { $(id).readOnly = false; });
+      $('mTicket').querySelector('option[data-repeat-price]').remove(); $('mTicket').disabled = false; $('mTicket').selectedIndex = 0;
+      clearForm(); sync();
+    };
+    startRepeat = (r) => {
+      repeatEnd(); clearForm(); $('mDone').innerHTML = '';
+      repeat = r;
+      const price = MCFG.repeatPrice;
+      $('mTicket').insertAdjacentHTML('beforeend', `<option value="nyc" data-price="${price}" data-repeat-price>Event Only — ${inr(price)}</option>`);
+      $('mTicket').selectedIndex = $('mTicket').options.length - 1; $('mTicket').disabled = true;
+      $('mName').value = r.name; $('mPhone').value = digits(r.phone); $('mEmail').value = r.email || '';
+      ['mName', 'mPhone', 'mEmail'].forEach((id) => { $(id).readOnly = true; });
+      $('mRepeatTxt').innerHTML = `<b>Repeat booking</b> · Event Only ${inr(price)} per person · one time only · earlier booking ${esc(r.reference)}`;
+      $('mRepeat').hidden = false;
+      sync(); $('mForm').scrollIntoView({ block: 'start' });
+    };
+    $('mRepeatEnd').addEventListener('click', repeatEnd);
     function sync() {
       const upi = mode() === 'UPI';
       $('mNoteLbl').innerHTML = upi ? 'UPI transaction ID <em>(required)</em>' : 'Payment note <em>(optional)</em>';
@@ -1091,20 +1133,30 @@
       const note = mode() === 'UPI' ? $('mNote').value.replace(/\s+/g, '') : $('mNote').value.trim();
       if (mode() === 'UPI' && !upiOk(note)) { $('mErr').textContent = 'Please enter the UPI transaction ID.'; $('mNote').focus(); return; }
       if (!got) { $('mErr').textContent = 'Enter the amount you collected, then press “Amount collected”.'; $('mAmt').focus(); return; }
-      const body = { ticket: $('mTicket').value, name, phone, email: $('mEmail').value.trim(), seats: seats(), participants: [name], mode: mode(), note, collected: Number($('mAmt').value) };
+      const body = { ticket: $('mTicket').value, name, phone, email: $('mEmail').value.trim(), seats: seats(), participants: [name], mode: mode(), note, collected: Number($('mAmt').value), ...(repeat ? { repeatOf: repeat.reference } : {}) };
       busy($('mSave'), async () => {
         const r = await api('/api/newyear2027-manual', body).catch(() => null);
         if (!r) { $('mErr').textContent = 'Network error. Nothing was saved — please try again.'; return; }
-        if (!r.ok) { $('mErr').textContent = r.data.error || 'Could not save the booking.'; return; }
+        if (!r.ok) {
+          if (repeat && r.status === 409) repeatUsed(repeat.phone);
+          $('mErr').textContent = r.data.error || 'Could not save the booking.'; return;
+        }
         const b = r.data.booking;
         $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking confirmed</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b>${b.payment_mode === 'Cash' ? `<br>Cash ${inr(b.amount)} to be given to the temple. It is listed in Cash Handover.` : ''}${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(b)}</div></div></div>`;
-        $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; $('mAmt').value = ''; seatsEl.textContent = '1'; sync();
-        MAN = [{ ...b, page_source: 'manual' }, ...(MAN || [])]; renderMan();
+        if (repeat) repeatEnd(); else { $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; $('mAmt').value = ''; seatsEl.textContent = '1'; sync(); }
+        MAN = [{ ...b, page_source: 'manual' }, ...(MAN || [])];
+        if (b.repeat_of) repeatUsed(b.phone); else renderMan();
       });
     });
   }
+  let manualFirst = null;
   async function loadManual() {
     if (!CAN_MANUAL) return;
+    if (manualFirst) return manualFirst;
+    if (!MCFG) return (manualFirst = loadManualNow().finally(() => { manualFirst = null; }));
+    return loadManualNow();
+  }
+  async function loadManualNow() {
     if (!MCFG) {
       $('mbInd').innerHTML = $('manpay').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
       const r = await api('/api/newyear2027-manual').catch(() => null);
@@ -1120,57 +1172,32 @@
   /* ---------- voucher bookings ---------- */
   // One QR code for a whole department. A free pass.
   let PASS = null, BOOK_KIND = '';
-  const PNOTE = {}; // last message per booking, kept while the lists redraw
   const PKIND = { voucher: { tab: 'vouchers', list: 'tVou', q: 'qVou' } };
   const passRows = (type) => (PASS && PASS[type]) || [];
   const findPass = (ref) => passRows('voucher').find((p) => p.reference === ref);
   const passUrl = (p) => location.origin + '/newyear2027/ticket?ref=' + encodeURIComponent(p.reference);
-  const passWa = (p, m) => 'https://wa.me/91' + m.phone + '?text=' + encodeURIComponent(`Hare Krishna 🙏 ${m.name}, your ${p.type} pass for Welcome 2027 with Krishna (${p.group}) is ready. Show this QR code at the gate on 31 December: ${passUrl(p)}`);
   const passEntered = (p) => !p.checked_in_at ? 0 : Math.min(p.seats, Number(p.entered_count) || p.seats);
   const passEntry = (p) => !p.checked_in_at ? '<span class="pill pill-wait">NOT YET</span>' : passEntered(p) >= p.seats ? '<span class="pill pill-in">ENTERED</span>' : `<span class="pill pill-part">${passEntered(p)} of ${p.seats} IN</span>`;
-  const sentCount = (p) => p.members.filter((m) => m.sentAt || m.openedAt).length;
-  const passSent = (p) => {
-    const bad = p.members.filter((m) => m.error && !m.sentAt).length, n = sentCount(p);
-    if (bad) return `<b class="bad">${bad} failed</b>`;
-    if (!n) return '<span>Not sent</span>';
-    return p.members.length === 1 ? '<b>Sent</b>' : `<b>${n} of ${p.members.length} sent</b>`;
-  };
-  const memberState = (m) => m.sentAt ? `<span class="ok">Sent · ${shortTime(m.sentAt)}</span>` : m.error ? `<span class="bad">Failed: ${esc(m.error)}</span>` : m.openedAt ? `<span>WhatsApp opened · ${shortTime(m.openedAt)}</span>` : '<span>Not sent</span>';
-  const memberSend = (p, m, i) => passEntered(p) >= p.seats ? '' : PASS.whatsappOn
-    ? `<button type="button" class="tkbtn sendtk" data-psend="${esc(p.reference)}" data-i="${i}">${m.sentAt ? 'Send again' : 'Send'}</button>`
-    : `<a class="tkbtn sendtk" data-phand="${esc(p.reference)}" data-i="${i}" href="${esc(passWa(p, m))}" target="_blank" rel="noopener">Send ticket</a>`;
-  const memberList = (p) => `<ul class="mem">${p.members.map((m, i) => `<li><div><b>${esc(m.name)}</b>${i === 0 ? ' <em>HOD</em>' : ''}<small>${esc(m.phone)} · ${memberState(m)}</small></div>${memberSend(p, m, i)}</li>`).join('')}</ul>`;
-  const passPay = (p) => p.collected >= p.total ? `<span class="pill pill-paid">PAID ${inr(p.collected)}</span>` : '<span class="pill pill-unpaid">NOT PAID</span>';
-  const VDRAFT = {}; // what is typed in a booking's payment boxes, kept while the list redraws
-  function payDetail(p) {
-    const lines = p.payments.map((x) => `<li><div><b>${x.cancelledAt ? `<s>${inr(x.amount)}</s>` : inr(x.amount)}</b> ${esc(x.mode)}<small>Collected by ${esc(x.by)} · ${shortTime(x.at)}${x.note ? ' · Txn ID ' + esc(x.note) : ''}${x.cancelledAt ? ' · CANCELLED by ' + esc(x.cancelledBy || '') : ''}</small></div>${USER.role === 'super' && !x.cancelledAt ? `<button type="button" class="tkbtn" data-vcancel="${esc(x.id)}" data-ref="${esc(p.reference)}">Cancel</button>` : ''}</li>`).join('');
-    const left = p.total - p.collected, d = VDRAFT[p.reference] || {};
-    const form = left > 0 ? `<form class="vcol" data-vcol="${esc(p.reference)}" data-seen="${p.collected}" novalidate><div class="modes">${['Cash', 'UPI'].map((m) => `<label><input type="radio" name="vm-${esc(p.reference)}" value="${m}" ${(d.mode || 'Cash') === m ? 'checked' : ''}>${m}</label>`).join('')}</div><input type="text" class="vtx" maxlength="40" placeholder="UPI transaction ID" aria-label="UPI transaction ID" value="${esc(d.note || '')}"${d.mode === 'UPI' ? '' : ' hidden'}><input type="number" class="vam" inputmode="numeric" min="1" aria-label="Amount collected" value="${esc(d.amount ?? left)}"><button type="submit" class="tkbtn">Amount collected</button><p class="error" role="alert" style="width:100%;margin:0"></p></form>` : '';
-    return `<div style="grid-column:1/-1"><dt>Payment · ${inr(p.total)} for ${p.seats} ${p.seats === 1 ? 'person' : 'people'}${left > 0 ? ' · not collected yet' : ' · collected'}</dt><dd>${lines ? `<ul class="mem">${lines}</ul>` : ''}${form}</dd></div>`;
-  }
+  const memberList = (p) => `<ul class="mem">${p.members.map((m) => `<li><div><b>${esc(m.name)}</b>${m.name.toLowerCase() === p.name.toLowerCase() ? ' <em>HOD</em>' : ''}</div></li>`).join('')}</ul>`;
   function passDetail(p) {
-    const left = PASS.whatsappOn && passEntered(p) < p.seats && p.members.length > 1 ? p.members.filter((m) => !m.sentAt).length : 0;
-    const note = PNOTE[p.reference];
     return dl('Department', esc(p.group)) +
       dl('Reference', esc(p.reference)) + dl('Added by', esc(p.booked_by || '—')) + dl('Added on', fmt(p.created_at)) +
       dl('Entry', p.checked_in_at ? `${passEntered(p) >= p.seats ? 'Entered' : passEntered(p) + ' of ' + p.seats + ' entered'} · ${fmt(p.checked_in_at)} by ${esc(p.checked_in_by || '—')}` : 'Not yet') +
-      payDetail(p) +
       `<div style="grid-column:1/-1"><dt>People · one QR code for all</dt><dd>${memberList(p)}</dd></div>` +
-      `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px">${left ? `<button type="button" class="tkbtn sendtk" data-pall="${esc(p.reference)}">Send to ${left} not sent yet</button>` : ''}<a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg ${note ? note.cls : ''}" role="status">${note ? esc(note.text) : ''}</span></div>`;
+      `<div style="grid-column:1/-1"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`;
   }
-  const passMatch = (p, q) => !q || [p.name, p.group, p.reference].concat(p.members.flatMap((m) => [m.name, m.phone])).some((v) => String(v || '').toLowerCase().includes(q));
+  const passMatch = (p, q) => !q || [p.name, p.group, p.reference].concat(p.members.map((m) => m.name)).some((v) => String(v || '').toLowerCase().includes(q));
   const shownPasses = (type) => { const q = $(PKIND[type].q).value.trim().toLowerCase(); return passRows(type).filter((p) => passMatch(p, q)); };
   function renderPasses(type) {
     const k = PKIND[type], el = $(k.list); if (!el) return;
     const rows = shownPasses(type), all = passRows(type);
     const open = new Set([...el.querySelectorAll('.item.open')].map((i) => i.dataset.ref));
-    el.innerHTML = `<div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>Number</span><span>People</span><span>Entry</span><span>WhatsApp</span><span>Payment</span><span></span></div>` +
-      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-num">${esc(p.phone)}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span><span class="c-en">${passEntry(p)}</span><span class="c-log">${passSent(p)}</span><span class="c-pay">${passPay(p)}</span><span class="c-chev">${CHEV}</span></div>` +
+    el.innerHTML = `<div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>People</span><span>Entry</span><span></span></div>` +
+      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span><span class="c-en">${passEntry(p)}</span><span class="c-chev">${CHEV}</span></div>` +
         `<div class="detail"${open.has(p.reference) ? '' : ' hidden'}><dl class="grid">${passDetail(p)}</dl></div></div>`).join('')
         : `<div class="empty">${all.length ? 'No bookings match your search.' : 'No voucher bookings yet.'}</div>`);
     const ppl = all.reduce((s, p) => s + p.seats, 0), inside = all.reduce((s, p) => s + passEntered(p), 0);
-    const got = all.reduce((s, p) => s + p.collected, 0);
-    $('sumVou').innerHTML = all.length ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered · <b>${inr(got)}</b> collected` : '';
+    $('sumVou').innerHTML = all.length ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered` : '';
     const badge = document.querySelector(`.tab[data-tab=${k.tab}] .n`); if (badge) badge.textContent = all.length;
   }
   const renderAllPasses = () => renderPasses('voucher');
@@ -1195,70 +1222,6 @@
     if (changed) { renderAllPasses(); fillDepartments(); }
   }
   const fillDepartments = () => { const d = $('depts'); if (d) d.innerHTML = [...new Set(passRows('voucher').map((p) => p.group))].map((g) => `<option value="${esc(g)}">`).join(''); };
-
-  // Sends a department's QR code a few people at a time, showing how far it has got.
-  async function sendGroup(ref, resend, say) {
-    let from = 0, sent = 0, failed = 0;
-    while (from !== null) {
-      const p = findPass(ref);
-      say(`Sending on WhatsApp… ${Math.min(from, p.members.length)} of ${p.members.length}`, '');
-      const r = await api('/api/newyear2027-passes', { action: 'send', ref, from, resend }).catch(() => null);
-      if (!r || !r.ok) { say((r && r.data.error) || 'Network error. Some messages may not have gone.', 'bad'); return; }
-      sent += r.data.sent; failed += r.data.failed; from = r.data.next; keepPass(r.data.pass);
-    }
-    say(failed ? `${sent} sent, ${failed} failed. Open the booking to send again.` : `Sent to ${sent} ${sent === 1 ? 'person' : 'people'} ✓`, failed ? 'bad' : 'ok');
-  }
-  const noteOn = (ref) => (text, cls) => {
-    PNOTE[ref] = { text, cls };
-    document.querySelectorAll(`.item[data-ref="${ref}"] .sendmsg, [data-pnote="${ref}"]`).forEach((e) => { e.textContent = text; e.className = 'sendmsg ' + cls; });
-  };
-  document.addEventListener('click', (e) => {
-    const all = e.target.closest('button[data-pall]');
-    if (all) { busy(all, () => sendGroup(all.dataset.pall, false, noteOn(all.dataset.pall))); return; }
-    const one = e.target.closest('button[data-psend]');
-    if (!one) return;
-    const ref = one.dataset.psend, say = noteOn(ref);
-    busy(one, async () => {
-      say('Sending…', '');
-      const r = await api('/api/newyear2027-passes', { action: 'send', ref, index: Number(one.dataset.i) }).catch(() => null);
-      if (!r || !r.ok) { say((r && r.data.error) || 'Network error. Please try again.', 'bad'); return; }
-      say(r.data.sent ? 'Sent on WhatsApp ✓' : 'WhatsApp did not accept the message.', r.data.sent ? 'ok' : 'bad');
-      keepPass(r.data.pass);
-    });
-  });
-  document.addEventListener('click', async (e) => {
-    const a = e.target.closest('a[data-phand]'); if (!a) return;
-    const r = await api('/api/newyear2027-passes', { action: 'hand', ref: a.dataset.phand, index: Number(a.dataset.i) }).catch(() => null);
-    if (r && r.ok) keepPass(r.data.pass);
-  });
-
-  $('vouchers').addEventListener('input', (e) => {
-    const f = e.target.closest('form[data-vcol]'); if (!f) return;
-    const mode = f.querySelector('input[type=radio]:checked').value;
-    f.querySelector('.vtx').hidden = mode !== 'UPI';
-    VDRAFT[f.dataset.vcol] = { mode, note: f.querySelector('.vtx').value, amount: f.querySelector('.vam').value };
-  });
-  $('vouchers').addEventListener('submit', (e) => {
-    const f = e.target.closest('form[data-vcol]'); if (!f) return;
-    e.preventDefault();
-    const ref = f.dataset.vcol, err = f.querySelector('.error'), p = findPass(ref);
-    const amount = Number(f.querySelector('.vam').value), mode = f.querySelector('input[type=radio]:checked').value;
-    if (!Number.isInteger(amount) || amount < p.total - p.collected) { err.textContent = `Please collect at least ${inr(p.total - p.collected)}.`; return; }
-    busy(f.querySelector('button'), async () => {
-      const r = await api('/api/newyear2027-passes', { action: 'collect', ref, seen: Number(f.dataset.seen), amount, mode, note: f.querySelector('.vtx').value }).catch(() => null);
-      if (r && r.ok) { delete VDRAFT[ref]; keepPass(r.data.pass); return; }
-      if (r && r.data.pass) { keepPass(r.data.pass); window.alert(r.data.error); return; }
-      err.textContent = (r && r.data.error) || 'Network error. Please check before trying again.';
-    });
-  });
-  $('vouchers').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-vcancel]'); if (!b) return;
-    if (!window.confirm('Cancel this payment entry? The money will no longer be counted.')) return;
-    busy(b, async () => {
-      const r = await api('/api/newyear2027-passes', { action: 'uncollect', ref: b.dataset.ref, id: b.dataset.vcancel }).catch(() => null);
-      if (r && r.ok) keepPass(r.data.pass); else window.alert((r && r.data.error) || 'Network error. Please try again.');
-    });
-  });
 
   // The Manual Booking tab offers each kind of booking the person has access to.
   function bookShell() {
@@ -1288,75 +1251,36 @@
     if (!r.ok) { err.textContent = r.data.error || 'Could not save the booking.'; return null; }
     return r.data;
   }
-  const savedBox = (p, extra) => okBox(`<b>Booking confirmed</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'person' : 'people'} · one QR code<br>${inr(p.collected)} collected<br>Reference <b>${esc(p.reference)}</b><br><span class="sendmsg" role="status" data-pnote="${esc(p.reference)}">${extra}</span>${PASS.whatsappOn ? '' : memberList(p)}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
+  const savedBox = (p) => okBox(`<b>Booking confirmed</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'person' : 'people'} · one QR code<br>Reference <b>${esc(p.reference)}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
 
   function passForms() { if (CAN_VOUCHER && PASS.voucher) voucherForm(); }
   function voucherForm() {
     const max = PASS.maxMembers;
-    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department, sent to every person in it. ${inr(PASS.price)} is collected for each person.</p>
+    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department. No payment is collected.</p>
       <form class="panel mform" id="vForm" autocomplete="off" novalidate>
         <div class="two"><div class="field"><label for="vHod">Name of the HOD</label><input type="text" id="vHod" maxlength="80"></div>
         <div class="field"><label for="vDept">Department</label><input type="text" id="vDept" maxlength="60" list="depts"><datalist id="depts"></datalist></div></div>
-        <div class="field"><label for="vCount">How many people <em>(including the HOD)</em></label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
-        <div class="field"><p style="margin:0 0 8px;font-weight:600;color:var(--ink)">Please enter the name and mobile number of the people who are going to visit the event.</p><label>Name and mobile number of each person</label><div id="vPeople"></div></div>
-        <div class="field vpay"><label>Payment</label>
-          <div class="vdue"><span>Amount to collect</span><b id="vTotal"></b><small id="vCalc"></small></div>
-          <div class="modes" role="radiogroup" aria-label="Paid by"><label><input type="radio" name="vMode" value="Cash" checked>Cash</label><label><input type="radio" name="vMode" value="UPI">UPI</label></div>
-          <figure class="upiqr" id="vQr" hidden><img src="/newyear/upi-qr.png" alt="UPI QR code to receive the payment" width="596" height="592"><figcaption><b id="vQrAmt"></b><span>ISKCON · 8438416108@sbi</span></figcaption></figure>
-          <input type="text" id="vTxn" maxlength="40" placeholder="UPI transaction ID" aria-label="UPI transaction ID" autocomplete="off" hidden>
-          <div class="vgot"><input type="number" id="vAmt" inputmode="numeric" min="1" placeholder="Amount collected (₹)" aria-label="Amount collected in rupees"><button type="button" class="tkbtn" id="vGot">Amount collected</button></div>
-          <p class="sendmsg" id="vPaid" role="status" style="margin:8px 0 0"></p></div>
+        <div class="field"><label for="vCount">How many people are coming <em>(count the HOD only if the HOD is coming)</em></label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
+        <div class="field"><p style="margin:0 0 8px;font-weight:600;color:var(--ink)">Please enter the names of the people who are going to visit the event.</p><label>Name of each person coming</label><div id="vPeople"></div></div>
         <button type="submit" class="btn" id="vSave">Confirm voucher booking</button>
         <p class="error" id="vErr" role="alert" style="margin:0"></p><div id="vDone"></div>
       </form>`;
     const box = $('vPeople');
-    let got = null; // set only by the "Amount collected" button
-    const total = () => box.children.length * PASS.price;
-    const vMode = () => $('vForm').querySelector('input[name=vMode]:checked').value;
-    const payShow = () => {
-      $('vAmt').disabled = $('vTxn').disabled = Boolean(got);
-      $('vForm').querySelectorAll('input[name=vMode]').forEach((x) => { x.disabled = Boolean(got); });
-      $('vGot').textContent = got ? 'Change amount' : 'Amount collected'; $('vGot').classList.toggle('on', Boolean(got));
-      $('vPaid').className = 'sendmsg ' + (got ? 'ok' : '');
-      $('vPaid').textContent = got ? `✓ ${inr(got.amount)} collected ${got.mode === 'UPI' ? 'by UPI' : 'in cash'}${got.amount > total() ? ` · ${inr(got.amount - total())} extra` : ''}. Now press “Confirm voucher booking”.` : '';
-    };
-    const payTotals = () => {
-      const n = box.children.length;
-      $('vQrAmt').textContent = `Scan and pay ${inr(total())}`;
-      $('vTotal').textContent = inr(total()); $('vCalc').textContent = `${n} ${n === 1 ? 'person' : 'people'} × ${inr(PASS.price)}`;
-      if (got && got.due !== total()) got = null; // the number of people changed: collect again
-      payShow();
-    };
-    const row = (i) => `<div class="vrow"><span>${i + 1}</span><input type="text" class="vn" maxlength="80" placeholder="Name" aria-label="Name of person ${i + 1}"><input type="tel" class="vp" inputmode="numeric" maxlength="14" placeholder="Mobile number" aria-label="Mobile number of person ${i + 1}"></div>`;
+    const row = (i) => `<div class="vrow"><span>${i + 1}</span><input type="text" class="vn" maxlength="80" placeholder="Name" aria-label="Name of person ${i + 1}"></div>`;
     // Rows are added or removed one at a time, so nothing already typed is lost.
     const setCount = (n) => {
       n = Math.min(max, Math.max(1, Math.floor(n) || 1));
       while (box.children.length < n) box.insertAdjacentHTML('beforeend', row(box.children.length));
       while (box.children.length > n) box.lastElementChild.remove();
       $('vCount').value = n; $('vMinus').disabled = n <= 1; $('vPlus').disabled = n >= max;
-      box.querySelector('.vn').value = $('vHod').value;
-      payTotals();
     };
     setCount(1); fillDepartments();
-    $('vForm').querySelectorAll('input[name=vMode]').forEach((x) => x.addEventListener('change', () => { $('vTxn').hidden = $('vQr').hidden = vMode() !== 'UPI'; }));
-    $('vAmt').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('vGot').click(); } });
-    $('vGot').addEventListener('click', () => {
-      $('vErr').textContent = '';
-      if (got) { got = null; payShow(); $('vAmt').focus(); return; }
-      const amount = Number($('vAmt').value), mode = vMode(), note = mode === 'UPI' ? $('vTxn').value.replace(/\s+/g, '') : '';
-      const no = (text, input) => { $('vPaid').className = 'sendmsg bad'; $('vPaid').textContent = text; input.focus(); };
-      if (mode === 'UPI' && !/^(?=.*\d)[A-Za-z0-9]{8,35}$/.test(note)) return no('Please enter the UPI transaction ID.', $('vTxn'));
-      if (!Number.isInteger(amount) || amount < total()) return no(`Please collect at least ${inr(total())}, and enter it here.`, $('vAmt'));
-      got = { amount, mode, note, due: total() }; payShow();
-    });
     $('vMinus').addEventListener('click', () => setCount(box.children.length - 1));
     $('vPlus').addEventListener('click', () => setCount(box.children.length + 1));
     // While a number is being typed ("1", then "12") rows are only added; they are removed once typing is finished.
     $('vCount').addEventListener('input', () => { if (Number($('vCount').value) > box.children.length) setCount(Number($('vCount').value)); });
     $('vCount').addEventListener('change', () => setCount(Number($('vCount').value)));
     $('vCount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setCount(Number($('vCount').value)); } });
-    $('vHod').addEventListener('input', () => { box.querySelector('.vn').value = $('vHod').value; });
-    box.addEventListener('input', (e) => { if (e.target === box.querySelector('.vn')) $('vHod').value = e.target.value; });
     $('vForm').addEventListener('submit', (e) => {
       e.preventDefault(); $('vErr').textContent = ''; $('vDone').innerHTML = '';
       setCount(Number($('vCount').value));
@@ -1366,28 +1290,24 @@
       if (department.length < 2) return fail('Please enter the department name.', $('vDept'));
       const members = [];
       for (const [i, r] of [...box.children].entries()) {
-        const n = r.querySelector('.vn'), ph = r.querySelector('.vp');
-        if (i && n.value.trim().length < 2) return fail(`Please enter the name of person ${i + 1}.`, n);
-        if (!phoneOk(digits(ph.value))) return fail(`Please enter a valid 10-digit mobile number for person ${i + 1}.`, ph);
-        members.push({ name: i ? n.value.trim() : name, phone: digits(ph.value) });
+        const n = r.querySelector('.vn');
+        if (n.value.trim().length < 2) return fail(`Please enter the name of person ${i + 1}.`, n);
+        members.push({ name: n.value.trim() });
       }
-      if (!got) return fail('Enter the amount you collected, then press “Amount collected”.', $('vAmt'));
       busy($('vSave'), async () => {
-        const data = await savePass({ action: 'create', type: 'voucher', name, department, members, payment: got }, $('vErr'));
+        const data = await savePass({ action: 'create', type: 'voucher', name, department, members }, $('vErr'));
         if (!data) return;
         const p = data.pass;
         keepPass(p); fillDepartments();
-        $('vDone').innerHTML = savedBox(p, data.whatsapp === 'off' ? 'WhatsApp is not connected here. Send it to each person below.' : 'Sending on WhatsApp…');
-        got = null; $('vAmt').value = ''; $('vTxn').value = ''; $('vTxn').hidden = $('vQr').hidden = true; $('vForm').querySelector('input[name=vMode][value=Cash]').checked = true;
+        $('vDone').innerHTML = savedBox(p);
         $('vHod').value = ''; $('vDept').value = ''; box.innerHTML = ''; setCount(1);
-        if (data.whatsapp === 'pending') await sendGroup(p.reference, false, noteOn(p.reference));
       });
     });
   }
   function passSections() {
     const head = (type, title, sub, qid, label) => `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">${title}</h2><p class="section-sub">${sub}</p></div><button type="button" class="dl" id="dl${qid}" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>` +
       `<div class="search">${SEARCH}<input type="search" id="q${qid}" placeholder="${label}" aria-label="${label}"></div><p class="entsum" id="sum${qid}"></p><div class="list ${qid.toLowerCase()}" id="t${qid}"><div class="empty">Loading…</div></div>`;
-    $('vouchers').innerHTML = head('voucher', 'Voucher Bookings', 'Department passes. One QR code for each department.', 'Vou', 'Search department, name, number');
+    $('vouchers').innerHTML = head('voucher', 'Voucher Bookings', 'Department passes. One QR code for each department.', 'Vou', 'Search department or name');
     Object.keys(PKIND).forEach((type) => {
       const id = PKIND[type].q.slice(1);
       $('q' + id).addEventListener('input', () => renderPasses(type));
@@ -1396,9 +1316,9 @@
   }
   // One line for each person, so a department can be read as a list.
   function exportPasses(type) {
-    const head = ['S.No', 'Department', 'Name', 'Number', 'Reference', 'People on the QR', 'Entered', 'WhatsApp sent (IST)', 'Added by', 'Added on (IST)', 'Amount to collect (INR)', 'Collected (INR)'];
+    const head = ['S.No', 'Department', 'Name', 'Reference', 'People on the QR', 'Entered', 'Added by', 'Added on (IST)'];
     let n = 0;
-    const lines = [head].concat(shownPasses(type).flatMap((p) => p.members.map((m, i) => [++n, p.group, m.name, m.phone, p.reference, p.seats, passEntered(p), m.sentAt ? fmt(m.sentAt) : '', p.booked_by || '', fmt(p.created_at)].concat(i ? ['', ''] : [p.total, p.collected]))));
+    const lines = [head].concat(shownPasses(type).flatMap((p) => p.members.map((m) => [++n, p.group, m.name, p.reference, p.seats, passEntered(p), p.booked_by || '', fmt(p.created_at)])));
     saveCsv(type + '-bookings', lines.map((r) => r.map(cell).join(',')));
   }
 

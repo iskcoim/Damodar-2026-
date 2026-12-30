@@ -344,7 +344,8 @@
     return new Promise((res) => {
       if (window.Razorpay) return res(true);
       const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      sc.onload = () => res(true); sc.onerror = () => res(false); setTimeout(() => res(!!window.Razorpay), 10000);  // never wait forever on a half-loaded script document.body.appendChild(sc);
+      sc.onload = () => res(true); sc.onerror = () => res(false); setTimeout(() => res(!!window.Razorpay), 10000);  // never wait forever on a half-loaded script
+      document.body.appendChild(sc);
     });
   }
   $('confirm').addEventListener('click', async () => {

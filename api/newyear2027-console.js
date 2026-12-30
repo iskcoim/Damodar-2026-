@@ -2,6 +2,7 @@
 // Same data as newyear2027-admin.js, but unpaid orders are re-checked against the
 // payment gateway and the answer is SAVED, so the database stops lagging behind.
 const { neon } = require('@neondatabase/serverless');
+const Repeat = require('../lib/ny27-repeat');
 const { sendTicket, retryFailed, enabled: whatsappEnabled, followupEnabled } = require('../lib/ny27-whatsapp');
 const Log = require('../lib/ny27-log');
 const Passes = require('../lib/ny27-passes');
@@ -58,7 +59,9 @@ function shape(rows, perms) {
   const paid = rows.filter((r) => r.status === 'paid');
   const free = rows.filter((r) => r.status === 'free');
   const out = {};
-  if (has('conversions')) out.conversions = paid.map((r) => pick(r, has('collected')));
+  // repeat_ok: may be booked again at the repeat price (see lib/ny27-repeat).
+  const used = Repeat.usedBy(rows);
+  if (has('conversions')) out.conversions = paid.map((r) => ({ ...pick(r, has('collected')), repeat_ok: Repeat.mayRepeat(r, used) }));
   if (has('free_passes')) out.freePasses = free.map((r) => pick(r, false));
   if (has('collected')) out.collected = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
   if (has('leads')) {
