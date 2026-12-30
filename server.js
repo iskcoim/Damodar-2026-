@@ -228,7 +228,7 @@ app.get('/newyear2027', (req, res) => {
   res.sendFile(path.join(__dirname, 'newyear2027.html'));
 });
 app.get('/newyear2027/donor/donor-checkout', (req, res) => {
-  res.sendFile(path.join(__dirname, 'newyear2027-donor-checkout.html'));
+  res.sendFile(path.join(__dirname, 'newyear2027-donor.html'));
 });
 app.get('/newyear2027/donor', (req, res) => {
   res.sendFile(path.join(__dirname, 'newyear2027-donor.html'));

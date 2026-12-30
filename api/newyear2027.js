@@ -58,6 +58,8 @@ let donorTableReady = null;
  * numbers up, so it is ignored (we fall back to the ny27_donor_seats table) instead of handing out seats to everyone.
  */
 const MAX_DONOR_SEATS = 5;
+// Registration from the donor page closed at 1:00 PM on 30 December 2026. Set to false to open it again.
+const DONOR_CLOSED = true;
 const apiCache = new Map();
 let apiTrusted = { ok: null, at: 0 };
 async function callDonorApi(mobile) {
@@ -353,6 +355,11 @@ module.exports = async function handler(req, res) {
         }
       } catch (err) { console.error('NY27 pay issue not saved:', err.message); }
       return res.status(200).json({ ok: true });
+    }
+
+    // No free donor seats and no donor page bookings, including from pages that were already open.
+    if (DONOR_CLOSED && (body.kind === 'claim' || String(body.pageSource) === 'donor')) {
+      return res.status(403).json({ error: 'Registration is now closed.' });
     }
 
     const name  = clean(body.name, 120);
