@@ -6,6 +6,8 @@
   <title>Register | Welcome 2027 with Krishna — ISKCON Coimbatore</title>
   <meta name="description" content="Register for the Welcome 2027 with Krishna celebration on 31 December 2026 at Kovai Chandra Open Ground, ISKCON Coimbatore.">
   <link rel="icon" href="/logo.jpg">
+  <link rel="preconnect" href="https://checkout.razorpay.com">
+  <link rel="preconnect" href="https://api.razorpay.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -784,6 +786,7 @@
           const p = PASSES[pass()];
           if (window.fbq && p) fbq('track', 'InitiateCheckout', { value: p.price * seats, currency: 'INR', num_items: seats, content_name: 'New Year 2027 ' + p.name });
         } catch (_) {}
+        const rzpReady = loadRazorpay();   // start fetching the payment window now, while the booking is being saved
         const btn = $('regSubmitBtn');
         btn.disabled = true; btn.textContent = 'Opening secure payment…';
         try {
@@ -805,7 +808,7 @@
           if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
           try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
           // The booking is saved first; only then do we wait for the payment window, so a slow or blocked Razorpay can never lose the lead
-          const loaded = await loadRazorpay();
+          const loaded = await rzpReady;
           if (data.checkout && data.checkout.url && !data.checkout.key_id) {
             window.location.href = data.checkout.url;
           } else if (data.checkout && loaded && window.Razorpay) {

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="preconnect" href="https://checkout.razorpay.com">
+  <link rel="preconnect" href="https://api.razorpay.com">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>New Year's Eve with Krishna · ISKCON Coimbatore</title>
@@ -486,6 +488,7 @@
     const participants = [name];  // one name per booking: the other guests are not asked for names
     // InitiateCheckout once per visit: a retry after a failed payment is not a new checkout
     if (!firedIC) { firedIC = true; try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE * seats, currency: 'INR', num_items: seats, content_name: 'New Year 2027 Standard' }); } catch (_) {} }
+    const rzpReady = loadRazorpay();   // start fetching the payment window now, while the booking is being saved
     const btn = $('cta');
     btn.disabled = true; btn.textContent = 'Opening secure payment…';
     try {
@@ -499,7 +502,7 @@
       if (!res.ok || !data.ok) throw new Error(data.error || 'Registration failed.');
       try { localStorage.setItem('ny27Pending', JSON.stringify({ ref: data.reference, t: Date.now() })); } catch (_) {}
       // The booking is saved first; only then do we wait for the payment window, so a slow or blocked Razorpay can never lose the lead
-      const loaded = await loadRazorpay();
+      const loaded = await rzpReady;
       if (data.checkout && data.checkout.url && !data.checkout.key_id) {
         window.location.href = data.checkout.url;
       } else if (data.checkout && loaded && window.Razorpay) {
