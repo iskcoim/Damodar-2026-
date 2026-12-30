@@ -779,7 +779,12 @@
         if (!/^[6-9]\d{9}$/.test(mobile)) { err('mobileErr', 'Please enter a valid 10-digit mobile number.'); ok = false; }
         if (name.replace(/\s+/g, ' ').length < 3) { err('nameErr', 'Please enter your full name (at least 3 letters).'); ok = false; }
         if (!useSavedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err('emailErr', email ? 'Please check your email address.' : 'Please enter your email address.'); ok = false; }
-        if (!ok) return;
+        if (!ok) {
+          // On a phone the warning can be off screen (behind the Pay bar), so the tap looks dead: go to the first box that needs filling
+          const bad = [['mobileErr', 'regMobile'], ['nameErr', 'regName'], ['emailErr', 'regEmail']].find(([msg]) => $(msg).style.display === 'block');
+          if (bad) { $(bad[1]).focus({ preventScroll: true }); $(bad[1]).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+          return;
+        }
         const participants = [name, ...extraNames.slice(0, seats - 1).map((n) => (n || '').trim())];
 
         try {
