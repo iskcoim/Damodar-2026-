@@ -232,13 +232,12 @@
     .modes input { position: absolute; opacity: 0; pointer-events: none; }
     .modes label:has(input:checked) { border-color: var(--gold); background: var(--gold-soft); color: #6B4A0A; font-weight: 600; }
     .modes label:has(input:focus-visible) { box-shadow: 0 0 0 4px rgba(184,137,43,.2); }
-    .mtotal { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px; border-radius: 14px; background: var(--night); color: #fff; }
-    .mtotal span { font-size: .78rem; color: rgba(255,255,255,.7); } .mtotal b { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; }
     .mok { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--green-soft); color: var(--green); font-size: .88rem; }
     .mok svg { flex: none; width: 22px; height: 22px; margin-top: 1px; } .mok b { color: #0A5A3F; }
     .mform .btn { width: 100%; }
     .mform .btn:disabled:not(.loading) { opacity: .45; cursor: not-allowed; }
     @media (max-width: 520px) { .mform .two { grid-template-columns: 1fr; } }
+    @media (min-width: 521px) { .mform .tkrow { grid-template-columns: 1fr auto; } .mform .tkrow .field:last-child { min-width: 150px; } }
 
     .mform input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     .stepper input { width: 64px; height: 100%; border: 0; background: transparent; text-align: center; font: inherit; font-weight: 600; font-size: 1.05rem; color: var(--ink); }
@@ -251,8 +250,15 @@
     @media (max-width: 520px) { .vrow { grid-template-columns: 22px minmax(0, 1fr); } .vrow .vp { grid-column: 2; } .vrow + .vrow { padding-top: 8px; border-top: 1px solid var(--line); } }
 
     /* Voucher list */
-    .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr) minmax(0, 1fr) 22px; column-gap: 8px; }
+    .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .5fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .9fr) 22px; column-gap: 8px; }
     .c-grp { font-size: .86rem; color: #57516A; overflow-wrap: anywhere; }
+    .vdue { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; margin-bottom: 10px; border-radius: 14px; background: var(--gold-soft); color: #6B4A0A; font-size: .84rem; }
+    .vdue b { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; font-variant-numeric: lining-nums; } .vdue small { width: 100%; font-size: .76rem; opacity: .8; }
+    .vpay .modes { margin-bottom: 10px; } .vpay input[type="text"], .vpay input[type="number"], .vcol input { height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; font: inherit; font-size: 16px; background: #FBFAF8; color: var(--ink); min-width: 0; }
+    .vpay input[type="text"] { width: 100%; margin-bottom: 10px; }
+    .vgot { display: flex; flex-wrap: wrap; gap: 8px; } .vgot input { flex: 1; min-width: 150px; } .vgot .tkbtn { min-height: 48px; }
+    .vgot .tkbtn.on { border-color: var(--green); color: var(--green); }
+    .vcol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; } .vcol .modes { flex-wrap: nowrap; } .vcol input { flex: 1; min-width: 130px; } .vcol .tkbtn { min-height: 48px; }
     .mem { list-style: none; padding: 0; margin: 6px 0 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .mem li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; color: var(--ink); }
     .mem li + li { border-top: 1px solid var(--line); }
@@ -264,7 +270,8 @@
     .mok > div { min-width: 0; flex: 1; }
     @media (max-width: 720px) {
       .list.vou .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; row-gap: 4px; }
-      .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev' 'no num log chev'; }
+      .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev' 'no num log chev' 'no pay pay chev'; }
+      .list.vou .c-pay { grid-area: pay; }
       .list.vou .c-en { justify-self: end; } .c-grp { grid-area: grp; }
       .list.vou .c-log { justify-self: end; }
     }
@@ -485,7 +492,7 @@
 
   <section id="conv" hidden>
     <h2 class="section-title" style="margin-top:4px">Online Payments</h2>
-    <p class="section-sub">Paid online bookings. Donor passes and manual payments have their own tabs.</p>
+    <p class="section-sub">Paid online bookings. Donor passes and manual individual payments have their own tabs.</p>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qConv" placeholder="Search name, number, reference" aria-label="Search online payments"></div>
     <div class="list" id="tConv"></div>
   </section>
@@ -801,7 +808,7 @@
     const n = document.querySelector('.tab[data-tab=gate] .n'); if (n) n.textContent = GATE.length;
   }
   function buildSections() {
-    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Online Payments</h2><p class="section-sub">Paid online bookings. Donor passes and manual payments have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search online payments')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
+    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Online Payments</h2><p class="section-sub">Paid online bookings. Donor passes and manual individual payments have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search online payments')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
     $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
     $('gate').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Entered Gate</h2><p class="section-sub">Only the bookings approved at the gate, newest first.</p></div><button type="button" class="dl" id="dlGate" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qGate', 'Search entered bookings')}<p class="entsum" id="entGate"></p><div class="list gate" id="tGate"></div>`;
@@ -996,7 +1003,7 @@
   const shownMan = () => { const q = ($('qMan') ? $('qMan').value : '').trim().toLowerCase(); return modeMan().filter((r) => match(r, q)); };
   function renderMan() {
     const rows = shownMan();
-    list($('tMan'), rows, modeMan().length ? 'No bookings match your search.' : manMode() ? `No ${manMode()} bookings yet.` : 'No manual payments yet.', (r) => `<span class="c-money"><span class="pill pill-paid">${inr(r.amount)} · ${esc(String(r.payment_mode || 'PAID').toUpperCase())}</span><small>by ${esc(r.booked_by || '—')}</small></span>`, manDetail, true);
+    list($('tMan'), rows, modeMan().length ? 'No bookings match your search.' : manMode() ? `No ${manMode()} bookings yet.` : 'No manual individual payments yet.', (r) => `<span class="c-money"><span class="pill pill-paid">${inr(r.amount)} · ${esc(String(r.payment_mode || 'PAID').toUpperCase())}</span><small>by ${esc(r.booked_by || '—')}</small></span>`, manDetail, true);
     entrySum('entMan', modeMan());
     const log = $('manLog');
     if (log) log.innerHTML = rows.map((r) => `<div class="acc-log"><time>${shortTime(r.created_at)}</time>${accLine({ type: 'booking', staff: r.booked_by || '—', ticket: String(r.ticket || '').replace(/^Welcome 2027 — /, ''), seats: people(r), customer: r.name, mode: r.payment_mode === 'UPI' ? 'UPI' : 'Cash', amount: Number(r.amount) || 0, reference: r.reference, note: r.payment_note || '' })}</div>`).join('') || '<div class="empty">Nothing yet.</div>';
@@ -1014,29 +1021,55 @@
         <div class="two"><div class="field"><label for="mName">Booker’s full name</label><input type="text" id="mName" maxlength="80" autocomplete="off"></div>
         <div class="field"><label for="mPhone">Mobile number</label><input type="tel" id="mPhone" inputmode="numeric" maxlength="14" placeholder="10-digit number" autocomplete="off"></div></div>
         <div class="field"><label for="mEmail">Email <em>(optional)</em></label><input type="email" id="mEmail" inputmode="email" autocapitalize="off" maxlength="120" autocomplete="off"></div>
-        <div class="two"><div class="field"><label for="mTicket">Ticket</label><select id="mTicket">${tks}</select></div>
+        <div class="two tkrow"><div class="field"><label for="mTicket">Ticket</label><select id="mTicket">${tks}</select></div>
         <div class="field"><label>People</label><div class="stepper"><button type="button" id="mMinus" aria-label="One person fewer">−</button><output id="mSeats" aria-live="polite">1</output><button type="button" id="mPlus" aria-label="One more person">+</button></div></div></div>
         <div class="field"><label>Payment received by</label><div class="modes">${modes}</div></div>
         <div class="field"><label for="mNote" id="mNoteLbl"></label><input type="text" id="mNote" maxlength="120" autocomplete="off"></div>
-        <div class="mtotal"><span id="mTotalLbl"></span><b id="mTotal"></b></div>
-        <button type="submit" class="btn" id="mSave">Save booking</button>
+        <div class="field vpay"><label>Payment</label>
+          <div class="vdue"><span>Amount to collect</span><b id="mTotal"></b><small id="mTotalLbl"></small></div>
+          <div class="vgot"><input type="number" id="mAmt" inputmode="numeric" min="1" placeholder="Amount collected (₹)" aria-label="Amount collected in rupees"><button type="button" class="tkbtn" id="mGot">Amount collected</button></div>
+          <p class="sendmsg" id="mPaid" role="status" style="margin:8px 0 0"></p></div>
+        <button type="submit" class="btn" id="mSave">Confirm booking</button>
         <p class="error" id="mErr" role="alert" style="margin:0"></p><div id="mDone"></div>
       </form>`;
-    $('manpay').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Manual Payments</h2><p class="section-sub">${USER.role === 'super' ? 'All manual bookings' : 'Your manual bookings'}, paid by cash or UPI.</p></div>
+    $('manpay').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Manual Individual Payments</h2><p class="section-sub">${USER.role === 'super' ? 'All manual individual bookings' : 'Your manual individual bookings'}, paid by cash or UPI.</p></div>
         <button type="button" class="dl" id="dlMan" aria-label="Download CSV">${dlIcon}<span>Download CSV</span></button></div>
-      ${searchBox('qMan', 'Search manual payments')}<div class="modes filt" role="radiogroup" aria-label="Filter by payment">${['', 'Cash', 'UPI'].map((m) => `<label><input type="radio" name="manFilter" value="${m}" ${m ? '' : 'checked'}>${m || 'All'} <b id="manN${m}"></b></label>`).join('')}</div><p class="section-sub" id="manSum"></p><p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>${USER.role === 'super' ? '<h2 class="section-title">Log</h2><div class="panel" id="manLog"></div>' : ''}`;
+      ${searchBox('qMan', 'Search manual individual payments')}<div class="modes filt" role="radiogroup" aria-label="Filter by payment">${['', 'Cash', 'UPI'].map((m) => `<label><input type="radio" name="manFilter" value="${m}" ${m ? '' : 'checked'}>${m || 'All'} <b id="manN${m}"></b></label>`).join('')}</div><p class="section-sub" id="manSum"></p><p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>${USER.role === 'super' ? '<h2 class="section-title">Log</h2><div class="panel" id="manLog"></div>' : ''}`;
     const seatsEl = $('mSeats');
     const price = () => Number($('mTicket').selectedOptions[0].dataset.price);
     const seats = () => Number(seatsEl.textContent);
     const mode = () => ($('mForm').querySelector('input[name=mMode]:checked') || {}).value;
     const upiOk = (v) => /^(?=.*\d)[A-Za-z0-9]{8,35}$/.test(v);
+    let got = false; // set only by the "Amount collected" button
+    const total = () => price() * seats();
+    const gotShow = () => {
+      $('mAmt').disabled = got;
+      $('mGot').textContent = got ? 'Change amount' : 'Amount collected'; $('mGot').classList.toggle('on', got);
+      $('mPaid').className = 'sendmsg ' + (got ? 'ok' : '');
+      const paid = Number($('mAmt').value);
+      $('mPaid').textContent = got ? `✓ ${inr(paid)} collected ${mode() === 'UPI' ? 'by UPI' : 'in cash'}${paid > total() ? ` · ${inr(paid - total())} extra` : ''}. Now press “Confirm booking”.` : '';
+    };
+    // A different ticket, number of people or way of paying means the money has to be confirmed again.
+    const ungot = () => { got = false; gotShow(); };
+    $('mAmt').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('mGot').click(); } });
+    $('mGot').addEventListener('click', () => {
+      $('mErr').textContent = '';
+      if (got) { ungot(); $('mAmt').focus(); return; }
+      const amount = Number($('mAmt').value);
+      const no = (text, input) => { $('mPaid').className = 'sendmsg bad'; $('mPaid').textContent = text; input.focus(); };
+      if (mode() === 'UPI' && !upiOk($('mNote').value.replace(/\s+/g, ''))) return no('Please enter the UPI transaction ID.', $('mNote'));
+      if (!Number.isInteger(amount) || amount < total()) return no(`Please collect at least ${inr(total())}, and enter it here.`, $('mAmt'));
+      got = true; gotShow();
+    });
+    $('mNote').addEventListener('input', () => { if (got && mode() === 'UPI') ungot(); });
     function sync() {
       const upi = mode() === 'UPI';
       $('mNoteLbl').innerHTML = upi ? 'UPI transaction ID <em>(required)</em>' : 'Payment note <em>(optional)</em>';
       $('mNote').required = upi;
       const n = seats();
       $('mMinus').disabled = n <= 1; $('mPlus').disabled = n >= 10;
-      $('mTotalLbl').textContent = `${n} × ${inr(price())}`; $('mTotal').textContent = inr(price() * n);
+      $('mTotalLbl').textContent = `${n} ${n === 1 ? 'person' : 'people'} × ${inr(price())}`; $('mTotal').textContent = inr(price() * n);
+      ungot();
     }
     $('mMinus').addEventListener('click', () => { seatsEl.textContent = Math.max(1, seats() - 1); sync(); });
     $('mPlus').addEventListener('click', () => { seatsEl.textContent = Math.min(10, seats() + 1); sync(); });
@@ -1044,7 +1077,7 @@
     $('mForm').querySelectorAll('input[name=mMode]').forEach((i) => i.addEventListener('change', () => { $('mErr').textContent = ''; sync(); }));
     $('qMan').addEventListener('input', renderMan);
     document.querySelectorAll('input[name=manFilter]').forEach((i) => i.addEventListener('change', renderMan));
-    $('dlMan').addEventListener('click', () => exportCsv('manual-payments', shownMan(), () => 'Paid (manual)', false));
+    $('dlMan').addEventListener('click', () => exportCsv('manual-individual-payments', shownMan(), () => 'Paid (manual)', false));
     $('mForm').addEventListener('submit', (e) => {
       e.preventDefault(); $('mErr').textContent = ''; $('mDone').innerHTML = '';
       const name = $('mName').value.trim(), phone = $('mPhone').value.replace(/\D/g, '').slice(-10);
@@ -1052,14 +1085,15 @@
       if (!/^[6-9]\d{9}$/.test(phone)) { $('mErr').textContent = 'Please enter a valid 10-digit mobile number.'; $('mPhone').focus(); return; }
       const note = mode() === 'UPI' ? $('mNote').value.replace(/\s+/g, '') : $('mNote').value.trim();
       if (mode() === 'UPI' && !upiOk(note)) { $('mErr').textContent = 'Please enter the UPI transaction ID.'; $('mNote').focus(); return; }
-      const body = { ticket: $('mTicket').value, name, phone, email: $('mEmail').value.trim(), seats: seats(), participants: [name], mode: mode(), note };
+      if (!got) { $('mErr').textContent = 'Enter the amount you collected, then press “Amount collected”.'; $('mAmt').focus(); return; }
+      const body = { ticket: $('mTicket').value, name, phone, email: $('mEmail').value.trim(), seats: seats(), participants: [name], mode: mode(), note, collected: Number($('mAmt').value) };
       busy($('mSave'), async () => {
         const r = await api('/api/newyear2027-manual', body).catch(() => null);
         if (!r) { $('mErr').textContent = 'Network error. Nothing was saved — please try again.'; return; }
         if (!r.ok) { $('mErr').textContent = r.data.error || 'Could not save the booking.'; return; }
         const b = r.data.booking;
-        $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking saved</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b>${b.payment_mode === 'Cash' ? `<br>Cash ${inr(b.amount)} to be given to the temple. It is listed in Cash Handover.` : ''}${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(b)}</div></div></div>`;
-        $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; seatsEl.textContent = '1'; sync();
+        $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking confirmed</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b>${b.payment_mode === 'Cash' ? `<br>Cash ${inr(b.amount)} to be given to the temple. It is listed in Cash Handover.` : ''}${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(b)}</div></div></div>`;
+        $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; $('mAmt').value = ''; seatsEl.textContent = '1'; sync();
         MAN = [{ ...b, page_source: 'manual' }, ...(MAN || [])]; renderMan();
       });
     });
@@ -1101,12 +1135,21 @@
     ? `<button type="button" class="tkbtn sendtk" data-psend="${esc(p.reference)}" data-i="${i}">${m.sentAt ? 'Send again' : 'Send'}</button>`
     : `<a class="tkbtn sendtk" data-phand="${esc(p.reference)}" data-i="${i}" href="${esc(passWa(p, m))}" target="_blank" rel="noopener">Send ticket</a>`;
   const memberList = (p) => `<ul class="mem">${p.members.map((m, i) => `<li><div><b>${esc(m.name)}</b>${i === 0 ? ' <em>HOD</em>' : ''}<small>${esc(m.phone)} · ${memberState(m)}</small></div>${memberSend(p, m, i)}</li>`).join('')}</ul>`;
+  const passPay = (p) => p.collected >= p.total ? `<span class="pill pill-paid">PAID ${inr(p.collected)}</span>` : '<span class="pill pill-unpaid">NOT PAID</span>';
+  const VDRAFT = {}; // what is typed in a booking's payment boxes, kept while the list redraws
+  function payDetail(p) {
+    const lines = p.payments.map((x) => `<li><div><b>${x.cancelledAt ? `<s>${inr(x.amount)}</s>` : inr(x.amount)}</b> ${esc(x.mode)}<small>Collected by ${esc(x.by)} · ${shortTime(x.at)}${x.note ? ' · Txn ID ' + esc(x.note) : ''}${x.cancelledAt ? ' · CANCELLED by ' + esc(x.cancelledBy || '') : ''}</small></div>${USER.role === 'super' && !x.cancelledAt ? `<button type="button" class="tkbtn" data-vcancel="${esc(x.id)}" data-ref="${esc(p.reference)}">Cancel</button>` : ''}</li>`).join('');
+    const left = p.total - p.collected, d = VDRAFT[p.reference] || {};
+    const form = left > 0 ? `<form class="vcol" data-vcol="${esc(p.reference)}" data-seen="${p.collected}" novalidate><div class="modes">${['Cash', 'UPI'].map((m) => `<label><input type="radio" name="vm-${esc(p.reference)}" value="${m}" ${(d.mode || 'Cash') === m ? 'checked' : ''}>${m}</label>`).join('')}</div><input type="text" class="vtx" maxlength="40" placeholder="UPI transaction ID" aria-label="UPI transaction ID" value="${esc(d.note || '')}"${d.mode === 'UPI' ? '' : ' hidden'}><input type="number" class="vam" inputmode="numeric" min="1" aria-label="Amount collected" value="${esc(d.amount ?? left)}"><button type="submit" class="tkbtn">Amount collected</button><p class="error" role="alert" style="width:100%;margin:0"></p></form>` : '';
+    return `<div style="grid-column:1/-1"><dt>Payment · ${inr(p.total)} for ${p.seats} ${p.seats === 1 ? 'person' : 'people'}${left > 0 ? ' · not collected yet' : ' · collected'}</dt><dd>${lines ? `<ul class="mem">${lines}</ul>` : ''}${form}</dd></div>`;
+  }
   function passDetail(p) {
     const left = PASS.whatsappOn && passEntered(p) < p.seats && p.members.length > 1 ? p.members.filter((m) => !m.sentAt).length : 0;
     const note = PNOTE[p.reference];
     return dl('Department', esc(p.group)) +
       dl('Reference', esc(p.reference)) + dl('Added by', esc(p.booked_by || '—')) + dl('Added on', fmt(p.created_at)) +
       dl('Entry', p.checked_in_at ? `${passEntered(p) >= p.seats ? 'Entered' : passEntered(p) + ' of ' + p.seats + ' entered'} · ${fmt(p.checked_in_at)} by ${esc(p.checked_in_by || '—')}` : 'Not yet') +
+      payDetail(p) +
       `<div style="grid-column:1/-1"><dt>People · one QR code for all</dt><dd>${memberList(p)}</dd></div>` +
       `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px">${left ? `<button type="button" class="tkbtn sendtk" data-pall="${esc(p.reference)}">Send to ${left} not sent yet</button>` : ''}<a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a><span class="sendmsg ${note ? note.cls : ''}" role="status">${note ? esc(note.text) : ''}</span></div>`;
   }
@@ -1116,12 +1159,13 @@
     const k = PKIND[type], el = $(k.list); if (!el) return;
     const rows = shownPasses(type), all = passRows(type);
     const open = new Set([...el.querySelectorAll('.item.open')].map((i) => i.dataset.ref));
-    el.innerHTML = `<div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>Number</span><span>People</span><span>Entry</span><span>WhatsApp</span><span></span></div>` +
-      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-num">${esc(p.phone)}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span><span class="c-en">${passEntry(p)}</span><span class="c-log">${passSent(p)}</span><span class="c-chev">${CHEV}</span></div>` +
+    el.innerHTML = `<div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>Number</span><span>People</span><span>Entry</span><span>WhatsApp</span><span>Payment</span><span></span></div>` +
+      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-num">${esc(p.phone)}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span><span class="c-en">${passEntry(p)}</span><span class="c-log">${passSent(p)}</span><span class="c-pay">${passPay(p)}</span><span class="c-chev">${CHEV}</span></div>` +
         `<div class="detail"${open.has(p.reference) ? '' : ' hidden'}><dl class="grid">${passDetail(p)}</dl></div></div>`).join('')
         : `<div class="empty">${all.length ? 'No bookings match your search.' : 'No voucher bookings yet.'}</div>`);
     const ppl = all.reduce((s, p) => s + p.seats, 0), inside = all.reduce((s, p) => s + passEntered(p), 0);
-    $('sumVou').innerHTML = all.length ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered` : '';
+    const got = all.reduce((s, p) => s + p.collected, 0);
+    $('sumVou').innerHTML = all.length ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered · <b>${inr(got)}</b> collected` : '';
     const badge = document.querySelector(`.tab[data-tab=${k.tab}] .n`); if (badge) badge.textContent = all.length;
   }
   const renderAllPasses = () => renderPasses('voucher');
@@ -1183,6 +1227,34 @@
     if (r && r.ok) keepPass(r.data.pass);
   });
 
+  $('vouchers').addEventListener('input', (e) => {
+    const f = e.target.closest('form[data-vcol]'); if (!f) return;
+    const mode = f.querySelector('input[type=radio]:checked').value;
+    f.querySelector('.vtx').hidden = mode !== 'UPI';
+    VDRAFT[f.dataset.vcol] = { mode, note: f.querySelector('.vtx').value, amount: f.querySelector('.vam').value };
+  });
+  $('vouchers').addEventListener('submit', (e) => {
+    const f = e.target.closest('form[data-vcol]'); if (!f) return;
+    e.preventDefault();
+    const ref = f.dataset.vcol, err = f.querySelector('.error'), p = findPass(ref);
+    const amount = Number(f.querySelector('.vam').value), mode = f.querySelector('input[type=radio]:checked').value;
+    if (!Number.isInteger(amount) || amount < p.total - p.collected) { err.textContent = `Please collect at least ${inr(p.total - p.collected)}.`; return; }
+    busy(f.querySelector('button'), async () => {
+      const r = await api('/api/newyear2027-passes', { action: 'collect', ref, seen: Number(f.dataset.seen), amount, mode, note: f.querySelector('.vtx').value }).catch(() => null);
+      if (r && r.ok) { delete VDRAFT[ref]; keepPass(r.data.pass); return; }
+      if (r && r.data.pass) { keepPass(r.data.pass); window.alert(r.data.error); return; }
+      err.textContent = (r && r.data.error) || 'Network error. Please check before trying again.';
+    });
+  });
+  $('vouchers').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-vcancel]'); if (!b) return;
+    if (!window.confirm('Cancel this payment entry? The money will no longer be counted.')) return;
+    busy(b, async () => {
+      const r = await api('/api/newyear2027-passes', { action: 'uncollect', ref: b.dataset.ref, id: b.dataset.vcancel }).catch(() => null);
+      if (r && r.ok) keepPass(r.data.pass); else window.alert((r && r.data.error) || 'Network error. Please try again.');
+    });
+  });
+
   // The Manual Booking tab offers each kind of booking the person has access to.
   function bookShell() {
     const kinds = [CAN_MANUAL && ['mbInd', 'Individual'], CAN_VOUCHER && ['mbVou', 'Voucher']].filter(Boolean);
@@ -1211,21 +1283,43 @@
     if (!r.ok) { err.textContent = r.data.error || 'Could not save the booking.'; return null; }
     return r.data;
   }
-  const savedBox = (p, extra) => okBox(`<b>Booking saved</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'person' : 'people'} · one QR code<br>Reference <b>${esc(p.reference)}</b><br><span class="sendmsg" role="status" data-pnote="${esc(p.reference)}">${extra}</span>${PASS.whatsappOn ? '' : memberList(p)}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
+  const savedBox = (p, extra) => okBox(`<b>Booking confirmed</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'person' : 'people'} · one QR code<br>${inr(p.collected)} collected<br>Reference <b>${esc(p.reference)}</b><br><span class="sendmsg" role="status" data-pnote="${esc(p.reference)}">${extra}</span>${PASS.whatsappOn ? '' : memberList(p)}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
 
   function passForms() { if (CAN_VOUCHER && PASS.voucher) voucherForm(); }
   function voucherForm() {
     const max = PASS.maxMembers;
-    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department, sent to every person in it. No payment.</p>
+    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department, sent to every person in it. ${inr(PASS.price)} is collected for each person.</p>
       <form class="panel mform" id="vForm" autocomplete="off" novalidate>
         <div class="two"><div class="field"><label for="vHod">Name of the HOD</label><input type="text" id="vHod" maxlength="80"></div>
         <div class="field"><label for="vDept">Department</label><input type="text" id="vDept" maxlength="60" list="depts"><datalist id="depts"></datalist></div></div>
         <div class="field"><label for="vCount">How many people <em>(including the HOD)</em></label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
         <div class="field"><p style="margin:0 0 8px;font-weight:600;color:var(--ink)">Please enter the name and mobile number of the people who are going to visit the event.</p><label>Name and mobile number of each person</label><div id="vPeople"></div></div>
-        <button type="submit" class="btn" id="vSave">Save voucher booking</button>
+        <div class="field vpay"><label>Payment</label>
+          <div class="vdue"><span>Amount to collect</span><b id="vTotal"></b><small id="vCalc"></small></div>
+          <div class="modes" role="radiogroup" aria-label="Paid by"><label><input type="radio" name="vMode" value="Cash" checked>Cash</label><label><input type="radio" name="vMode" value="UPI">UPI</label></div>
+          <input type="text" id="vTxn" maxlength="40" placeholder="UPI transaction ID" aria-label="UPI transaction ID" autocomplete="off" hidden>
+          <div class="vgot"><input type="number" id="vAmt" inputmode="numeric" min="1" placeholder="Amount collected (₹)" aria-label="Amount collected in rupees"><button type="button" class="tkbtn" id="vGot">Amount collected</button></div>
+          <p class="sendmsg" id="vPaid" role="status" style="margin:8px 0 0"></p></div>
+        <button type="submit" class="btn" id="vSave">Confirm voucher booking</button>
         <p class="error" id="vErr" role="alert" style="margin:0"></p><div id="vDone"></div>
       </form>`;
     const box = $('vPeople');
+    let got = null; // set only by the "Amount collected" button
+    const total = () => box.children.length * PASS.price;
+    const vMode = () => $('vForm').querySelector('input[name=vMode]:checked').value;
+    const payShow = () => {
+      $('vAmt').disabled = $('vTxn').disabled = Boolean(got);
+      $('vForm').querySelectorAll('input[name=vMode]').forEach((x) => { x.disabled = Boolean(got); });
+      $('vGot').textContent = got ? 'Change amount' : 'Amount collected'; $('vGot').classList.toggle('on', Boolean(got));
+      $('vPaid').className = 'sendmsg ' + (got ? 'ok' : '');
+      $('vPaid').textContent = got ? `✓ ${inr(got.amount)} collected ${got.mode === 'UPI' ? 'by UPI' : 'in cash'}${got.amount > total() ? ` · ${inr(got.amount - total())} extra` : ''}. Now press “Confirm voucher booking”.` : '';
+    };
+    const payTotals = () => {
+      const n = box.children.length;
+      $('vTotal').textContent = inr(total()); $('vCalc').textContent = `${n} ${n === 1 ? 'person' : 'people'} × ${inr(PASS.price)}`;
+      if (got && got.due !== total()) got = null; // the number of people changed: collect again
+      payShow();
+    };
     const row = (i) => `<div class="vrow"><span>${i + 1}</span><input type="text" class="vn" maxlength="80" placeholder="Name" aria-label="Name of person ${i + 1}"><input type="tel" class="vp" inputmode="numeric" maxlength="14" placeholder="Mobile number" aria-label="Mobile number of person ${i + 1}"></div>`;
     // Rows are added or removed one at a time, so nothing already typed is lost.
     const setCount = (n) => {
@@ -1234,8 +1328,20 @@
       while (box.children.length > n) box.lastElementChild.remove();
       $('vCount').value = n; $('vMinus').disabled = n <= 1; $('vPlus').disabled = n >= max;
       box.querySelector('.vn').value = $('vHod').value;
+      payTotals();
     };
     setCount(1); fillDepartments();
+    $('vForm').querySelectorAll('input[name=vMode]').forEach((x) => x.addEventListener('change', () => { $('vTxn').hidden = vMode() !== 'UPI'; }));
+    $('vAmt').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('vGot').click(); } });
+    $('vGot').addEventListener('click', () => {
+      $('vErr').textContent = '';
+      if (got) { got = null; payShow(); $('vAmt').focus(); return; }
+      const amount = Number($('vAmt').value), mode = vMode(), note = mode === 'UPI' ? $('vTxn').value.replace(/\s+/g, '') : '';
+      const no = (text, input) => { $('vPaid').className = 'sendmsg bad'; $('vPaid').textContent = text; input.focus(); };
+      if (mode === 'UPI' && !/^(?=.*\d)[A-Za-z0-9]{8,35}$/.test(note)) return no('Please enter the UPI transaction ID.', $('vTxn'));
+      if (!Number.isInteger(amount) || amount < total()) return no(`Please collect at least ${inr(total())}, and enter it here.`, $('vAmt'));
+      got = { amount, mode, note, due: total() }; payShow();
+    });
     $('vMinus').addEventListener('click', () => setCount(box.children.length - 1));
     $('vPlus').addEventListener('click', () => setCount(box.children.length + 1));
     // While a number is being typed ("1", then "12") rows are only added; they are removed once typing is finished.
@@ -1258,12 +1364,14 @@
         if (!phoneOk(digits(ph.value))) return fail(`Please enter a valid 10-digit mobile number for person ${i + 1}.`, ph);
         members.push({ name: i ? n.value.trim() : name, phone: digits(ph.value) });
       }
+      if (!got) return fail('Enter the amount you collected, then press “Amount collected”.', $('vAmt'));
       busy($('vSave'), async () => {
-        const data = await savePass({ action: 'create', type: 'voucher', name, department, members }, $('vErr'));
+        const data = await savePass({ action: 'create', type: 'voucher', name, department, members, payment: got }, $('vErr'));
         if (!data) return;
         const p = data.pass;
         keepPass(p); fillDepartments();
         $('vDone').innerHTML = savedBox(p, data.whatsapp === 'off' ? 'WhatsApp is not connected here. Send it to each person below.' : 'Sending on WhatsApp…');
+        got = null; $('vAmt').value = ''; $('vTxn').value = ''; $('vTxn').hidden = true; $('vForm').querySelector('input[name=vMode][value=Cash]').checked = true;
         $('vHod').value = ''; $('vDept').value = ''; box.innerHTML = ''; setCount(1);
         if (data.whatsapp === 'pending') await sendGroup(p.reference, false, noteOn(p.reference));
       });
@@ -1281,47 +1389,49 @@
   }
   // One line for each person, so a department can be read as a list.
   function exportPasses(type) {
-    const head = ['S.No', 'Department', 'Name', 'Number', 'Reference', 'People on the QR', 'Entered', 'WhatsApp sent (IST)', 'Added by', 'Added on (IST)'];
+    const head = ['S.No', 'Department', 'Name', 'Number', 'Reference', 'People on the QR', 'Entered', 'WhatsApp sent (IST)', 'Added by', 'Added on (IST)', 'Amount to collect (INR)', 'Collected (INR)'];
     let n = 0;
-    const lines = [head].concat(shownPasses(type).flatMap((p) => p.members.map((m) => [++n, p.group, m.name, m.phone, p.reference, p.seats, passEntered(p), m.sentAt ? fmt(m.sentAt) : '', p.booked_by || '', fmt(p.created_at)])));
+    const lines = [head].concat(shownPasses(type).flatMap((p) => p.members.map((m, i) => [++n, p.group, m.name, m.phone, p.reference, p.seats, passEntered(p), m.sentAt ? fmt(m.sentAt) : '', p.booked_by || '', fmt(p.created_at)].concat(i ? ['', ''] : [p.total, p.collected]))));
     saveCsv(type + '-bookings', lines.map((r) => r.map(cell).join(',')));
   }
 
-  /* ---------- accounts: cash from manual bookings ---------- */
+  /* ---------- accounts: cash from manual and voucher bookings ---------- */
   let ACC = null;
-  const accLine = (l) => l.type === 'booking'
+  const accLine = (l) => l.type === 'voucher'
+    ? `<div>Collected by <b>${esc(l.staff)}</b> · ${esc(l.ticket)} (${l.seats} people, HOD ${esc(l.customer)})<small>${l.mode === 'Cash' ? `${esc(l.staff)} needs to give ${inr(l.amount)} to the temple` : 'Paid by UPI · nothing to hand over'} · ${esc(l.reference)}${l.note ? ' · Txn ID ' + esc(l.note) : ''}${l.cancelledAt ? ' · CANCELLED' : ''}</small></div><em>${inr(l.amount)}<small>${l.mode}</small></em>`
+    : l.type === 'booking'
     ? `<div>Booked by <b>${esc(l.staff)}</b> · ${esc(l.ticket)} × ${l.seats} for ${esc(l.customer)}<small>${l.mode === 'Cash' ? `${esc(l.staff)} needs to give ${inr(l.amount)} to the temple` : 'Paid by UPI · nothing to hand over'} · ${esc(l.reference)}${l.note ? ' · ' + (l.mode === 'UPI' ? 'Txn ID ' : '') + esc(l.note) : ''}</small></div><em>${inr(l.amount)}<small>${l.mode}</small></em>`
     : `<div>Received from <b>${esc(l.staff)}</b><small>Recorded by ${esc(l.by)}${l.note ? ' · ' + esc(l.note) : ''}${l.cancelledAt ? ` · CANCELLED ${fmt(l.cancelledAt)} by ${esc(l.cancelledBy || '')}` : ''}</small>${!l.cancelledAt ? `<button type="button" class="undo" data-cancel="${esc(l.id)}">Cancel this entry</button>` : ''}</div><em class="in">${inr(l.amount)}<small>received</small></em>`;
   function renderAccounts() {
     const a = ACC, title = '<h2 class="section-title" style="margin-top:4px">Cash Handover</h2>';
-    const mine = (due) => `<div class="hero acc-mine"><div class="lbl">Amount you need to pay</div><div class="val">${inr(due)}</div><div class="sub">${due > 0 ? 'Cash from your manual bookings. Please give it to the temple.' : 'Nothing to pay.'}</div></div>`;
+    const mine = (due) => `<div class="hero acc-mine"><div class="lbl">Amount you need to pay</div><div class="val">${inr(due)}</div><div class="sub">${due > 0 ? 'Cash from your bookings. Please give it to the temple.' : 'Nothing to pay.'}</div></div>`;
     // Staff are told one thing only: what they still have to pay.
     if (a.scope === 'mine') {
       $('accounts').innerHTML = title + mine(a.due);
       return;
     }
     const t = a.totals, one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-    const mix = (p) => `<span class="mix">${[['tk-standard', 'Standard', p.standard], ['tk-special', 'Special', p.special], ['tk-entry', 'Event Only', p.event]].map(([c, n, v]) => `<span class="tk ${c}${v ? '' : ' none'}">${n} <b>${v}</b></span>`).join('')}</span>`;
+    const mix = (p) => `<span class="mix">${[['tk-standard', 'Standard', p.standard], ['tk-special', 'Special', p.special], ['tk-entry', 'Event Only', p.event], ['tk-voucher', 'Voucher', p.voucher]].map(([c, n, v]) => `<span class="tk ${c}${v ? '' : ' none'}">${n} <b>${v}</b></span>`).join('')}</span>`;
     const sold = (p) => `<span class="bk"><i>Tickets sold</i>${p.tickets}</span>`;
     const rows = a.people.map((p) => `<div class="acc-row" data-staff="${esc(p.id)}"><span class="nm">${esc(p.name)}${mix(p)}</span>${sold(p)}<span><i>Cash collected</i>${inr(p.cash)}</span><span><i>Given</i>${inr(p.given)}</span><span class="due${p.due > 0 ? '' : ' zero'}"><i>To give</i>${inr(p.due)}</span><span class="act">${p.due > 0 ? '<button type="button" class="tkbtn" data-receive>Received cash</button>' : p.cash ? '<span class="pill pill-paid">SETTLED</span>' : `<span class="pill pill-wait">${p.upi ? 'UPI ONLY' : 'NO BOOKINGS'}</span>`}</span></div>`).join('');
-    $('accounts').innerHTML = `${title}<p class="section-sub">Money from manual bookings. Cash stays with the person who booked until it is given to the temple.</p>
-      <div class="hero acc-all"><div class="lbl">Overall manual bookings</div><div class="val">${inr(t.cash + t.upi)}</div><div class="sub">${one(t.bookings, 'booking')} · ${one(t.tickets, 'ticket')} · ${t.entered} entered · UPI ${inr(t.upi)}</div>
+    $('accounts').innerHTML = `${title}<p class="section-sub">Money from manual and voucher bookings. Cash stays with the person who collected it until it is given to the temple.</p>
+      <div class="hero acc-all"><div class="lbl">Overall manual and voucher bookings</div><div class="val">${inr(t.cash + t.upi)}</div><div class="sub">${one(t.bookings, 'booking')} · ${one(t.tickets, 'ticket')} · ${t.entered} entered · UPI ${inr(t.upi)}</div>
         <div class="acc-sum"><div><span>Cash collected</span><b>${inr(t.cash)}</b></div><div><span>Given</span><b>${inr(t.given)}</b></div><div><span>To give</span><b class="gold">${inr(t.due)}</b></div></div></div>
       ${mine(Math.max(0, (a.people.find((p) => p.id === 'super') || {}).due || 0))}
       <h2 class="section-title">By person</h2>
-      <div class="list">${a.people.length ? `<div class="acc-row head"><span>Name</span><span>Tickets sold</span><span>Cash collected</span><span>Given</span><span>To give</span><span></span></div>${rows}${a.people.length > 1 ? `<div class="acc-row total"><span class="nm">Total${mix(t)}</span>${sold(t)}<span><i>Cash collected</i>${inr(t.cash)}</span><span><i>Given</i>${inr(t.given)}</span><span><i>To give</i>${inr(t.due)}</span><span></span></div>` : ''}` : '<div class="empty">Nobody has manual booking access yet.</div>'}</div>
+      <div class="list">${a.people.length ? `<div class="acc-row head"><span>Name</span><span>Tickets sold</span><span>Cash collected</span><span>Given</span><span>To give</span><span></span></div>${rows}${a.people.length > 1 ? `<div class="acc-row total"><span class="nm">Total${mix(t)}</span>${sold(t)}<span><i>Cash collected</i>${inr(t.cash)}</span><span><i>Given</i>${inr(t.given)}</span><span><i>To give</i>${inr(t.due)}</span><span></span></div>` : ''}` : '<div class="empty">Nobody has booking access yet.</div>'}</div>
       <div class="head-row" style="margin-top:28px"><h2 class="section-title" style="margin:0">Cash received</h2><button type="button" class="dl" id="dlAcc" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>
       <div class="panel" style="margin-top:12px">${a.log.filter((l) => l.type === 'received').map((l) => `<div class="acc-log${l.cancelledAt ? ' off' : ''}"><time>${shortTime(l.at)}</time>${accLine(l)}</div>`).join('') || '<div class="empty">No cash received yet.</div>'}</div>`;
     $('dlAcc').addEventListener('click', exportAccounts);
   }
   function exportAccounts() {
-    const lines = [['Date (IST)', 'Entry', 'Person', 'Customer', 'Ticket', 'People', 'Paid by', 'Amount (INR)', 'Reference', 'Note', 'Recorded by', 'Cancelled']].concat(ACC.log.map((l) => l.type === 'booking'
-      ? [fmt(l.at), 'Booking', l.staff, l.customer, l.ticket, l.seats, l.mode, l.amount, l.reference, l.note, '', '']
+    const lines = [['Date (IST)', 'Entry', 'Person', 'Customer', 'Ticket', 'People', 'Paid by', 'Amount (INR)', 'Reference', 'Note', 'Recorded by', 'Cancelled']].concat(ACC.log.map((l) => l.type !== 'received'
+      ? [fmt(l.at), l.type === 'voucher' ? 'Voucher payment' : 'Booking', l.staff, l.customer, l.ticket, l.seats, l.mode, l.amount, l.reference, l.note, '', l.cancelledAt ? 'Yes' : '']
       : [fmt(l.at), 'Cash received', l.staff, '', '', '', '', l.amount, '', l.note, l.by, l.cancelledAt ? 'Yes' : '']));
     saveCsv('cash-handover', lines.map((r) => r.map(cell).join(',')));
   }
   async function loadAccounts() {
-    if (!CAN_MANUAL) return;
+    if (!CAN_MANUAL && !CAN_VOUCHER) return;
     if (!ACC) $('accounts').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
     const r = await api('/api/newyear2027-accounts').catch(() => null);
     if (!r || !r.ok) { $('accounts').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load cash handover.') + '</div>'; ACC = null; return; }
@@ -1527,13 +1637,13 @@
     if (HASDASH) t.push(['dash', 'Dashboard']);
     if (CAN_SCAN && USER.role === 'super') t.push(['scan', 'Scan Tickets']);
     if (CONV) t.push(['conv', 'Online Payments', CONV.length]);
-    if (CAN_MANUAL) t.push(['manpay', 'Manual Payments', USER.role === 'super' && MANROWS ? MANROWS.length : undefined]);
+    if (CAN_MANUAL) t.push(['manpay', 'Manual Individual Payments', USER.role === 'super' && MANROWS ? MANROWS.length : undefined]);
     if (CAN_VOUCHER) t.push(['vouchers', 'Voucher Bookings', passRows('voucher').length]);
     if (FREE) t.push(['free', 'Donor Passes', FREE.length]);
     if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
     if (CONV || FREE || CAN_VOUCHER) t.push(['gate', 'Entered Gate', GATE.length]);
     if (CAN_MANUAL || CAN_VOUCHER) t.push(['manual', 'Manual Booking']);
-    if (CAN_MANUAL) t.push(['accounts', 'Cash Handover']);
+    if (CAN_MANUAL || CAN_VOUCHER) t.push(['accounts', 'Cash Handover']);
     if (USER.role === 'super') t.push(['staff', 'Staff', 0]);
     document.querySelector('.tabs').innerHTML = t.map(([k, label, n]) => `<button type="button" class="tab" data-tab="${k}">${label}${n === undefined ? '' : ` <span class="n">${n}</span>`}</button>`).join('');
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));

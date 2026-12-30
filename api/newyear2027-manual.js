@@ -86,7 +86,12 @@ module.exports = async function handler(req, res) {
     if (hasLink(note)) return res.status(400).json({ error: 'The payment note cannot contain a link.' });
     const names = (Array.isArray(b.participants) ? b.participants : []).slice(0, seats).map((n) => clean(n, 80)).filter((n) => n && !hasLink(n));
     const participants = names.length ? names.join('; ') : name;
-    const amount = ticket.price * seats;
+    const price = ticket.price * seats;
+    // What the staff member says they collected: the price or more, never less. It is what they must hand over, so it is what is saved.
+    // (A page opened before this was added sends nothing.)
+    const amount = b.collected === undefined ? price : Number(b.collected);
+    if (!Number.isInteger(amount) || amount < price) return res.status(400).json({ error: `Please collect at least ₹${price}.` });
+    if (amount > 1000000) return res.status(400).json({ error: 'That amount looks too big. Please check it.' });
 
     if (A.throttled(`manual:${user.id}`, 60, 3600000)) return res.status(429).json({ error: 'Too many bookings in a short time. Please wait a little.' });
 
