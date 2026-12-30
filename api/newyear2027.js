@@ -59,7 +59,7 @@ let donorTableReady = null;
  */
 const MAX_DONOR_SEATS = 5;
 // Registration from the donor page closed at 1:00 PM on 30 December 2026. Set to false to open it again.
-const DONOR_CLOSED = true;
+const DONOR_CLOSED = false;
 const apiCache = new Map();
 let apiTrusted = { ok: null, at: 0 };
 async function callDonorApi(mobile) {
