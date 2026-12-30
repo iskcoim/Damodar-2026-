@@ -258,6 +258,9 @@
     .vpay input[type="text"] { width: 100%; margin-bottom: 10px; }
     .vgot { display: flex; flex-wrap: wrap; gap: 8px; } .vgot input { flex: 1; min-width: 150px; } .vgot .tkbtn { min-height: 48px; }
     .vgot .tkbtn.on { border-color: var(--green); color: var(--green); }
+    .upiqr { margin: 0; padding: 14px; justify-self: center; width: 100%; max-width: 300px; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    .upiqr[hidden] { display: none; } .upiqr img { display: block; width: 100%; height: auto; }
+    .upiqr figcaption { display: grid; gap: 2px; margin-top: 8px; } .upiqr b { font-size: 1.05rem; } .upiqr span { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
     .vcol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; } .vcol .modes { flex-wrap: nowrap; } .vcol input { flex: 1; min-width: 130px; } .vcol .tkbtn { min-height: 48px; }
     .mem { list-style: none; padding: 0; margin: 6px 0 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .mem li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; color: var(--ink); }
@@ -1024,6 +1027,7 @@
         <div class="two tkrow"><div class="field"><label for="mTicket">Ticket</label><select id="mTicket">${tks}</select></div>
         <div class="field"><label>People</label><div class="stepper"><button type="button" id="mMinus" aria-label="One person fewer">−</button><output id="mSeats" aria-live="polite">1</output><button type="button" id="mPlus" aria-label="One more person">+</button></div></div></div>
         <div class="field"><label>Payment received by</label><div class="modes">${modes}</div></div>
+        <figure class="upiqr" id="mQr" hidden><img src="/newyear/upi-qr.png" alt="UPI QR code to receive the payment" width="596" height="592"><figcaption><b id="mQrAmt"></b><span>ISKCON · 8438416108@sbi</span></figcaption></figure>
         <div class="field"><label for="mNote" id="mNoteLbl"></label><input type="text" id="mNote" maxlength="120" autocomplete="off"></div>
         <div class="field vpay"><label>Payment</label>
           <div class="vdue"><span>Amount to collect</span><b id="mTotal"></b><small id="mTotalLbl"></small></div>
@@ -1069,6 +1073,7 @@
       const n = seats();
       $('mMinus').disabled = n <= 1; $('mPlus').disabled = n >= 10;
       $('mTotalLbl').textContent = `${n} ${n === 1 ? 'person' : 'people'} × ${inr(price())}`; $('mTotal').textContent = inr(price() * n);
+      $('mQr').hidden = !upi; $('mQrAmt').textContent = `Scan and pay ${inr(price() * n)}`;
       ungot();
     }
     $('mMinus').addEventListener('click', () => { seatsEl.textContent = Math.max(1, seats() - 1); sync(); });
@@ -1297,6 +1302,7 @@
         <div class="field vpay"><label>Payment</label>
           <div class="vdue"><span>Amount to collect</span><b id="vTotal"></b><small id="vCalc"></small></div>
           <div class="modes" role="radiogroup" aria-label="Paid by"><label><input type="radio" name="vMode" value="Cash" checked>Cash</label><label><input type="radio" name="vMode" value="UPI">UPI</label></div>
+          <figure class="upiqr" id="vQr" hidden><img src="/newyear/upi-qr.png" alt="UPI QR code to receive the payment" width="596" height="592"><figcaption><b id="vQrAmt"></b><span>ISKCON · 8438416108@sbi</span></figcaption></figure>
           <input type="text" id="vTxn" maxlength="40" placeholder="UPI transaction ID" aria-label="UPI transaction ID" autocomplete="off" hidden>
           <div class="vgot"><input type="number" id="vAmt" inputmode="numeric" min="1" placeholder="Amount collected (₹)" aria-label="Amount collected in rupees"><button type="button" class="tkbtn" id="vGot">Amount collected</button></div>
           <p class="sendmsg" id="vPaid" role="status" style="margin:8px 0 0"></p></div>
@@ -1316,6 +1322,7 @@
     };
     const payTotals = () => {
       const n = box.children.length;
+      $('vQrAmt').textContent = `Scan and pay ${inr(total())}`;
       $('vTotal').textContent = inr(total()); $('vCalc').textContent = `${n} ${n === 1 ? 'person' : 'people'} × ${inr(PASS.price)}`;
       if (got && got.due !== total()) got = null; // the number of people changed: collect again
       payShow();
@@ -1331,7 +1338,7 @@
       payTotals();
     };
     setCount(1); fillDepartments();
-    $('vForm').querySelectorAll('input[name=vMode]').forEach((x) => x.addEventListener('change', () => { $('vTxn').hidden = vMode() !== 'UPI'; }));
+    $('vForm').querySelectorAll('input[name=vMode]').forEach((x) => x.addEventListener('change', () => { $('vTxn').hidden = $('vQr').hidden = vMode() !== 'UPI'; }));
     $('vAmt').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('vGot').click(); } });
     $('vGot').addEventListener('click', () => {
       $('vErr').textContent = '';
@@ -1371,7 +1378,7 @@
         const p = data.pass;
         keepPass(p); fillDepartments();
         $('vDone').innerHTML = savedBox(p, data.whatsapp === 'off' ? 'WhatsApp is not connected here. Send it to each person below.' : 'Sending on WhatsApp…');
-        got = null; $('vAmt').value = ''; $('vTxn').value = ''; $('vTxn').hidden = true; $('vForm').querySelector('input[name=vMode][value=Cash]').checked = true;
+        got = null; $('vAmt').value = ''; $('vTxn').value = ''; $('vTxn').hidden = $('vQr').hidden = true; $('vForm').querySelector('input[name=vMode][value=Cash]').checked = true;
         $('vHod').value = ''; $('vDept').value = ''; box.innerHTML = ''; setCount(1);
         if (data.whatsapp === 'pending') await sendGroup(p.reference, false, noteOn(p.reference));
       });
