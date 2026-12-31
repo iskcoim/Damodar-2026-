@@ -630,13 +630,12 @@
     /* One pass only (₹599): a single centred card */
     .s-tickets .ticket-grid { grid-template-columns: 1fr !important; max-width: 400px !important; margin-left: auto !important; margin-right: auto !important; }
       /* Scarcity note that sits by the price and the booking buttons */
-    .few-seats { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 10px; font-weight: 800; font-size: 0.92rem; color: #FF9F5A; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
-    .few-seats::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #FF4D3D; animation: fewDot 1.4s ease-in-out infinite; }
+    .few-seats { display: block; margin-top: 10px; font-weight: 800; font-size: 0.92rem; line-height: 1.4; text-align: center; color: #FF9F5A; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+    .few-seats::before { content: ""; display: inline-block; vertical-align: 1px; margin-right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #FF4D3D; animation: fewDot 1.4s ease-in-out infinite; }
     @keyframes fewDot { 50% { opacity: .25; } }
     @media (prefers-reduced-motion: reduce) { .few-seats::before { animation: none; } }
-    .sticky-cta-text .few-seats { justify-content: flex-start; gap: 5px; margin: 1px 0 0; color: #FF9F5A; font-size: 0.72rem; white-space: nowrap; }
-    .sticky-cta-text .few-seats::before { width: 6px; height: 6px; }
-    @media (max-width: 360px) { .sticky-cta-text .few-seats { white-space: normal; font-size: 0.66rem; } }
+    .sticky-cta-text .few-seats { text-align: left; margin: 1px 0 0; color: #FF9F5A; font-size: 0.66rem; line-height: 1.3; }
+    .sticky-cta-text .few-seats::before { width: 6px; height: 6px; margin-right: 5px; }
 </style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
@@ -707,7 +706,7 @@
         <div class="hero-cta">
           <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
         </div>
-        <p class="hero-from"><span data-eo="Event Only ₹299 · Without dinner" class="lg">Registration starts at ₹599</span><span data-eo="Event Only <b>₹299</b> · Without dinner" class="sh">Passes from <b>₹599</b> · Dinner included</span><span class="few-seats">Very few seats available</span></p>
+        <p class="hero-from"><span data-eo="Event Only ₹299 · Without dinner" class="lg">Registration starts at ₹599</span><span data-eo="Event Only <b>₹299</b> · Without dinner" class="sh">Passes from <b>₹599</b> · Dinner included</span><span class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</span></p>
       </div>
     </div>
   </section>
@@ -729,7 +728,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="few-seats">Very few seats available</p>
+        <p class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</p>
         <p data-eo="Kirtan, talks, campfire and games. Save your seat for the evening." class="sec-cta-line">Kirtan, talks, campfire, games and dinner. Save your seat for the evening.</p>
       </div>
     </div>
@@ -750,7 +749,7 @@
           <div class="ticket-emoji">🎟️</div>
           <div data-eo="Event Only" class="ticket-name">Standard</div>
           <div class="ticket-price-row"><span data-eo="₹299" class="ticket-price">₹599</span></div>
-          <p class="few-seats" style="margin:-6px 0 14px">Very few seats available</p>
+          <p class="few-seats" data-eo="Very few seats available" style="margin:-6px 0 14px">The price has been updated to ₹599 due to last-minute booking management.</p>
           <ul class="pass-points">
             <li class="yes">Full access to the event experience</li>
             <li data-eo="Without dinner" class="yes">15-item dinner prasadam included</li>
@@ -765,7 +764,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="few-seats">Very few seats available</p>
+        <p class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</p>
         <p data-eo="Event Only ₹299 per person, without dinner." class="sec-cta-line">Just ₹599 per person, dinner included.</p>
       </div>
     </div>
@@ -786,7 +785,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="few-seats">Very few seats available</p>
+        <p class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</p>
         <p class="sec-cta-line">Be part of the kirtan under the stars this year.</p>
       </div>
     </div>
@@ -805,7 +804,7 @@
       </a>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="few-seats">Very few seats available</p>
+        <p class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</p>
         <p class="sec-cta-line">Last year was packed. Book early for 2027!</p>
       </div>
     </div>
@@ -825,7 +824,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="few-seats">Very few seats available</p>
+        <p class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</p>
         <p class="sec-cta-line">Celebrate the New Year at the temple with your family.</p>
       </div>
     </div>
@@ -861,7 +860,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div data-eo="Required for all aged 5 &amp; above<br>Event Only ₹299, without dinner<br>Very few seats available" class="detail-val">Required for all aged 5 &amp; above<br>₹599 per person<br>Very few seats available</div>
+              <div data-eo="Required for all aged 5 &amp; above<br>Event Only ₹299, without dinner<br>Very few seats available" class="detail-val">Required for all aged 5 &amp; above<br>₹599 per person<br>The price has been updated to ₹599 due to last-minute booking management.</div>
             </div>
           </div>
           <div class="detail-item">
@@ -875,14 +874,14 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="few-seats">Very few seats available</p>
+        <p class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</p>
         <p data-eo="Event Only ₹299, without dinner." class="sec-cta-line">Registration starts at ₹599.</p>
       </div>
     </div>
   </section>
 
   <div class="sticky-cta" id="stickyCta" aria-hidden="true">
-    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span data-eo="31 Dec · 7 PM · Event Only ₹299">31 Dec · 7 PM · from ₹599</span><span class="few-seats">Very few seats available</span></div>
+    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span data-eo="31 Dec · 7 PM · Event Only ₹299">31 Dec · 7 PM · from ₹599</span><span class="few-seats" data-eo="Very few seats available">Price updated to ₹599 (last-minute booking)</span></div>
     <a class="btn-gold" href="/newyear2027/register" tabindex="-1">Book Your Seat</a>
   </div>
 
@@ -902,7 +901,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="few-seats">Very few seats available</p>
+        <p class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</p>
       </div>
     </div>
   </section>
