@@ -358,6 +358,9 @@
     .bandhint { --band: #FFFFFF; justify-self: center; display: inline-flex; align-items: center; gap: 9px; font-size: .95rem; font-weight: 500; color: var(--ink); }
     .bandhint.yellow { --band: #FFC40C; }
     .bandhint.violet { --band: #7C3AED; }
+    .vedit { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--gold); border-radius: 14px; background: #fff; }
+    .vedit select, .vedit input { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; font: inherit; font-size: 16px; background: #FBFAF8; color: var(--ink); }
+    .vbtns { display: flex; gap: 8px; }
     .bandhint i { width: 12px; height: 12px; border-radius: 50%; background: var(--band); box-shadow: 0 0 0 1px rgba(22,19,42,.2); }
     body.bs-open { overflow: hidden; }
     .bandshow { --band: #F4F2EC; --glow: rgba(214,222,255,.17); position: fixed; inset: 0; z-index: 1000; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: #fff; padding: calc(18px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom)); background: radial-gradient(120% 70% at 50% 34%, var(--glow), transparent 62%), #0B0918; animation: bs-fade .35s ease-out both; }
@@ -668,7 +671,7 @@
   /* ---------- screens ---------- */
   function showAuth(msg) {
     closeBandShow();
-    USER = null; MCFG = null; MAN = null; ACC = null; PASS = null; $('manual').innerHTML = ''; $('manpay').innerHTML = ''; $('accounts').innerHTML = ''; $('vouchers').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
+    USER = null; MCFG = null; MAN = null; ACC = null; PASS = null; VEDIT = null; $('manual').innerHTML = ''; $('manpay').innerHTML = ''; $('accounts').innerHTML = ''; $('vouchers').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
     $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
     ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'vouchers', 'accounts', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
     $('loginWrap').hidden = false; $('thanks').hidden = true; $('authForms').hidden = false;
@@ -1257,7 +1260,7 @@
 
   /* ---------- voucher bookings ---------- */
   // One QR code for a whole department.
-  let PASS = null, BOOK_KIND = '';
+  let PASS = null, BOOK_KIND = '', VEDIT = null; // VEDIT: the booking whose volunteer type is being changed
   const PKIND = { voucher: { tab: 'vouchers', list: 'tVou', q: 'qVou' } };
   const passRows = (type) => (PASS && PASS[type]) || [];
   const findPass = (ref) => passRows('voucher').find((p) => p.reference === ref);
@@ -1270,8 +1273,38 @@
       dl('Reference', esc(p.reference)) + dl('Added by', esc(p.booked_by || '—')) + dl('Added on', fmt(p.created_at)) +
       dl('Entry', p.checked_in_at ? `${passEntered(p) >= p.seats ? 'Entered' : passEntered(p) + ' of ' + p.seats + ' entered'} · ${fmt(p.checked_in_at)} by ${esc(p.checked_in_by || '—')}` : 'Not yet') +
       (p.members.length ? `<div style="grid-column:1/-1"><dt>Names</dt><dd>${memberList(p)}</dd></div>` : '') + // older bookings only
-      `<div style="grid-column:1/-1"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`;
+      (VEDIT && VEDIT.ref === p.reference ? editBox() : `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px">${CLOSED_FOR_ME ? '' : `<button type="button" class="tkbtn" data-vedit="${esc(p.reference)}">Edit volunteer type</button>`}<a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
   }
+  // Kept in VEDIT, so the list refreshing does not lose what is being typed.
+  const editBox = () => `<div class="vedit" style="grid-column:1/-1">
+      <div class="field"><label>Volunteer type</label><select data-vtype aria-label="Volunteer type">${[['', 'Choose…'], ['event', 'Event Volunteers'], ['regular', 'Regular Volunteers']].map(([k, t]) => `<option value="${k}"${VEDIT.volunteer === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field" data-vbox${VEDIT.volunteer === 'regular' ? '' : ' hidden'}><label>Collected amount (₹)</label><input type="number" data-vamt inputmode="numeric" min="1" aria-label="Collected amount in rupees" value="${esc(VEDIT.amount)}"></div>
+      <div class="vbtns"><button type="button" class="tkbtn" data-vsave>Save</button><button type="button" class="tkbtn" data-vcancel>Cancel</button></div>
+      <p class="error" data-verr role="alert" style="margin:0">${esc(VEDIT.error || '')}</p></div>`;
+  $('vouchers').addEventListener('input', (e) => {
+    if (!VEDIT) return;
+    if (e.target.matches('[data-vtype]')) { VEDIT.volunteer = e.target.value; e.target.closest('.vedit').querySelector('[data-vbox]').hidden = VEDIT.volunteer !== 'regular'; }
+    if (e.target.matches('[data-vamt]')) VEDIT.amount = e.target.value;
+  });
+  $('vouchers').addEventListener('click', async (e) => {
+    const start = e.target.closest('[data-vedit]');
+    if (start) {
+      const p = findPass(start.dataset.vedit); if (!p) return;
+      VEDIT = { ref: p.reference, volunteer: p.volunteer || '', amount: p.collected || '' };
+      return renderAllPasses();
+    }
+    if (e.target.closest('[data-vcancel]')) { VEDIT = null; return renderAllPasses(); }
+    const save = e.target.closest('[data-vsave]'); if (!save || !VEDIT) return;
+    const fail = (text) => { VEDIT.error = text; save.closest('.vedit').querySelector('[data-verr]').textContent = text; };
+    if (!VEDIT.volunteer) return fail('Please choose the volunteer type.');
+    const amount = Number(VEDIT.amount);
+    if (VEDIT.volunteer === 'regular' && (!Number.isInteger(amount) || amount < 1)) return fail('Please enter the amount collected.');
+    busy(save, async () => {
+      const r = await api('/api/newyear2027-passes', { action: 'update', ref: VEDIT.ref, volunteer: VEDIT.volunteer, ...(VEDIT.volunteer === 'regular' ? { collected: amount } : {}) }).catch(() => null);
+      if (!r || !r.ok) return fail((r && r.data.error) || 'Could not save. Please check the signal and try again.');
+      VEDIT = null; keepPass(r.data.pass);
+    });
+  });
   const passMatch = (p, q) => !q || [p.name, p.group, p.reference].concat(p.members.map((m) => m.name)).some((v) => String(v || '').toLowerCase().includes(q));
   const shownPasses = (type) => { const q = $(PKIND[type].q).value.trim().toLowerCase(); return passRows(type).filter((p) => passMatch(p, q)); };
   function renderPasses(type) {
