@@ -758,9 +758,9 @@
       } catch (_) {}
     })();
   </script>
-<!-- Donor registration closes by itself at 1,000 participants -->
+<!-- Shows the closed notice when booking is closed, and from 1,000 participants -->
 <script src="/api/newyear2027?state=js"></script>
-<script>if (window.NY27_EVENT_ONLY) location.replace('/newyear2027-donor-closed.html');</script>
+<script>if (window.NY27_CLOSED || window.NY27_EVENT_ONLY) location.replace('/newyear2027-closed.html');</script>
 </head>
 <body>
 

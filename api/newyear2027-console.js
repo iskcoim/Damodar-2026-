@@ -109,7 +109,7 @@ module.exports = async function handler(req, res) {
     // Voucher passes live in their own table; only the admitted ones are needed here, for Entered Gate.
     const passEntries = await Passes.gateRows(sql, user.perms);
     // The "Book repeat" button shows only once Event Only is open.
-    const eventOpen = rows.length > 0 && (await Repeat.participants(sql)) >= Repeat.EVENT_OPENS_AT;
+    const eventOpen = Repeat.mayBook(user) && rows.length > 0 && (await Repeat.participants(sql)) >= Repeat.EVENT_OPENS_AT;
 
     // light=1: the booking tables asking every few seconds who has entered. Only reads the database.
     if (req.query && req.query.light !== undefined) return res.status(200).json({ ...shape(await withLogs(rows), user.perms, eventOpen), passEntries });
@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
     const out = shape(await withLogs(rows), user.perms, eventOpen);
     // Total views = different people who opened the booking pages (one person = 1, however often they return).
     if (user.perms.includes('conversions')) out.views = await visits.stats();
-    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), passEntries, ...out });
+    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), bookingsClosed: Repeat.BOOKINGS_CLOSED, passEntries, ...out });
   } catch (err) {
     console.error('ny27-console error:', err.message);
     return res.status(500).json({ error: 'Could not load records.' });

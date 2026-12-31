@@ -677,6 +677,15 @@
     })();
   </script>
   <script src="/api/newyear2027?state=js"></script>
+<script>if (window.NY27_CLOSED) document.documentElement.classList.add('ny-closed');</script>
+<style>
+  .closed-note { display: none; }
+  html.ny-closed .btn-register, html.ny-closed .few-seats, html.ny-closed .sticky-cta, html.ny-closed .sec-cta-line, html.ny-closed .hero-from,
+  html.ny-closed .ticket-grid, html.ny-closed .full-house, html.ny-closed .open-only { display: none !important; }
+  html.ny-closed .closed-only[hidden] { display: block; }
+  html.ny-closed .closed-note { display: block; margin: 16px auto 0; max-width: 520px; padding: 16px 18px; border-radius: 18px; border: 1px solid rgba(233,196,106,.6); background: rgba(20,12,45,.85); color: #fff; text-align: center; line-height: 1.5; }
+  .closed-note b { display: block; margin-bottom: 4px; color: #FFD700; font-size: 1.15rem; }
+</style>
 </head>
 <body>
 
@@ -707,6 +716,7 @@
           <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
         </div>
         <p class="hero-from"><span data-eo="Event Only ₹299 · Without dinner" class="lg">Registration starts at ₹599</span><span data-eo="Event Only <b>₹299</b> · Without dinner" class="sh">Passes from <b>₹599</b> · Dinner included</span><span class="few-seats" data-eo="Very few seats available">The price has been updated to ₹599 due to last-minute booking management.</span></p>
+        <div class="closed-note"><b>Bookings are now closed 🙏</b>Thank you for your wonderful response. We are sorry we cannot take new bookings. If you have already booked, please bring your ticket. See you tonight!</div>
       </div>
     </div>
   </section>
@@ -737,11 +747,12 @@
   <!-- TICKETS -->
   <section class="s-tickets fx" id="tickets" data-garland data-bokeh="12">
     <div class="wrap">
-      <p data-eo="Event Only" class="section-eye">Choose Your Seating Category</p>
-      <h2 class="section-title">Register for Welcome 2027 with Krishna</h2>
-      <p data-eo="Per person. Everyone aged 5 and above needs a pass. The pass is for the event only, without dinner." class="section-sub">Per person. Everyone aged 5 and above needs a pass. Every pass includes entry to the full celebration and dinner.</p>
+      <p data-eo="Event Only" class="section-eye open-only">Choose Your Seating Category</p>
+      <h2 class="section-title open-only">Register for Welcome 2027 with Krishna</h2>
+      <p data-eo="Per person. Everyone aged 5 and above needs a pass. The pass is for the event only, without dinner." class="section-sub open-only">Per person. Everyone aged 5 and above needs a pass. Every pass includes entry to the full celebration and dinner.</p>
       <p class="pass-when">📅 Thursday, 31 December 2026 · 7:00 PM – 1:15 AM<br>📍 Kovai Chandra Open Ground, ISKCON Coimbatore</p>
       <p class="full-house">Celebrate the arrival of 2027 with Krishna! Book your seats early.</p>
+      <div class="closed-note"><b>Bookings are now closed 🙏</b>Thank you for your wonderful response. We are sorry we cannot take new bookings. If you have already booked, please bring your ticket. See you tonight!</div>
       <div class="ticket-grid">
 
         <!-- Standard (2-54) -->
@@ -860,7 +871,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div data-eo="Required for all aged 5 &amp; above<br>Event Only ₹299, without dinner<br>Very few seats available" class="detail-val">Required for all aged 5 &amp; above<br>₹599 per person<br>The price has been updated to ₹599 due to last-minute booking management.</div>
+              <div class="open-only"><div data-eo="Required for all aged 5 &amp; above<br>Event Only ₹299, without dinner<br>Very few seats available" class="detail-val">Required for all aged 5 &amp; above<br>₹599 per person<br>The price has been updated to ₹599 due to last-minute booking management.</div></div><div class="detail-val closed-only" hidden>Bookings are now closed</div>
             </div>
           </div>
           <div class="detail-item">

@@ -68,18 +68,20 @@ module.exports = async function handler(req, res) {
       } else { rows = memory.filter(mine); count = memory.reduce((a, m) => a + (m.seats || 1), 0); }
       const eventOpen = count >= R.EVENT_OPENS_AT;
       return res.status(200).json({
+        closedForMe: !R.mayBook(user),
         // From 1,000 participants Event Only is the only ticket; before that it is shown greyed out.
         eventOnly: eventOpen,
         tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key) && (!eventOpen || key === 'nyc')).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only' : t.title.replace(/^Welcome 2027 — /, ''), price: priceOf(key), ...(key === 'nyc' && !eventOpen ? { closed: true } : {}) })),
         eventOpensAt: R.EVENT_OPENS_AT,
         repeatPrice: R.REPEAT_PRICE,
         modes: MODES,
-        bookings: rows.map((r) => ({ ...out(r), repeat_ok: eventOpen && R.mayRepeat(r, used) })),
+        bookings: rows.map((r) => ({ ...out(r), repeat_ok: eventOpen && R.mayBook(user) && R.mayRepeat(r, used) })),
         scope: user.role === 'super' ? 'all' : 'mine',
       });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
+    if (!R.mayBook(user)) return res.status(403).json({ error: R.CLOSED_STAFF });
     const b = req.body && typeof req.body === 'object' ? req.body : {};
 
     if (sql) await ensure(sql);

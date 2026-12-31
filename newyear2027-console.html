@@ -645,9 +645,9 @@
   const sourceOf = (r) => r.utm_source ? [SRC[r.utm_source] || r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / not tracked';
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-  const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Individual booking', voucher_bookings: 'Voucher booking', scan_tickets: 'Scan tickets' };
+  const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Individual booking', voucher_bookings: 'Voucher booking', scan_tickets: 'Scan tickets', late_booking: 'Book after closing' };
 
-  let HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
+  let CLOSED = false, CLOSED_FOR_ME = false, HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -963,7 +963,7 @@
     : `<a class="tkbtn sendtk" data-hand="ticket" data-ref="${esc(r.reference)}" href="${esc(waUrl(r))}" target="_blank" rel="noopener">Send ticket</a>`;
   // Leads: "Send now" reminds someone who did not finish booking.
   const followText = (r) => `Hare Krishna ${r.name} Ji 🙏\n\nYou started booking for the GRAND NEW YEAR CELEBRATION 2027, but it is not yet complete.\n\nDate: 31 December 2026\nTime: 7:00 PM onwards\nVenue: Kovai Chandra Open Ground, ISKCON Coimbatore\n\nComplete your booking here: ${location.origin}/newyear2027\n\nHaribol!`;
-  const followBtn = (r) => FU_ON ? `<button type="button" class="tkbtn sendtk sendnow" data-follow="${esc(r.reference)}">Send now</button>`
+  const followBtn = (r) => CLOSED ? '' : FU_ON ? `<button type="button" class="tkbtn sendtk sendnow" data-follow="${esc(r.reference)}">Send now</button>`
     : `<a class="tkbtn sendtk sendnow" data-hand="followup" data-ref="${esc(r.reference)}" href="${esc('https://wa.me/91' + String(r.phone || '').replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(followText(r)))}" target="_blank" rel="noopener">Send now</a>`;
   // Call: opens the phone's dialler with the lead's number.
   const telOf = (p) => { const d = String(p || '').replace(/\D/g, '').replace(/^0+/, ''); return d.length === 10 ? `+91${d}` : `+${d}`; };
@@ -1039,6 +1039,11 @@
   // Event Only stays greyed out until 1,000 participants; from then it is the only ticket.
   const ticketOption = (t) => t.closed ? `${t.title} — opens at ${Number(MCFG.eventOpensAt).toLocaleString('en-IN')} participants` : `${t.title}${t.key === 'nyc' && MCFG.eventOnly ? ' (without dinner)' : ''} — ${inr(t.price)}`;
   const ticketOptions = () => MCFG.tickets.map((t) => `<option value="${esc(t.key)}" data-price="${t.price}"${t.closed ? ' disabled' : ''}>${esc(ticketOption(t))}</option>`).join('');
+  // Booking is closed: staff without "Book after closing" see this instead of the form. Their past bookings stay visible.
+  function closeForm(form) {
+    form.style.display = 'none';
+    form.insertAdjacentHTML('beforebegin', '<div class="panel" style="padding:18px"><b>Bookings are closed.</b><p style="margin:6px 0 0">Only the super admin, or staff the super admin allows, can book now.</p></div>');
+  }
   function manualShell() {
     const modes = MCFG.modes.map((m, i) => `<label><input type="radio" name="mMode" value="${esc(m)}" ${i === 0 ? 'checked' : ''}>${esc(m)}</label>`).join('');
     const tks = ticketOptions();
@@ -1064,6 +1069,7 @@
     $('manpay').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Manual Individual Payments</h2><p class="section-sub">${USER.role === 'super' ? 'All manual individual bookings' : 'Your manual individual bookings'}, paid by cash or UPI.</p></div>
         <button type="button" class="dl" id="dlMan" aria-label="Download CSV">${dlIcon}<span>Download CSV</span></button></div>
       ${searchBox('qMan', 'Search manual individual payments')}<div class="modes filt" role="radiogroup" aria-label="Filter by payment">${['', 'Cash', 'UPI'].map((m) => `<label><input type="radio" name="manFilter" value="${m}" ${m ? '' : 'checked'}>${m || 'All'} <b id="manN${m}"></b></label>`).join('')}</div><p class="section-sub" id="manSum"></p><p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>${USER.role === 'super' ? '<h2 class="section-title">Log</h2><div class="panel" id="manLog"></div>' : ''}`;
+    if (MCFG.closedForMe) closeForm($('mForm'));
     const seatsEl = $('mSeats');
     const price = () => Number($('mTicket').selectedOptions[0].dataset.price);
     const seats = () => Number(seatsEl.textContent);
@@ -1284,6 +1290,7 @@
         <button type="submit" class="btn" id="vSave">Confirm voucher booking</button>
         <p class="error" id="vErr" role="alert" style="margin:0"></p><div id="vDone"></div>
       </form>`;
+    if (CLOSED_FOR_ME) closeForm($('vForm'));
     const box = $('vPeople');
     const row = (i) => `<div class="vrow"><span>${i + 1}</span><input type="text" class="vn" maxlength="80" placeholder="Name" aria-label="Name of person ${i + 1}"></div>`;
     // Rows are added or removed one at a time, so nothing already typed is lost.
@@ -1638,7 +1645,8 @@
     HASDB = d.hasDb !== false; USER = d.user; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
     CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_VOUCHER = (USER.perms || []).includes('voucher_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
     WA_ON = Boolean(d.whatsappOn);
-    FU_ON = Boolean(d.followupOn);
+    FU_ON = Boolean(d.followupOn); CLOSED = Boolean(d.bookingsClosed);
+    CLOSED_FOR_ME = CLOSED && USER.role !== 'super' && !(USER.perms || []).includes('late_booking');
     HASDASH = USER.role === 'super' || CONV || FREE || LEADS || COLLECTED !== undefined;
     if (CAN_SCAN && USER.role !== 'super' && !/^#[a-z]+$/.test(location.hash)) TAB = 'scan'; // gate staff land straight on the scanner
     if (!HASDASH && TAB === 'dash') TAB = 'manual';
