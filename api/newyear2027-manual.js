@@ -56,26 +56,37 @@ module.exports = async function handler(req, res) {
     const mine = (r) => user.role === 'super' || String(r.booked_by_id) === String(user.id);
 
     if (req.method === 'GET') {
-      let rows = [], used = new Set();
+      let rows = [], used = new Set(), count = 0;
       if (sql) {
         await ensure(sql);
+        count = await R.participants(sql);
         // Every repeat booking, whoever made it: a number gets only one.
         used = R.usedBy(await sql.query(`select phone, repeat_of from ${TABLE} where repeat_of is not null`));
         rows = user.role === 'super'
           ? await sql.query(`select * from ${TABLE} where page_source = 'manual' order by id desc limit 500`)
           : await sql.query(`select * from ${TABLE} where page_source = 'manual' and booked_by_id = $1 order by id desc limit 500`, [String(user.id)]);
-      } else rows = memory.filter(mine);
+      } else { rows = memory.filter(mine); count = memory.reduce((a, m) => a + (m.seats || 1), 0); }
+      const eventOpen = count >= R.EVENT_OPENS_AT;
       return res.status(200).json({
-        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key)).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only' : t.title.replace(/^Welcome 2027 — /, ''), price: priceOf(key) })),
+        // From 1,000 participants Event Only is the only ticket; before that it is shown greyed out.
+        eventOnly: eventOpen,
+        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key) && (!eventOpen || key === 'nyc')).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only' : t.title.replace(/^Welcome 2027 — /, ''), price: priceOf(key), ...(key === 'nyc' && !eventOpen ? { closed: true } : {}) })),
+        eventOpensAt: R.EVENT_OPENS_AT,
         repeatPrice: R.REPEAT_PRICE,
         modes: MODES,
-        bookings: rows.map((r) => ({ ...out(r), repeat_ok: R.mayRepeat(r, used) })),
+        bookings: rows.map((r) => ({ ...out(r), repeat_ok: eventOpen && R.mayRepeat(r, used) })),
         scope: user.role === 'super' ? 'all' : 'mine',
       });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
     const b = req.body && typeof req.body === 'object' ? req.body : {};
+
+    if (sql) await ensure(sql);
+    const eventOpen = (sql ? await R.participants(sql) : memory.reduce((a, m) => a + (m.seats || 1), 0)) >= R.EVENT_OPENS_AT;
+    const wantsEvent = b.repeatOf !== undefined || b.ticket === 'nyc';
+    if (wantsEvent && !eventOpen) return res.status(403).json({ error: R.CLOSED });
+    if (!wantsEvent && eventOpen) return res.status(403).json({ error: `Only Event Only (₹${R.EVENT_PRICE}, without dinner) is available now.` });
 
     // Repeat booking: the name and number come from the earlier Event Only booking, never from the screen.
     let repeat = null;

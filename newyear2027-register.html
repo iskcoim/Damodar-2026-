@@ -489,6 +489,7 @@
       } catch (_) {}
     })();
   </script>
+  <script src="/api/newyear2027?state=js"></script>
 </head>
 <body>
 
@@ -524,11 +525,11 @@
       <div class="step" id="step1">
         <div class="ticket-picker">
           <label class="ticket-opt t-standard">
-            <input type="radio" name="ticket" value="nyd" checked>
+            <input data-eo-value="nyc" type="radio" name="ticket" value="nyd" checked>
             <div class="ticket-opt-label">
-              <div class="tp-head"><span class="tp-name">Standard</span><span class="tp-price">₹599</span></div>
+              <div class="tp-head"><span data-eo="Event Only" class="tp-name">Standard</span><span data-eo="₹299" class="tp-price">₹599</span></div>
               
-              <ul class="tp-points"><li><span class="lg">Full access to the event experience</span><span class="sh">Full event access</span></li><li><span class="lg">Dinner prasadam included</span><span class="sh">Dinner prasadam</span></li></ul>
+              <ul class="tp-points"><li><span class="lg">Full access to the event experience</span><span class="sh">Full event access</span></li><li data-eo="Without dinner"><span class="lg">Dinner prasadam included</span><span class="sh">Dinner prasadam</span></li></ul>
               
             </div>
           </label>
@@ -539,7 +540,7 @@
           <p class="incl-title">Every pass includes</p>
           <ul>
             <li><span>🎶</span>Kirtan</li><li><span>🙏</span>Spiritual talks</li><li><span>🔥</span>Campfire</li>
-            <li><span>🎯</span>Games</li><li><span>💃</span>Cultural performances</li><li><span>🍛</span>Dinner</li>
+            <li><span>🎯</span>Games</li><li><span>💃</span>Cultural performances</li><li data-eo-hide><span>🍛</span>Dinner</li>
           </ul>
         </div>
         <p class="tp-foot">Prices are per person. Everyone aged 5 and above needs a pass. <a href="/newyear2027#faq">Registration FAQ</a></p>
@@ -552,8 +553,8 @@
           <button type="button" class="link-btn" id="changePass">Change</button>
         </div>
         <div class="b-incl" id="bIncl" hidden>
-          <p class="b-incl-title">Your ₹599 pass includes</p>
-          <ul><li>🎶 Live bhajans</li><li>🔥 Campfire</li><li>🎯 Games</li><li>💃 Performances</li><li>🍛 15-item dinner</li><li>🎆 Countdown to 2027</li></ul>
+          <p data-eo="Your ₹299 pass includes (without dinner)" class="b-incl-title">Your ₹599 pass includes</p>
+          <ul><li>🎶 Live bhajans</li><li>🔥 Campfire</li><li>🎯 Games</li><li>💃 Performances</li><li data-eo-hide>🍛 15-item dinner</li><li>🎆 Countdown to 2027</li></ul>
         </div>
         <div class="form-card">
           <div class="ff">
@@ -614,10 +615,12 @@
     <p>© 2026 ISKCON Coimbatore · <a href="tel:+919042216108">+91 90422 16108</a></p>
   </footer>
 
-  <script>
+  <script src="/newyear2027-event-only.js"></script>
+<script>
     (function () {
       'use strict';
-      const PASSES = { nyd: { name: 'Standard', price: 599 } };
+      const EO = !!window.NY27_EVENT_ONLY, KEY = EO ? 'nyc' : 'nyd';
+      const PASSES = { [KEY]: { name: EO ? 'Event Only' : 'Standard', price: EO ? 299 : 599 } };
       const $ = (id) => document.getElementById(id);
       const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
       let seats = 1;
@@ -856,11 +859,11 @@
       const direct = new URLSearchParams(location.search).get('v') === 'b' || /\/newyear2027\/book\/?$/.test(location.pathname);
       if (direct) {
         const bt = document.querySelector('.band-title'); if (bt) bt.textContent = 'New Year 2027 Celebrations';
-        const bs = document.querySelector('.band-sub'); if (bs) bs.textContent = 'Book your ₹599 pass · dinner included';
+        const bs = document.querySelector('.band-sub'); if (bs) bs.textContent = EO ? 'Event Only ₹299 · without dinner' : 'Book your ₹599 pass · dinner included';
       }
       {
-        PASSES.nyd.name = 'New Year Pass';
-        document.querySelector('input[value="nyd"]').checked = true;
+        PASSES[KEY].name = EO ? 'Event Only (without dinner)' : 'New Year Pass';
+        document.querySelector('input[value="' + KEY + '"]').checked = true;
         $('changePass').hidden = true;
         $('bIncl').hidden = false;
         const marks = document.querySelectorAll('.stepper li');

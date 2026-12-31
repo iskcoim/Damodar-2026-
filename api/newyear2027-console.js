@@ -55,7 +55,7 @@ const pick = (r, withAmount, extra = []) => {
   return o;
 };
 
-function shape(rows, perms) {
+function shape(rows, perms, eventOpen) {
   const has = (p) => perms.includes(p);
   const paid = rows.filter((r) => r.status === 'paid');
   const free = rows.filter((r) => r.status === 'free');
@@ -63,7 +63,7 @@ function shape(rows, perms) {
   // repeat_ok: may be booked again at the repeat price (see lib/ny27-repeat).
   const used = Repeat.usedBy(rows);
   // before_rise: paid under ₹599 a person, so a Standard ticket booked at the old ₹499. Worked out here because not everyone is sent amounts.
-  if (has('conversions')) out.conversions = paid.map((r) => ({ ...pick(r, has('collected')), repeat_ok: Repeat.mayRepeat(r, used), before_rise: Number(r.amount) < TICKETS.nyd.price * (Number(r.seats) || 1) }));
+  if (has('conversions')) out.conversions = paid.map((r) => ({ ...pick(r, has('collected')), repeat_ok: eventOpen && Repeat.mayRepeat(r, used), before_rise: Number(r.amount) < TICKETS.nyd.price * (Number(r.seats) || 1) }));
   if (has('free_passes')) out.freePasses = free.map((r) => pick(r, false));
   if (has('collected')) out.collected = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
   if (has('leads')) {
@@ -108,9 +108,11 @@ module.exports = async function handler(req, res) {
 
     // Voucher passes live in their own table; only the admitted ones are needed here, for Entered Gate.
     const passEntries = await Passes.gateRows(sql, user.perms);
+    // The "Book repeat" button shows only once Event Only is open.
+    const eventOpen = rows.length > 0 && (await Repeat.participants(sql)) >= Repeat.EVENT_OPENS_AT;
 
     // light=1: the booking tables asking every few seconds who has entered. Only reads the database.
-    if (req.query && req.query.light !== undefined) return res.status(200).json({ ...shape(await withLogs(rows), user.perms), passEntries });
+    if (req.query && req.query.light !== undefined) return res.status(200).json({ ...shape(await withLogs(rows), user.perms, eventOpen), passEntries });
 
     let note, updated = 0;
     if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
@@ -128,7 +130,7 @@ module.exports = async function handler(req, res) {
       ({ rows, updated } = await syncRows(rows, save));
     }
     await retryFailed(req); // WhatsApp messages that did not go the first time
-    const out = shape(await withLogs(rows), user.perms);
+    const out = shape(await withLogs(rows), user.perms, eventOpen);
     // Total views = different people who opened the booking pages (one person = 1, however often they return).
     if (user.perms.includes('conversions')) out.views = await visits.stats();
     return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), passEntries, ...out });

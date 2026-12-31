@@ -4,6 +4,7 @@
 const crypto = require('crypto');
 const { neon } = require('@neondatabase/serverless');
 const { sendTicket } = require('../lib/ny27-whatsapp');
+const R = require('../lib/ny27-repeat');
 
 const FESTIVAL = 'Welcome 2027 with Krishna — New Year Celebration';
 const TABLE = 'newyear2027_registrations';
@@ -16,7 +17,7 @@ const TICKETS = {
   nyd: { title: 'Welcome 2027 — Standard Seating', scheme_id: '2-54', price: 599,  open: true },
   nyp: { title: 'Welcome 2027 — Special Seating',  scheme_id: '2-55', price: 799,  open: true },
   nye: { title: 'Welcome 2027 — Elite Seating',    scheme_id: '2-56', price: 2499, open: false },
-  nyc: { title: 'Welcome 2027 — Event Entry Pass', scheme_id: '2-53', price: 199,  open: false },
+  nyc: { title: 'Welcome 2027 — Event Entry Pass', scheme_id: '2-53', price: R.EVENT_PRICE,  open: false }, // opens by itself, see eventOnlyNow()
 };
 
 const MAX_ATTEMPTS_PER_HOUR = 20;
@@ -58,7 +59,7 @@ let donorTableReady = null;
  * numbers up, so it is ignored (we fall back to the ny27_donor_seats table) instead of handing out seats to everyone.
  */
 const MAX_DONOR_SEATS = 5;
-// Registration from the donor page closed at 1:00 PM on 30 December 2026. Set to false to open it again.
+// The donor page closes by itself at 1,000 participants. Set to true to close it before that.
 const DONOR_CLOSED = false;
 const apiCache = new Map();
 let apiTrusted = { ok: null, at: 0 };
@@ -107,6 +108,16 @@ async function claimedSeats(mobile) {
   const r = await sql.query(`select coalesce(sum(seats), 0)::int as n from ${TABLE} where phone = $1 and status = 'free'`, [mobile]);
   return (r[0] && r[0].n) || 0;
 }
+
+/** Everyone booked: paid (online and manual) plus donor passes, the same as "Participants" on the dashboard. */
+async function bookedSeats() {
+  if (!sql) return memory.filter((d) => d.status === 'paid' || d.status === 'free').reduce((a, d) => a + (d.seats || 1), 0);
+  await ensureTable();
+  return R.participants(sql);
+}
+/** From 1,000 participants the only ticket is Event Only (without dinner): Standard and Special are closed. */
+const eventOnlyNow = async () => (await bookedSeats()) >= R.EVENT_OPENS_AT;
+const EVENT_ONLY_MESSAGE = `Only the Event Only ticket (₹${R.EVENT_PRICE}, without dinner) is available now. Please close this page and open it again.`;
 
 async function insert(row) {
   if (!sql) { memory.unshift({ ...row, created_at: new Date().toISOString() }); return; }
@@ -284,6 +295,14 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const q = req.query || {};
+      // Read by every booking page before it draws: is Event Only the only ticket now?
+      if (q.state !== undefined) {
+        let on = false;
+        try { on = await eventOnlyNow(); } catch (err) { console.error('NY27 ticket state failed:', err.message); }
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30'); // no stale copy: the switch must show at once
+        return res.status(200).send(`window.NY27_EVENT_ONLY=${on};`);
+      }
       // Public seat counter for the landing page: only a total, no personal data
       if (q.seats !== undefined) {
         let booked = 0;
@@ -357,11 +376,6 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // No free donor seats and no donor page bookings, including from pages that were already open.
-    if (DONOR_CLOSED && (body.kind === 'claim' || String(body.pageSource) === 'donor')) {
-      return res.status(403).json({ error: 'Registration is now closed.' });
-    }
-
     const name  = clean(body.name, 120);
     const phone = clean(body.phone, 20);
     let email = clean(body.email, 200).toLowerCase();
@@ -380,6 +394,11 @@ module.exports = async function handler(req, res) {
     if (!isEmail(email))             return res.status(400).json({ error: 'Please check your email.' });
 
     // Confirm some or all of the seats reserved for this donor mobile (no payment). Extra seats are booked and paid separately.
+    // From 1,000 participants the donor page takes no free seats and no bookings, including from pages already open.
+    if ((body.kind === 'claim' || String(body.pageSource) === 'donor') && (DONOR_CLOSED || await eventOnlyNow())) {
+      return res.status(403).json({ error: 'Registration is now closed.' });
+    }
+
     if (body.kind === 'claim') {
       const mobile = phone.replace(/\D/g, '').slice(-10);
       if ((await recentAttempts(mobile).catch(() => 0)) >= MAX_ATTEMPTS_PER_HOUR) {
@@ -420,15 +439,18 @@ module.exports = async function handler(req, res) {
     }
 
     let ticketKey = String(body.ticket || '').trim().toLowerCase();
+    const eventOnly = await eventOnlyNow();
     // Donor page: seat type follows eligibility. Donors (at least one reserved seat) book additional seats as Special Seating,
     // everyone else books Standard Seating. Decided here, never trusted from the browser.
     if (String(body.pageSource) === 'donor') {
       const seatsFor = await donorSeats(phone.replace(/\D/g, '').slice(-10)).catch(() => null);
       ticketKey = seatsFor ? 'nyp' : 'nyd';
     }
+    // Checked here too, for a page that was opened before the switch
+    if (eventOnly && ticketKey !== 'nyc') return res.status(400).json({ error: EVENT_ONLY_MESSAGE });
     const ticket = Object.prototype.hasOwnProperty.call(TICKETS, ticketKey) ? TICKETS[ticketKey] : null;
     if (!ticket) return res.status(400).json({ error: 'Please choose a pass.' });
-    if (!ticket.open) return res.status(400).json({ error: 'This pass is not open for booking. Please choose another pass.' });
+    if (ticketKey === 'nyc' ? !eventOnly : !ticket.open) return res.status(400).json({ error: 'This pass is not open for booking. Please choose another pass.' });
 
     const seats = Math.min(10, Math.max(1, Math.floor(Number(body.seats) || 1)));
     // Names of everyone attending, the booker first. Kept short and free of links.

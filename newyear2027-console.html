@@ -1036,9 +1036,12 @@
     const tab = document.querySelector('[data-book=mbInd]'); if (tab) tab.click();
     if (startRepeat) startRepeat(r);
   });
+  // Event Only stays greyed out until 1,000 participants; from then it is the only ticket.
+  const ticketOption = (t) => t.closed ? `${t.title} — opens at ${Number(MCFG.eventOpensAt).toLocaleString('en-IN')} participants` : `${t.title}${t.key === 'nyc' && MCFG.eventOnly ? ' (without dinner)' : ''} — ${inr(t.price)}`;
+  const ticketOptions = () => MCFG.tickets.map((t) => `<option value="${esc(t.key)}" data-price="${t.price}"${t.closed ? ' disabled' : ''}>${esc(ticketOption(t))}</option>`).join('');
   function manualShell() {
     const modes = MCFG.modes.map((m, i) => `<label><input type="radio" name="mMode" value="${esc(m)}" ${i === 0 ? 'checked' : ''}>${esc(m)}</label>`).join('');
-    const tks = MCFG.tickets.map((t) => `<option value="${esc(t.key)}" data-price="${t.price}">${esc(t.title)} — ${inr(t.price)}</option>`).join('');
+    const tks = ticketOptions();
     const dlIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
     $('mbInd').innerHTML = `<p class="section-sub">Book a ticket for someone who paid you directly (cash or UPI). It is saved as a paid booking.</p>
       <form class="panel mform" id="mForm" autocomplete="off" novalidate>
@@ -1170,7 +1173,18 @@
       manualShell(); renderMan();
     } else {
       const r = await api('/api/newyear2027-manual').catch(() => null);
-      if (r && r.ok) { MAN = r.data.bookings.map((b) => ({ ...b, page_source: 'manual' })); renderMan(); }
+      if (r && r.ok) {
+        // The ticket choices may have changed since this screen was drawn (1,000 reached).
+        const changed = JSON.stringify(MCFG.tickets) !== JSON.stringify(r.data.tickets);
+        Object.assign(MCFG, { tickets: r.data.tickets, eventOnly: r.data.eventOnly });
+        const sel = $('mTicket');
+        if (changed && !sel.querySelector('[data-repeat-price]')) {
+          const was = sel.value; sel.innerHTML = ticketOptions();
+          sel.value = was; if (!sel.selectedOptions[0] || sel.selectedOptions[0].disabled) sel.selectedIndex = 0;
+          sel.dispatchEvent(new Event('change'));
+        }
+        MAN = r.data.bookings.map((b) => ({ ...b, page_source: 'manual' })); renderMan();
+      }
     }
   }
 
