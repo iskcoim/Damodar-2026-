@@ -1156,7 +1156,7 @@
         }
         const b = r.data.booking;
         $('mDone').innerHTML = `<div class="mok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Booking confirmed</b><br>${esc(b.name)} · ${esc(String(b.seats))} ${b.seats === 1 ? 'person' : 'people'} · ${inr(b.amount)}<br>Reference <b>${esc(b.reference)}</b>${b.payment_mode === 'Cash' ? `<br>Cash ${inr(b.amount)} to be given to the temple. It is listed in Cash Handover.` : ''}${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(b)}</div></div></div>`;
-        if (repeat) repeatEnd(); else { $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; $('mAmt').value = ''; seatsEl.textContent = '1'; sync(); }
+        if (repeat) repeatEnd(); else { $('mName').value = ''; $('mPhone').value = ''; $('mEmail').value = ''; $('mNote').value = ''; $('mAmt').value = ''; seatsEl.textContent = '1'; $('mTicket').selectedIndex = 0; sync(); }
         MAN = [{ ...b, page_source: 'manual' }, ...(MAN || [])];
         if (b.repeat_of) repeatUsed(b.phone); else renderMan();
       });

@@ -11,8 +11,11 @@ const R = require('../lib/ny27-repeat');
 const TABLE = 'newyear2027_registrations';
 const FESTIVAL = 'Welcome 2027 with Krishna — New Year Celebration';
 const MODES = ['Cash', 'UPI'];
-const MANUAL_TICKETS = ['nyd', 'nyp', 'nyc']; // Standard, Special and Event Entry (event only)
-const priceOf = (key) => (key === 'nyc' ? R.EVENT_PRICE : TICKETS[key].price);
+// Standard (at ₹499 for staff only, listed first so it is the default, and at ₹599), Special and Event Entry (event only)
+const MANUAL_TICKETS = ['nyd499', 'nyd', 'nyp', 'nyc'];
+const STAFF_STANDARD = 499;
+const ticketOf = (key) => TICKETS[key === 'nyd499' ? 'nyd' : key];
+const priceOf = (key) => (key === 'nyc' ? R.EVENT_PRICE : key === 'nyd499' ? STAFF_STANDARD : TICKETS[key].price);
 const ALREADY = 'This mobile number has already used its one repeat booking.';
 const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 const hasLink = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
@@ -119,7 +122,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({
         closedForMe: !R.mayBook(user),
         // Staff have no 1,000 limit: every manual ticket can be chosen at any time.
-        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key)).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only (without dinner)' : t.title.replace(/^Welcome 2027 — /, ''), price: priceOf(key) })),
+        tickets: MANUAL_TICKETS.map((key) => ({ key, title: key === 'nyc' ? 'Event Only (without dinner)' : ticketOf(key).title.replace(/^Welcome 2027 — /, ''), price: priceOf(key) })),
         repeatPrice: R.REPEAT_PRICE,
         modes: MODES,
         bookings: rows.map((r) => ({ ...out(r), repeat_ok: eventOpen && R.mayBook(user) && R.mayRepeat(r, used) })),
@@ -152,7 +155,7 @@ module.exports = async function handler(req, res) {
       b.ticket = 'nyc'; b.name = repeat.name; b.phone = repeat.phone; b.email = repeat.email || '';
     }
 
-    const ticket = MANUAL_TICKETS.includes(b.ticket) ? TICKETS[b.ticket] : null;
+    const ticket = MANUAL_TICKETS.includes(b.ticket) ? ticketOf(b.ticket) : null;
     if (!ticket) return res.status(400).json({ error: 'Please choose a ticket.' });
     const name = clean(b.name, 80);
     if (name.length < 2 || hasLink(name)) return res.status(400).json({ error: 'Please enter the booker’s full name.' });
