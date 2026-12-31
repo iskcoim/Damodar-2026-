@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { sendTicket } = require('../lib/ny27-whatsapp');
 const { neon } = require('@neondatabase/serverless');
 const A = require('../lib/ny27-auth');
-const { TICKETS } = require('./newyear2027');
+const { TICKETS, donorSeats, claimedSeats } = require('./newyear2027');
 const R = require('../lib/ny27-repeat');
 
 const TABLE = 'newyear2027_registrations';
@@ -14,6 +14,7 @@ const MODES = ['Cash', 'UPI'];
 const MANUAL_TICKETS = ['nyd', 'nyp', 'nyc']; // Standard, Special and Event Entry (event only)
 const priceOf = (key) => (key === 'nyc' ? R.EVENT_PRICE : TICKETS[key].price);
 const ALREADY = 'This mobile number has already used its one repeat booking.';
+const DONOR_FULL = 'Donor passes are closed: 1,000 participants have been reached.';
 const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 const hasLink = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
 const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v);
@@ -46,6 +47,44 @@ async function ensure(sql) {
 const OUT = ['reference', 'name', 'phone', 'email', 'ticket', 'seats', 'participants', 'amount', 'payment_mode', 'payment_note', 'booked_by', 'repeat_of', 'created_at', 'checked_in_at', 'checked_in_by', 'entered_count'];
 const out = (r) => { const o = {}; OUT.forEach((k) => { o[k] = r[k] ?? null; }); o.booked_by = A.staffName(r.booked_by_id, o.booked_by); return o; };
 
+/** Free donor seats this number still has: what the donor page would allow, less what it has already booked. */
+async function donorLeft(phone) {
+  const total = (await donorSeats(phone, true)) || 0;
+  const claimed = total ? await claimedSeats(phone) : 0;
+  return { total, claimed, left: Math.max(0, total - claimed) };
+}
+const noSeats = (d) => (d.total ? `All ${d.total} donor seat${d.total === 1 ? ' is' : 's are'} already booked for this number.` : 'No donor seats were found for this mobile number.');
+
+async function donorPass(req, res, sql, user, b) {
+  if (!sql) return res.status(500).json({ error: 'The database is not connected.' });
+  const name = clean(b.name, 80);
+  if (name.length < 2 || hasLink(name)) return res.status(400).json({ error: 'Please enter the donor’s full name.' });
+  const phone = String(b.phone || '').replace(/\D/g, '').slice(-10);
+  if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number.' });
+  const email = clean(b.email, 120);
+  if (email && !isEmail(email)) return res.status(400).json({ error: 'That email address does not look right.' });
+  const seats = Math.floor(Number(b.seats));
+  if (!Number.isFinite(seats) || seats < 1) return res.status(400).json({ error: 'Please choose how many seats.' });
+  const d = await donorLeft(phone);
+  if (!d.left) return res.status(403).json({ error: noSeats(d) });
+  if (seats > d.left) return res.status(400).json({ error: `Only ${d.left} donor seat${d.left === 1 ? ' is' : 's are'} left for this number.` });
+  if (A.throttled(`manual:${user.id}`, 60, 3600000)) return res.status(429).json({ error: 'Too many bookings in a short time. Please wait a little.' });
+
+  const reference = `NY-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+  await sql.query(
+    `insert into ${TABLE} (festival, ticket, name, phone, email, amount, seats, participants, reference, status, page_source, entitled, booked_by, booked_by_id)
+     values ($1,$2,$3,$4,$5,0,$6,$7,$8,'free','donor-desk',$9,$10,$11)`,
+    [FESTIVAL, 'Welcome 2027 — Reserved Seat', name, phone, email || null, seats, name, reference, d.total, user.name, String(user.id)]);
+  // Two saves at the same moment can both pass the check above: count again and take this one back out if it went over.
+  if ((await claimedSeats(phone)) > d.total) {
+    await sql.query(`delete from ${TABLE} where reference = $1 and status = 'free'`, [reference]);
+    return res.status(409).json({ error: 'These seats were just booked for this number. Please check the seats again.' });
+  }
+  console.log(`ny27-manual donor pass ${reference} by ${user.email}: x${seats}`);
+  const whatsapp = await sendTicket(reference, req);
+  return res.status(200).json({ ok: true, pass: { reference, name, phone, seats, left: d.left - seats }, whatsapp });
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
@@ -54,6 +93,18 @@ module.exports = async function handler(req, res) {
     if (!user.perms.includes('manual_bookings')) return res.status(403).json({ error: 'You do not have access to manual bookings.' });
     const sql = getSql();
     const mine = (r) => user.role === 'super' || String(r.booked_by_id) === String(user.id);
+
+    if (req.method === 'GET' && req.query && req.query.donor !== undefined) {
+      if (!R.mayBook(user)) return res.status(403).json({ error: R.CLOSED_STAFF });
+      if (!sql) return res.status(500).json({ error: 'The database is not connected.' });
+      const phone = String(req.query.donor).replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number.' });
+      await ensure(sql);
+      if ((await R.participants(sql)) >= R.EVENT_OPENS_AT) return res.status(403).json({ error: DONOR_FULL });
+      const d = await donorLeft(phone);
+      if (!d.left) return res.status(403).json({ error: noSeats(d) });
+      return res.status(200).json(d);
+    }
 
     if (req.method === 'GET') {
       let rows = [], used = new Set(), count = 0;
@@ -86,6 +137,10 @@ module.exports = async function handler(req, res) {
 
     if (sql) await ensure(sql);
     const eventOpen = (sql ? await R.participants(sql) : memory.reduce((a, m) => a + (m.seats || 1), 0)) >= R.EVENT_OPENS_AT;
+    if (b.donorPass) {
+      if (eventOpen) return res.status(403).json({ error: DONOR_FULL });
+      return await donorPass(req, res, sql, user, b);
+    }
     const wantsEvent = b.repeatOf !== undefined || b.ticket === 'nyc';
     if (wantsEvent && !eventOpen) return res.status(403).json({ error: R.CLOSED });
     if (!wantsEvent && eventOpen) return res.status(403).json({ error: `Only Event Only (₹${R.EVENT_PRICE}, without dinner) is available now.` });

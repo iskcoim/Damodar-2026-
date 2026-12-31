@@ -496,3 +496,6 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.TICKETS = TICKETS; // read-only reference for the staff console (manual bookings)
+// Manual donor passes follow the same seat rule as the donor page
+module.exports.donorSeats = donorSeats;
+module.exports.claimedSeats = claimedSeats;

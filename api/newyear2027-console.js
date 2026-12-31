@@ -64,7 +64,7 @@ function shape(rows, perms, eventOpen) {
   const used = Repeat.usedBy(rows);
   // before_rise: paid under ₹599 a person, so a Standard ticket booked at the old ₹499. Worked out here because not everyone is sent amounts.
   if (has('conversions')) out.conversions = paid.map((r) => ({ ...pick(r, has('collected')), repeat_ok: eventOpen && Repeat.mayRepeat(r, used), before_rise: Number(r.amount) < TICKETS.nyd.price * (Number(r.seats) || 1) }));
-  if (has('free_passes')) out.freePasses = free.map((r) => pick(r, false));
+  if (has('free_passes')) out.freePasses = free.map((r) => ({ ...pick(r, false), booked_by: r.booked_by_id ? A.staffName(r.booked_by_id, r.booked_by) : null }));
   if (has('collected')) out.collected = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
   if (has('leads')) {
     const done = new Set([...paid, ...free].map((r) => String(r.phone)));

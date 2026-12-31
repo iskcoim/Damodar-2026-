@@ -218,6 +218,7 @@
 
     /* Manual booking */
     .mform { padding: 20px 18px; display: grid; gap: 16px; }
+    #dRest { display: grid; gap: 16px; } #dRest[hidden], #dSeatsMsg:empty, #dCheck[hidden] { display: none; }
     .mform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .mform input[type="text"], .mform input[type="tel"], .mform input[type="email"], .mform select { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; font: inherit; font-size: 16px; background: #FBFAF8; color: var(--ink); -webkit-appearance: none; appearance: none; }
     .mform select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237B7589' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: 42px; }
@@ -501,7 +502,7 @@
 
   <section id="free" hidden>
     <h2 class="section-title" style="margin-top:4px">Free Passes</h2>
-    <p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p>
+    <p class="section-sub">Free donor seats, booked on the donor page or by staff. No payment was taken.</p>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qFree" placeholder="Search name, number, reference" aria-label="Search donor passes"></div>
     <div class="list" id="tFree"></div>
   </section>
@@ -640,7 +641,7 @@
   }
   const KCLASS = { Voucher: 'tk-voucher', 'Event-Only': 'tk-entry', Standard: 'tk-standard', Special: 'tk-special', Elite: 'tk-elite', 'Reserved Seat': 'tk-reserved' };
   const ticketBadge = (t) => { const k = kindOf(t || ''); return `<span class="tk ${KCLASS[k]}">${k}</span>`; };
-  const PAGE = { main: 'Main page', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page', special: 'Donor page', tickets: 'Tickets page', book: 'Direct booking', register: 'Register page', manual: 'Manual booking', whatsapp: '?wa link (WhatsApp)', instagram: '?ig link (Instagram)', facebook: '?fb link (Facebook)', youtube: '?yt link (YouTube)', sms: '?sms link (SMS)', email: '?email link (Email)' };
+  const PAGE = { main: 'Main page', 'v-b': '?v=b link', t1: '?v=t1 link', donor: 'Donor page', 'donor-desk': 'Manual donor pass', special: 'Donor page', tickets: 'Tickets page', book: 'Direct booking', register: 'Register page', manual: 'Manual booking', whatsapp: '?wa link (WhatsApp)', instagram: '?ig link (Instagram)', facebook: '?fb link (Facebook)', youtube: '?yt link (YouTube)', sms: '?sms link (SMS)', email: '?email link (Email)' };
   const SRC = { wa: 'WhatsApp ad', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', sms: 'SMS', email: 'Email' };
   const sourceOf = (r) => r.utm_source ? [SRC[r.utm_source] || r.utm_source, r.utm_term, r.utm_content].filter(Boolean).join(' · ') : 'Direct / not tracked';
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
@@ -786,7 +787,7 @@
   const convDetail = (r) =>
     dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     dl('Participants', esc(r.participants || r.name)) + (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Receipt', esc(r.receipt_id || '—')) +
-    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + logBlock(r) + ticketBlock(r);
+    dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + (r.status === 'free' && r.booked_by ? dl('Added by', esc(r.booked_by)) : '') + dl('Source', esc(sourceOf(r))) + dl('Registered', fmt(r.created_at)) + dl('Entry', `<span class="entry-tx">${entryText(r)}</span>`) + logBlock(r) + ticketBlock(r);
   const leadDetail = (o) => { const r = o.latest; return dl('Email', esc(r.email || '—')) + dl('Reference', esc(r.reference)) + dl('People', people(r)) +
     (hasAmt(r) ? dl('Amount', inr(r.amount)) : '') + dl('Attempt status', esc(r.status || 'created')) + dl('Attempts', o.attempts) +
     dl('Booked from', esc(PAGE[r.page_source] || 'Before page tracking')) + dl('Source', esc(sourceOf(r))) + dl('Last attempt', fmt(r.created_at)) +
@@ -811,7 +812,7 @@
   }
   function buildSections() {
     $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Online Payments</h2><p class="section-sub">Paid online bookings. Donor passes and manual individual payments have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search online payments')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
-    $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Seats reserved for free on the donor page. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
+    $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Free donor seats, booked on the donor page or by staff. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
     $('gate').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Entered Gate</h2><p class="section-sub">Only the bookings approved at the gate, newest first.</p></div><button type="button" class="dl" id="dlGate" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qGate', 'Search entered bookings')}<p class="entsum" id="entGate"></p><div class="list gate" id="tGate"></div>`;
     $('dlGate').addEventListener('click', () => exportCsv('entered-gate', shownGate(), (r) => r.group ? gateType(r) : r.status === 'free' ? 'Donor pass' : 'Paid', false));
@@ -1163,6 +1164,63 @@
       });
     });
   }
+  // A donor's free seats, booked for them by staff: the number decides how many, the same as on the donor page.
+  function donorShell() {
+    const el = $('mbDonor'); if (!el) return;
+    el.innerHTML = `<p class="section-sub">Free seats for a donor. Enter the donor’s mobile number to see how many seats they have. No payment is collected.</p>
+      <form class="panel mform" id="dForm" autocomplete="off" novalidate>
+        <div class="field"><label for="dPhone">Donor’s mobile number</label><input type="tel" id="dPhone" inputmode="numeric" maxlength="14" placeholder="10-digit number" autocomplete="off"></div>
+        <button type="button" class="btn" id="dCheck">Check donor seats</button>
+        <p class="sendmsg" id="dSeatsMsg" role="status" style="margin:0"></p>
+        <div id="dRest" hidden>
+          <div class="field"><label for="dName">Donor’s full name</label><input type="text" id="dName" maxlength="80" autocomplete="off"></div>
+          <div class="field"><label for="dEmail">Email <em>(optional)</em></label><input type="email" id="dEmail" inputmode="email" autocapitalize="off" maxlength="120" autocomplete="off"></div>
+          <div class="field"><label>People</label><div class="stepper"><button type="button" id="dMinus" aria-label="One person fewer">−</button><output id="dSeats" aria-live="polite">1</output><button type="button" id="dPlus" aria-label="One more person">+</button></div></div>
+          <button type="submit" class="btn" id="dSave">Confirm free pass</button>
+        </div>
+        <p class="error" id="dErr" role="alert" style="margin:0"></p><div id="dDone"></div>
+      </form>`;
+    if (MCFG.closedForMe) return closeForm($('dForm'));
+    let left = 0, checked = '';
+    const phone = () => $('dPhone').value.replace(/\D/g, '').slice(-10);
+    const count = () => Number($('dSeats').textContent);
+    const setCount = (n) => { $('dSeats').textContent = n; $('dMinus').disabled = n <= 1; $('dPlus').disabled = n >= left; };
+    const reset = () => { checked = ''; $('dRest').hidden = true; $('dSeatsMsg').textContent = ''; $('dErr').textContent = ''; $('dCheck').hidden = false; };
+    const check = () => {
+      reset(); $('dDone').innerHTML = '';
+      const num = phone();
+      if (!/^[6-9]\d{9}$/.test(num)) { $('dErr').textContent = 'Please enter a valid 10-digit mobile number.'; $('dPhone').focus(); return; }
+      busy($('dCheck'), async () => {
+        const r = await api('/api/newyear2027-manual?donor=' + num).catch(() => null);
+        if (num !== phone()) return;
+        if (!r || !r.ok) { $('dErr').textContent = (r && r.data.error) || 'Network error. Please try again.'; return; }
+        left = r.data.left; checked = num;
+        $('dSeatsMsg').className = 'sendmsg ok';
+        $('dSeatsMsg').textContent = `✓ ${left} free seat${left === 1 ? '' : 's'} left for this number (${r.data.total} in all, ${r.data.claimed} already booked).`;
+        setCount(left); $('dRest').hidden = false; $('dCheck').hidden = true; $('dName').focus();
+      });
+    };
+    $('dCheck').addEventListener('click', check);
+    $('dPhone').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    $('dPhone').addEventListener('input', () => { if (phone() !== checked) reset(); });
+    $('dMinus').addEventListener('click', () => setCount(Math.max(1, count() - 1)));
+    $('dPlus').addEventListener('click', () => setCount(Math.min(left, count() + 1)));
+    $('dForm').addEventListener('submit', (e) => {
+      e.preventDefault(); $('dErr').textContent = ''; $('dDone').innerHTML = '';
+      if (!checked) return check();
+      const name = $('dName').value.trim();
+      if (name.length < 2) { $('dErr').textContent = 'Please enter the donor’s full name.'; $('dName').focus(); return; }
+      busy($('dSave'), async () => {
+        const r = await api('/api/newyear2027-manual', { donorPass: true, name, phone: checked, email: $('dEmail').value.trim(), seats: count() }).catch(() => null);
+        if (!r) { $('dErr').textContent = 'Network error. Check the Donor Passes tab before trying again.'; return; }
+        if (!r.ok) { $('dErr').textContent = r.data.error || 'Could not save the pass.'; return; }
+        const p = r.data.pass;
+        $('dPhone').value = ''; $('dName').value = ''; $('dEmail').value = ''; reset();
+        $('dDone').innerHTML = okBox(`<b>Free pass confirmed</b><br>${esc(p.name)} · ${p.seats} ${p.seats === 1 ? 'person' : 'people'} · ${p.left} seat${p.left === 1 ? '' : 's'} still left<br>Reference <b>${esc(p.reference)}</b>${r.data.whatsapp === 'sent' ? '<br>Ticket sent on WhatsApp ✓' : r.data.whatsapp === 'failed' ? '<br>WhatsApp message did not go. Please use the button below.' : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ticketLinks(p)}</div>`);
+      });
+    });
+  }
+
   let manualFirst = null;
   async function loadManual() {
     if (!CAN_MANUAL) return;
@@ -1174,9 +1232,9 @@
     if (!MCFG) {
       $('mbInd').innerHTML = $('manpay').innerHTML = '<div class="skel"><i></i><i></i><i></i></div>';
       const r = await api('/api/newyear2027-manual').catch(() => null);
-      if (!r || !r.ok) { $('mbInd').innerHTML = $('manpay').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load manual bookings.') + '</div>'; return; }
+      if (!r || !r.ok) { $('mbInd').innerHTML = $('manpay').innerHTML = '<div class="info">' + esc((r && r.data.error) || 'Could not load manual bookings.') + '</div>'; if ($('mbDonor')) $('mbDonor').innerHTML = $('mbInd').innerHTML; return; }
       MCFG = r.data; MAN = r.data.bookings.map((b) => ({ ...b, page_source: 'manual' }));
-      manualShell(); renderMan();
+      manualShell(); donorShell(); renderMan();
     } else {
       const r = await api('/api/newyear2027-manual').catch(() => null);
       if (r && r.ok) {
@@ -1250,11 +1308,11 @@
 
   // The Manual Booking tab offers each kind of booking the person has access to.
   function bookShell() {
-    const kinds = [CAN_MANUAL && ['mbInd', 'Individual'], CAN_VOUCHER && ['mbVou', 'Voucher']].filter(Boolean);
+    const kinds = [CAN_MANUAL && ['mbInd', 'Individual'], CAN_VOUCHER && ['mbVou', 'Voucher'], CAN_MANUAL && ['mbDonor', 'Donor Pass']].filter(Boolean);
     if (!kinds.length) { $('manual').innerHTML = ''; return; }
     if (!kinds.some(([id]) => id === BOOK_KIND)) BOOK_KIND = kinds[0][0];
     $('manual').innerHTML = `<h2 class="section-title" style="margin-top:4px">Manual Booking</h2>` +
-      (kinds.length > 1 ? `<div class="seg bk" style="grid-template-columns:repeat(${kinds.length},1fr)" role="tablist">${kinds.map(([id, n]) => `<button type="button" data-book="${id}" class="${id === BOOK_KIND ? 'on' : ''}">${n} Booking</button>`).join('')}</div>` : '') +
+      (kinds.length > 1 ? `<div class="seg bk" style="grid-template-columns:repeat(${kinds.length},1fr)" role="tablist">${kinds.map(([id, n]) => `<button type="button" data-book="${id}" class="${id === BOOK_KIND ? 'on' : ''}">${n}${kinds.length > 2 ? '' : ' Booking'}</button>`).join('')}</div>` : '') +
       kinds.map(([id]) => `<div id="${id}"${id === BOOK_KIND ? '' : ' hidden'}><div class="skel"><i></i><i></i></div></div>`).join('');
     $('manual').querySelectorAll('[data-book]').forEach((b) => b.addEventListener('click', () => {
       BOOK_KIND = b.dataset.book;
