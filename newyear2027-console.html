@@ -245,9 +245,6 @@
     .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
     .seg.bk { max-width: 560px; background: #ECE8E0; }
     .seg.bk button { padding: 0 6px; }
-    #vPeople { display: grid; gap: 8px; }
-    .vrow { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: center; }
-    .vrow > span { font-size: .84rem; font-weight: 600; color: var(--gold); }
 
     /* Voucher list */
     .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, .6fr) minmax(0, 1fr) 22px; column-gap: 8px; }
@@ -1263,10 +1260,10 @@
   const passEntry = (p) => !p.checked_in_at ? '<span class="pill pill-wait">NOT YET</span>' : passEntered(p) >= p.seats ? '<span class="pill pill-in">ENTERED</span>' : `<span class="pill pill-part">${passEntered(p)} of ${p.seats} IN</span>`;
   const memberList = (p) => `<ul class="mem">${p.members.map((m) => `<li><div><b>${esc(m.name)}</b>${m.name.toLowerCase() === p.name.toLowerCase() ? ' <em>HOD</em>' : ''}</div></li>`).join('')}</ul>`;
   function passDetail(p) {
-    return dl('Department', esc(p.group)) +
+    return dl('Department', esc(p.group)) + dl('HOD', esc(p.name)) + dl('Tickets', `${p.seats} · one QR code`) +
       dl('Reference', esc(p.reference)) + dl('Added by', esc(p.booked_by || '—')) + dl('Added on', fmt(p.created_at)) +
       dl('Entry', p.checked_in_at ? `${passEntered(p) >= p.seats ? 'Entered' : passEntered(p) + ' of ' + p.seats + ' entered'} · ${fmt(p.checked_in_at)} by ${esc(p.checked_in_by || '—')}` : 'Not yet') +
-      `<div style="grid-column:1/-1"><dt>People · one QR code for all</dt><dd>${memberList(p)}</dd></div>` +
+      (p.members.length ? `<div style="grid-column:1/-1"><dt>Names</dt><dd>${memberList(p)}</dd></div>` : '') + // older bookings only
       `<div style="grid-column:1/-1"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`;
   }
   const passMatch = (p, q) => !q || [p.name, p.group, p.reference].concat(p.members.map((m) => m.name)).some((v) => String(v || '').toLowerCase().includes(q));
@@ -1334,7 +1331,7 @@
     if (!r.ok) { err.textContent = r.data.error || 'Could not save the booking.'; return null; }
     return r.data;
   }
-  const savedBox = (p) => okBox(`<b>Booking confirmed</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'person' : 'people'} · one QR code<br>Reference <b>${esc(p.reference)}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
+  const savedBox = (p) => okBox(`<b>Booking confirmed</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'ticket' : 'tickets'} · one QR code<br>Reference <b>${esc(p.reference)}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
 
   function passForms() { if (CAN_VOUCHER && PASS.voucher) voucherForm(); }
   function voucherForm() {
@@ -1343,48 +1340,35 @@
       <form class="panel mform" id="vForm" autocomplete="off" novalidate>
         <div class="two"><div class="field"><label for="vHod">Name of the HOD</label><input type="text" id="vHod" maxlength="80"></div>
         <div class="field"><label for="vDept">Department</label><input type="text" id="vDept" maxlength="60" list="depts"><datalist id="depts"></datalist></div></div>
-        <div class="field"><label for="vCount">How many people are coming <em>(count the HOD only if the HOD is coming)</em></label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
-        <div class="field"><p style="margin:0 0 8px;font-weight:600;color:var(--ink)">Please enter the names of the people who are going to visit the event.</p><label>Name of each person coming</label><div id="vPeople"></div></div>
+        <div class="field"><label for="vCount">Number of tickets</label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
         <button type="submit" class="btn" id="vSave">Confirm voucher booking</button>
         <p class="error" id="vErr" role="alert" style="margin:0"></p><div id="vDone"></div>
       </form>`;
     if (CLOSED_FOR_ME) closeForm($('vForm'));
-    const box = $('vPeople');
-    const row = (i) => `<div class="vrow"><span>${i + 1}</span><input type="text" class="vn" maxlength="80" placeholder="Name" aria-label="Name of person ${i + 1}"></div>`;
-    // Rows are added or removed one at a time, so nothing already typed is lost.
+    const count = () => Number($('vCount').value);
     const setCount = (n) => {
       n = Math.min(max, Math.max(1, Math.floor(n) || 1));
-      while (box.children.length < n) box.insertAdjacentHTML('beforeend', row(box.children.length));
-      while (box.children.length > n) box.lastElementChild.remove();
       $('vCount').value = n; $('vMinus').disabled = n <= 1; $('vPlus').disabled = n >= max;
     };
     setCount(1); fillDepartments();
-    $('vMinus').addEventListener('click', () => setCount(box.children.length - 1));
-    $('vPlus').addEventListener('click', () => setCount(box.children.length + 1));
-    // While a number is being typed ("1", then "12") rows are only added; they are removed once typing is finished.
-    $('vCount').addEventListener('input', () => { if (Number($('vCount').value) > box.children.length) setCount(Number($('vCount').value)); });
-    $('vCount').addEventListener('change', () => setCount(Number($('vCount').value)));
-    $('vCount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setCount(Number($('vCount').value)); } });
+    $('vMinus').addEventListener('click', () => setCount(count() - 1));
+    $('vPlus').addEventListener('click', () => setCount(count() + 1));
+    $('vCount').addEventListener('change', () => setCount(count()));
+    $('vCount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setCount(count()); } });
     $('vForm').addEventListener('submit', (e) => {
       e.preventDefault(); $('vErr').textContent = ''; $('vDone').innerHTML = '';
-      setCount(Number($('vCount').value));
+      setCount(count());
       const fail = (text, input) => { $('vErr').textContent = text; if (input) input.focus(); };
       const name = $('vHod').value.trim(), department = $('vDept').value.trim();
       if (name.length < 2) return fail('Please enter the name of the HOD.', $('vHod'));
       if (department.length < 2) return fail('Please enter the department name.', $('vDept'));
-      const members = [];
-      for (const [i, r] of [...box.children].entries()) {
-        const n = r.querySelector('.vn');
-        if (n.value.trim().length < 2) return fail(`Please enter the name of person ${i + 1}.`, n);
-        members.push({ name: n.value.trim() });
-      }
       busy($('vSave'), async () => {
-        const data = await savePass({ action: 'create', type: 'voucher', name, department, members }, $('vErr'));
+        const data = await savePass({ action: 'create', type: 'voucher', name, department, count: count() }, $('vErr'));
         if (!data) return;
         const p = data.pass;
         keepPass(p); fillDepartments();
         $('vDone').innerHTML = savedBox(p);
-        $('vHod').value = ''; $('vDept').value = ''; box.innerHTML = ''; setCount(1);
+        $('vHod').value = ''; $('vDept').value = ''; setCount(1);
       });
     });
   }
@@ -1398,11 +1382,10 @@
       $('dl' + id).addEventListener('click', () => exportPasses(type));
     });
   }
-  // One line for each person, so a department can be read as a list.
+  // One line for each department. The names column is filled only for bookings made when names were collected.
   function exportPasses(type) {
-    const head = ['S.No', 'Department', 'Name', 'Reference', 'People on the QR', 'Entered', 'Added by', 'Added on (IST)'];
-    let n = 0;
-    const lines = [head].concat(shownPasses(type).flatMap((p) => p.members.map((m) => [++n, p.group, m.name, p.reference, p.seats, passEntered(p), p.booked_by || '', fmt(p.created_at)])));
+    const head = ['S.No', 'Department', 'HOD', 'Tickets', 'Reference', 'Entered', 'Added by', 'Added on (IST)', 'Names'];
+    const lines = [head].concat(shownPasses(type).map((p, i) => [i + 1, p.group, p.name, p.seats, p.reference, passEntered(p), p.booked_by || '', fmt(p.created_at), p.members.map((m) => m.name).join('; ')]));
     saveCsv(type + '-bookings', lines.map((r) => r.map(cell).join(',')));
   }
 
