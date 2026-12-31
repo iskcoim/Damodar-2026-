@@ -12,7 +12,10 @@ const TABLE = 'newyear2027_registrations';
 const FESTIVAL = 'Welcome 2027 with Krishna — New Year Celebration';
 const MODES = ['Cash', 'UPI'];
 const MANUAL_TICKETS = ['nyd', 'nyp', 'nyc']; // Standard, Special and Event Entry (event only)
-const priceOf = (key) => (key === 'nyc' ? R.EVENT_PRICE : TICKETS[key].price);
+// TEMPORARY (31 Dec): the desk takes ₹499 for Standard, for two people who had already paid at the old price.
+// Remove this once they are booked, so manual bookings follow the online price (₹599) again.
+const DESK_STANDARD = 499;
+const priceOf = (key) => (key === 'nyc' ? R.EVENT_PRICE : key === 'nyd' ? DESK_STANDARD : TICKETS[key].price);
 const ALREADY = 'This mobile number has already used its one repeat booking.';
 const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 const hasLink = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
