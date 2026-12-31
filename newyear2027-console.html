@@ -357,10 +357,14 @@
     /* Gate wristbands */
     .bandhint { --band: #FFFFFF; justify-self: center; display: inline-flex; align-items: center; gap: 9px; font-size: .95rem; font-weight: 500; color: var(--ink); }
     .bandhint.yellow { --band: #FFC40C; }
+    .bandhint.violet { --band: #7C3AED; }
     .bandhint i { width: 12px; height: 12px; border-radius: 50%; background: var(--band); box-shadow: 0 0 0 1px rgba(22,19,42,.2); }
     body.bs-open { overflow: hidden; }
     .bandshow { --band: #F4F2EC; --glow: rgba(214,222,255,.17); position: fixed; inset: 0; z-index: 1000; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; color: #fff; padding: calc(18px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom)); background: radial-gradient(120% 70% at 50% 34%, var(--glow), transparent 62%), #0B0918; animation: bs-fade .35s ease-out both; }
     .bandshow.yellow { --band: #FFCF24; --glow: rgba(255,196,40,.22); }
+    .bandshow.violet { --band: #B495FF; --glow: rgba(139,92,246,.34); }
+    .bs-type { margin: 14px 0 0; padding: 8px 18px; border: 1px solid var(--band); border-radius: 999px; font-size: 1rem; font-weight: 600; color: #fff; animation: bs-up 1s .8s cubic-bezier(.2,.8,.2,1) both; }
+    .vtype { margin-top: 6px; font-size: 1.1rem; font-weight: 700; }
     .bs-mid { margin: auto 0; display: flex; flex-direction: column; align-items: center; }
     .bs-top { margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .52em; text-indent: .52em; text-transform: uppercase; color: #D9B766; animation: bs-up .8s .1s cubic-bezier(.2,.8,.2,1) both; }
     .bs-stage { position: relative; display: grid; place-items: center; margin: 6px 0 2px; }
@@ -522,20 +526,21 @@
   const hasAmt = (r) => r.amount !== undefined && r.amount !== null;
 
   const kindOf = (t) => /voucher/i.test(t) ? 'Voucher' : /elite/i.test(t) ? 'Elite' : /reserved/i.test(t) ? 'Reserved Seat' : /premium|special/i.test(t) ? 'Special' : /standard|dinner/i.test(t) ? 'Standard' : 'Event-Only';
-  // Wristband colour at the gate: reserved and special seating are yellow, everyone else is white.
-  const bandOf = (t) => ['Special', 'Reserved Seat', 'Elite'].includes(kindOf(t || '')) ? 'yellow' : 'white';
+  // Wristband colour at the gate: event volunteers are violet, reserved and special seating yellow, everyone else white.
+  const VOL = { event: 'Event Volunteer', regular: 'Regular Volunteer' };
+  const bandOf = (t, volunteer) => volunteer === 'event' ? 'violet' : ['Special', 'Reserved Seat', 'Elite'].includes(kindOf(t || '')) ? 'yellow' : 'white';
   const bandWords = (c, n) => `${c} ${n === 1 ? 'band' : 'bands'}`;
 
   /* ---------- wristband reveal ---------- */
   function closeBandShow() { const el = $('bandShow'); if (el) el.remove(); document.body.classList.remove('bs-open'); }
   function bandShow(d) {
     closeBandShow();
-    const c = bandOf(d.ticket), n = Number(d.admitted) || 1;
+    const c = bandOf(d.ticket, d.volunteer), n = Number(d.admitted) || 1;
     const el = document.createElement('div');
     el.id = 'bandShow'; el.className = 'bandshow ' + c;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Admitted. Give ${n} ${bandWords(c, n)}`);
     el.innerHTML = `<div class="bs-mid"><p class="bs-top">Admitted</p><div class="bs-stage"><span class="bs-halo"></span><canvas aria-hidden="true"></canvas></div>
-      <p class="bs-num">${n}</p><p class="bs-col">${bandWords(c, n)}</p>
+      <p class="bs-num">${n}</p><p class="bs-col">${bandWords(c, n)}</p>${VOL[d.volunteer] ? `<p class="bs-type">${VOL[d.volunteer]}</p>` : ''}
       <p class="bs-who">${esc(d.name || '')} · ${esc(d.ticket || '')}${d.remaining ? `<br>${d.remaining} of ${d.seats} still to enter` : ''}</p></div>
       <div class="bs-act wait"><p class="bs-note">Hand over the ${n === 1 ? 'band' : 'bands'}, then tap</p><button type="button" class="bs-next" data-bs="given" disabled>✓ ${n} ${bandWords(c, n)} given</button></div>`;
     document.body.appendChild(el); document.body.classList.add('bs-open');
@@ -557,12 +562,12 @@
     const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = VH * dpr;
     const g = cv.getContext('2d');
-    const base = colour === 'yellow' ? [255, 196, 12] : [240, 238, 232];
+    const base = colour === 'yellow' ? [255, 196, 12] : colour === 'violet' ? [139, 92, 246] : [240, 238, 232];
     // The print on the band, drawn once and then wrapped round it.
     const tex = document.createElement('canvas'), TW = Math.round(Math.PI * 2 * R * 3), TH = H * 3;
     tex.width = TW; tex.height = TH;
     const t = tex.getContext('2d');
-    t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillStyle = '#1B1536';
+    t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillStyle = colour === 'violet' ? '#FFFFFF' : '#1B1536';
     const print = (words, x, size, weight) => { t.font = `${weight} ${size}px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`; [x - TW, x, x + TW].forEach((at) => t.fillText(words, at, TH / 2 + 2)); };
     print('WELCOME 2027', 0, 44, 700);
     print('✦', TW * 0.19, 30, 400); print('✦', TW * 0.81, 30, 400);
@@ -1251,7 +1256,7 @@
   }
 
   /* ---------- voucher bookings ---------- */
-  // One QR code for a whole department. A free pass.
+  // One QR code for a whole department.
   let PASS = null, BOOK_KIND = '';
   const PKIND = { voucher: { tab: 'vouchers', list: 'tVou', q: 'qVou' } };
   const passRows = (type) => (PASS && PASS[type]) || [];
@@ -1261,7 +1266,7 @@
   const passEntry = (p) => !p.checked_in_at ? '<span class="pill pill-wait">NOT YET</span>' : passEntered(p) >= p.seats ? '<span class="pill pill-in">ENTERED</span>' : `<span class="pill pill-part">${passEntered(p)} of ${p.seats} IN</span>`;
   const memberList = (p) => `<ul class="mem">${p.members.map((m) => `<li><div><b>${esc(m.name)}</b>${m.name.toLowerCase() === p.name.toLowerCase() ? ' <em>HOD</em>' : ''}</div></li>`).join('')}</ul>`;
   function passDetail(p) {
-    return dl('Department', esc(p.group)) + dl('HOD', esc(p.name)) + dl('Tickets', `${p.seats} · one QR code`) +
+    return dl('Department', esc(p.group)) + dl('HOD', esc(p.name)) + dl('Tickets', `${p.seats} · one QR code`) + dl('Volunteer type', VOL[p.volunteer] || 'Not marked') +
       dl('Reference', esc(p.reference)) + dl('Added by', esc(p.booked_by || '—')) + dl('Added on', fmt(p.created_at)) +
       dl('Entry', p.checked_in_at ? `${passEntered(p) >= p.seats ? 'Entered' : passEntered(p) + ' of ' + p.seats + ' entered'} · ${fmt(p.checked_in_at)} by ${esc(p.checked_in_by || '—')}` : 'Not yet') +
       (p.members.length ? `<div style="grid-column:1/-1"><dt>Names</dt><dd>${memberList(p)}</dd></div>` : '') + // older bookings only
@@ -1337,11 +1342,15 @@
   function passForms() { if (CAN_VOUCHER && PASS.voucher) voucherForm(); }
   function voucherForm() {
     const max = PASS.maxMembers;
-    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department. No payment is collected.</p>
+    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department.</p>
       <form class="panel mform" id="vForm" autocomplete="off" novalidate>
+        <div class="field"><label for="vType">Volunteer type</label><select id="vType"><option value="event">Event Volunteers</option><option value="regular">Regular Volunteers</option></select></div>
         <div class="two"><div class="field"><label for="vHod">Name of the HOD</label><input type="text" id="vHod" maxlength="80"></div>
         <div class="field"><label for="vDept">Department</label><input type="text" id="vDept" maxlength="60" list="depts"><datalist id="depts"></datalist></div></div>
         <div class="field"><label for="vCount">Number of tickets</label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
+        <div class="field vpay" id="vPay" hidden><label for="vAmt">Collected amount</label>
+          <div class="vgot"><input type="number" id="vAmt" inputmode="numeric" min="1" placeholder="Amount collected (₹)"><button type="button" class="tkbtn" id="vGot">Amount collected</button></div>
+          <p class="sendmsg" id="vPaid" role="status" style="margin:8px 0 0"></p></div>
         <button type="submit" class="btn" id="vSave">Confirm voucher booking</button>
         <p class="error" id="vErr" role="alert" style="margin:0"></p><div id="vDone"></div>
       </form>`;
@@ -1356,6 +1365,24 @@
     $('vPlus').addEventListener('click', () => setCount(count() + 1));
     $('vCount').addEventListener('change', () => setCount(count()));
     $('vCount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setCount(count()); } });
+    const paying = () => $('vType').value === 'regular'; // only regular volunteers pay
+    let got = false; // set only by the "Amount collected" button
+    const gotShow = () => {
+      $('vAmt').disabled = got;
+      $('vGot').textContent = got ? 'Change amount' : 'Amount collected'; $('vGot').classList.toggle('on', got);
+      $('vPaid').className = 'sendmsg ' + (got ? 'ok' : '');
+      $('vPaid').textContent = got ? `✓ ${inr(Number($('vAmt').value))} collected. Now press “Confirm voucher booking”.` : '';
+    };
+    $('vType').addEventListener('change', () => { $('vPay').hidden = !paying(); $('vErr').textContent = ''; });
+    $('vPay').hidden = !paying();
+    $('vAmt').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('vGot').click(); } });
+    $('vGot').addEventListener('click', () => {
+      $('vErr').textContent = '';
+      if (got) { got = false; gotShow(); $('vAmt').focus(); return; }
+      const typed = $('vAmt').value.trim(), amount = Number(typed);
+      if (!typed || !Number.isInteger(amount) || amount < 1) { $('vPaid').className = 'sendmsg bad'; $('vPaid').textContent = 'Please enter the amount collected.'; $('vAmt').focus(); return; }
+      got = true; gotShow();
+    });
     $('vForm').addEventListener('submit', (e) => {
       e.preventDefault(); $('vErr').textContent = ''; $('vDone').innerHTML = '';
       setCount(count());
@@ -1363,13 +1390,14 @@
       const name = $('vHod').value.trim(), department = $('vDept').value.trim();
       if (name.length < 2) return fail('Please enter the name of the HOD.', $('vHod'));
       if (department.length < 2) return fail('Please enter the department name.', $('vDept'));
+      if (paying() && !got) return fail('Enter the collected amount, then press “Amount collected”.', $('vAmt'));
       busy($('vSave'), async () => {
-        const data = await savePass({ action: 'create', type: 'voucher', name, department, count: count() }, $('vErr'));
+        const data = await savePass({ action: 'create', type: 'voucher', name, department, count: count(), volunteer: $('vType').value, ...(paying() ? { collected: Number($('vAmt').value) } : {}) }, $('vErr'));
         if (!data) return;
         const p = data.pass;
         keepPass(p); fillDepartments();
         $('vDone').innerHTML = savedBox(p);
-        $('vHod').value = ''; $('vDept').value = ''; setCount(1);
+        $('vHod').value = ''; $('vDept').value = ''; $('vAmt').value = ''; got = false; gotShow(); setCount(1);
       });
     });
   }
@@ -1385,8 +1413,8 @@
   }
   // One line for each department. The names column is filled only for bookings made when names were collected.
   function exportPasses(type) {
-    const head = ['S.No', 'Department', 'HOD', 'Tickets', 'Reference', 'Entered', 'Added by', 'Added on (IST)', 'Names'];
-    const lines = [head].concat(shownPasses(type).map((p, i) => [i + 1, p.group, p.name, p.seats, p.reference, passEntered(p), p.booked_by || '', fmt(p.created_at), p.members.map((m) => m.name).join('; ')]));
+    const head = ['S.No', 'Department', 'HOD', 'Volunteer type', 'Tickets', 'Reference', 'Entered', 'Added by', 'Added on (IST)', 'Names'];
+    const lines = [head].concat(shownPasses(type).map((p, i) => [i + 1, p.group, p.name, VOL[p.volunteer] || '', p.seats, p.reference, passEntered(p), p.booked_by || '', fmt(p.created_at), p.members.map((m) => m.name).join('; ')]));
     saveCsv(type + '-bookings', lines.map((r) => r.map(cell).join(',')));
   }
 
@@ -1576,21 +1604,21 @@
   function showScan(d) {
     closeBandShow(); stopCamera(); SC.paused = true; SC.busy = true;
     const ppl = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
-    const info = (d.name ? `<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(shortNames(d.participants))}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
+    const info = (d.name ? `${VOL[d.volunteer] ? `<div class="vtype">${VOL[d.volunteer]}</div>` : ''}<div class="sname">${esc(d.name)}</div><div class="meta">${esc(d.ticket)} · ${esc(d.kind)}<br>${esc(shortNames(d.participants))}${d.phone ? '<br>Mobile ' + esc(d.phone) : ''}<br>Ref ${esc(d.reference)}</div>` : '');
     const again = '<button type="button" class="btn alt" data-sc="next">Start scanning</button>';
     let h;
     const last = d.used_at ? `${fmt(d.used_at)}${d.used_by ? ' by ' + esc(d.used_by) : ''}` : '';
     if (d.state === 'valid' || d.state === 'partial') {
       const left = d.remaining, part = d.state === 'partial';
       const admit = (label, extra) => `<button type="button" class="btn go" data-sc="admit" data-ref="${esc(d.reference)}" data-seen="${d.entered}"${extra}>${label}</button>`;
-      h = `<div class="sres ok">${d.error ? `<div class="meta"><b>${esc(d.error)}</b></div>` : ''}<div class="big">${part ? 'Still to enter' : 'Valid ticket'}</div><div class="ppl">${ppl(left)}</div><div class="bandhint ${bandOf(d.ticket)}"><i></i>${bandOf(d.ticket).replace(/^./, (c) => c.toUpperCase())} band</div>` +
+      h = `<div class="sres ok">${d.error ? `<div class="meta"><b>${esc(d.error)}</b></div>` : ''}<div class="big">${part ? 'Still to enter' : 'Valid ticket'}</div><div class="ppl">${ppl(left)}</div><div class="bandhint ${bandOf(d.ticket, d.volunteer)}"><i></i>${bandOf(d.ticket, d.volunteer).replace(/^./, (c) => c.toUpperCase())} band</div>` +
         (part ? `<div class="meta"><b>${d.entered} of ${d.seats} already inside</b><br>${last}</div>` : '') + info +
         (left === 1 ? admit('Approve entry', ` data-count="1"`)
           : admit(`Approve all (${left})`, ` data-count="${left}"`) +
             `<div class="pick"><p>Or choose how many are entering now</p><div class="gstep"><button type="button" data-step="-1" aria-label="One less" disabled>−</button><output id="scNum">1</output><button type="button" data-step="1" aria-label="One more">+</button></div>${admit('Approve <span id="scNumBtn">1</span>', ` data-pick="1" data-max="${left}"`)}</div>`) +
         '<button type="button" class="btn alt" data-sc="cancel">Cancel</button></div>';
     }
-    else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted ${ppl(d.admitted)}</div><div class="bandhint ${bandOf(d.ticket)}"><i></i>Give ${d.admitted} ${bandWords(bandOf(d.ticket), d.admitted)}</div>${info}<div class="meta">${d.remaining ? `<b>${d.remaining} of ${d.seats} still to enter.</b><br>Scan the same QR code when they arrive.` : d.seats === 1 ? 'This ticket is now used and will not work again.' : `All ${d.seats} are inside. This ticket will not work again.`}</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
+    else if (d.state === 'admitted') { h = `<div class="sres ok"><div class="big">✓ Admitted ${ppl(d.admitted)}</div><div class="bandhint ${bandOf(d.ticket, d.volunteer)}"><i></i>Give ${d.admitted} ${bandWords(bandOf(d.ticket, d.volunteer), d.admitted)}</div>${info}<div class="meta">${d.remaining ? `<b>${d.remaining} of ${d.seats} still to enter.</b><br>Scan the same QR code when they arrive.` : d.seats === 1 ? 'This ticket is now used and will not work again.' : `All ${d.seats} are inside. This ticket will not work again.`}</div>${again}</div>`; if (navigator.vibrate) navigator.vibrate(80); }
     else if (d.state === 'used') h = `<div class="sres bad"><div class="big">Already used</div>${info}<div class="meta"><b>${d.seats > 1 ? `All ${d.seats} are inside. Last admitted ` : 'Admitted '}${last}</b></div>${again}</div>`;
     else if (d.state === 'unconfirmed') h = `<div class="sres warn"><div class="big">Payment not confirmed</div>${info}<div class="meta">Do not admit yet. Ask them to show the payment receipt or call the temple.</div>${again}</div>`;
     else if (d.state === 'offline') h = `<div class="sres warn"><div class="big">No connection</div><div class="meta">The phone could not reach the website. This does <b>not</b> mean the ticket is wrong.<br>Check the signal and try again.</div><button type="button" class="btn go" data-sc="retry" data-ref="${esc(d.reference)}">Try again</button>${again}</div>`;
