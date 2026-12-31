@@ -247,7 +247,9 @@
     .seg.bk button { padding: 0 6px; }
 
     /* Voucher list */
-    .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, .6fr) minmax(0, 1fr) 22px; column-gap: 8px; }
+    .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .5fr) minmax(0, .7fr) minmax(0, .9fr) 22px; column-gap: 8px; }
+    .c-type { font-size: .78rem; color: var(--muted); } .c-amt { font-weight: 600; font-variant-numeric: tabular-nums; }
+    #vPay { display: grid; gap: 16px; } #vPay input { width: 100%; margin: 0; }
     .c-grp { font-size: .86rem; color: #57516A; overflow-wrap: anywhere; }
     .vdue { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; margin-bottom: 10px; border-radius: 14px; background: var(--gold-soft); color: #6B4A0A; font-size: .84rem; }
     .vdue b { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; font-variant-numeric: lining-nums; } .vdue small { width: 100%; font-size: .76rem; opacity: .8; }
@@ -272,7 +274,8 @@
     .mok > div { min-width: 0; flex: 1; }
     @media (max-width: 720px) {
       .list.vou .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; row-gap: 4px; }
-      .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev'; }
+      .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev' 'no type amt chev'; }
+      .c-type { grid-area: type; } .c-amt { grid-area: amt; justify-self: end; }
       .list.vou .c-en { justify-self: end; } .c-grp { grid-area: grp; }
     }
 
@@ -868,7 +871,7 @@
       cards.push(`<div class="stat v2"><div class="val">${MANROWS.length}</div><div class="lbl">Manual bookings</div><div class="sub">${sum(MANROWS)} ${sum(MANROWS) === 1 ? 'person' : 'people'} · paid in person (cash / UPI)</div></div>`);
     }
     if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Donor Passes</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
-    if (VOUCH && CONV) cards.push(`<div class="stat v2"><div class="val">${VOUCH.people}</div><div class="lbl">Voucher people</div><div class="sub">${VOUCH.bookings} department booking${VOUCH.bookings === 1 ? '' : 's'} · counted in participants</div></div>`);
+    if (VOUCH && CONV) cards.push(`<div class="stat v2"><div class="val">${VOUCH.people}</div><div class="lbl">Voucher people</div><div class="sub">${VOUCH.event.people} event · ${VOUCH.regular.people} regular volunteers${VOUCH.other.people ? ` · ${VOUCH.other.people} not marked` : ''} · counted in participants</div></div>`);
     if (VIEWS && CONV) {
       // Conversion rate = people who paid online ÷ different people who visited. Only bookings made since visit counting began are used, so both sides cover the same period.
       const since = VIEWS.since ? new Date(VIEWS.since).getTime() : Infinity;
@@ -897,11 +900,14 @@
         }
         return x;
       }).filter((x) => x.bookings);
-      if (VOUCH && VOUCH.people) rows.push({ k: 'Voucher', label: 'Voucher', bookings: VOUCH.bookings, ppl: VOUCH.people, amt: 0 });
+      if (VOUCH && VOUCH.people) {
+        const part = (v) => ({ bookings: v.bookings, ppl: v.people, amt: v.amount || 0 });
+        rows.push({ k: 'Voucher', label: 'Voucher', ...part(VOUCH), split: [['Event Volunteers', 'free', part(VOUCH.event)], ['Regular Volunteers', 'paid', part(VOUCH.regular)], ['Not marked', 'older bookings', part(VOUCH.other)]].filter(([, , v]) => v.bookings) });
+      }
       const maxPpl = Math.max(1, ...rows.map((x) => x.ppl));
       const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money && x.k !== 'Voucher' ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
-        (x.split ? `<button type="button" class="kind-toggle" aria-expanded="false">See the split ${CHEV}</button><div class="kind-split" hidden>${x.split.map(([n, tag, v]) => `<div class="ks"><p><b>${n}</b> · ${tag}<small>${one(v.bookings, 'booking')}</small></p><em>${x.k === 'Standard' ? one(v.ppl, 'ticket') : `${v.ppl} people`}${money && tag !== 'free' ? ' · ' + inr(v.amt) : ''}</em></div>`).join('')}</div>` : '') + `</div>`).join('')}</div>`;
+      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money && (x.k !== 'Voucher' || x.amt) ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
+        (x.split ? `<button type="button" class="kind-toggle" aria-expanded="false">See the split ${CHEV}</button><div class="kind-split" hidden>${x.split.map(([n, tag, v]) => `<div class="ks"><p><b>${n}</b> · ${tag}<small>${one(v.bookings, 'booking')}</small></p><em>${x.k === 'Standard' ? one(v.ppl, 'ticket') : `${v.ppl} people`}${money && tag !== 'free' && (x.k !== 'Voucher' || v.amt) ? ' · ' + inr(v.amt) : ''}</em></div>`).join('')}</div>` : '') + `</div>`).join('')}</div>`;
     }
     if (!html && !HASDB) html = '<div class="info">No database is connected here, so there is no booking data to show.</div>';
     if (!html) html = '<div class="info">Your account is active, but no sections have been assigned to you yet. Please ask the super admin for access.</div>';
@@ -1251,8 +1257,9 @@
   }
 
   /* ---------- voucher bookings ---------- */
-  // One QR code for a whole department. A free pass.
+  // One QR code for a whole department. Event volunteers are free; regular volunteers pay.
   let PASS = null, BOOK_KIND = '';
+  const VOL = { event: 'Event Volunteers', regular: 'Regular Volunteers' };
   const PKIND = { voucher: { tab: 'vouchers', list: 'tVou', q: 'qVou' } };
   const passRows = (type) => (PASS && PASS[type]) || [];
   const findPass = (ref) => passRows('voucher').find((p) => p.reference === ref);
@@ -1262,6 +1269,7 @@
   const memberList = (p) => `<ul class="mem">${p.members.map((m) => `<li><div><b>${esc(m.name)}</b>${m.name.toLowerCase() === p.name.toLowerCase() ? ' <em>HOD</em>' : ''}</div></li>`).join('')}</ul>`;
   function passDetail(p) {
     return dl('Department', esc(p.group)) + dl('HOD', esc(p.name)) + dl('Tickets', `${p.seats} · one QR code`) +
+      dl('Volunteer type', VOL[p.volunteer] || 'Not marked') + dl('Amount paid', p.amount ? `${inr(p.amount)} · ${esc(p.mode)}` : 'Free') + (p.txn ? dl('UPI transaction ID', esc(p.txn)) : '') +
       dl('Reference', esc(p.reference)) + dl('Added by', esc(p.booked_by || '—')) + dl('Added on', fmt(p.created_at)) +
       dl('Entry', p.checked_in_at ? `${passEntered(p) >= p.seats ? 'Entered' : passEntered(p) + ' of ' + p.seats + ' entered'} · ${fmt(p.checked_in_at)} by ${esc(p.checked_in_by || '—')}` : 'Not yet') +
       (p.members.length ? `<div style="grid-column:1/-1"><dt>Names</dt><dd>${memberList(p)}</dd></div>` : '') + // older bookings only
@@ -1273,12 +1281,12 @@
     const k = PKIND[type], el = $(k.list); if (!el) return;
     const rows = shownPasses(type), all = passRows(type);
     const open = new Set([...el.querySelectorAll('.item.open')].map((i) => i.dataset.ref));
-    el.innerHTML = `<div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>People</span><span>Entry</span><span></span></div>` +
-      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span><span class="c-en">${passEntry(p)}</span><span class="c-chev">${CHEV}</span></div>` +
+    el.innerHTML = `<div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>Type</span><span>People</span><span>Amount</span><span>Entry</span><span></span></div>` +
+      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-type">${VOL[p.volunteer] || '—'}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span><span class="c-amt">${p.amount ? inr(p.amount) : '—'}</span><span class="c-en">${passEntry(p)}</span><span class="c-chev">${CHEV}</span></div>` +
         `<div class="detail"${open.has(p.reference) ? '' : ' hidden'}><dl class="grid">${passDetail(p)}</dl></div></div>`).join('')
         : `<div class="empty">${all.length ? 'No bookings match your search.' : 'No voucher bookings yet.'}</div>`);
-    const ppl = all.reduce((s, p) => s + p.seats, 0), inside = all.reduce((s, p) => s + passEntered(p), 0);
-    $('sumVou').innerHTML = all.length ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered` : '';
+    const ppl = all.reduce((s, p) => s + p.seats, 0), inside = all.reduce((s, p) => s + passEntered(p), 0), paid = all.reduce((s, p) => s + (p.amount || 0), 0);
+    $('sumVou').innerHTML = all.length ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered${paid ? ` · <b>${inr(paid)}</b> paid` : ''}` : '';
     const badge = document.querySelector(`.tab[data-tab=${k.tab}] .n`); if (badge) badge.textContent = all.length;
   }
   const renderAllPasses = () => renderPasses('voucher');
@@ -1332,16 +1340,23 @@
     if (!r.ok) { err.textContent = r.data.error || 'Could not save the booking.'; return null; }
     return r.data;
   }
-  const savedBox = (p) => okBox(`<b>Booking confirmed</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'ticket' : 'tickets'} · one QR code<br>Reference <b>${esc(p.reference)}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
+  const savedBox = (p) => okBox(`<b>Booking confirmed</b><br>${esc(p.group)} · ${p.seats} ${p.seats === 1 ? 'ticket' : 'tickets'} · one QR code${p.amount ? `<br>${inr(p.amount)} paid by ${esc(p.mode)}` : ''}<br>Reference <b>${esc(p.reference)}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="tkbtn" href="${esc(passUrl(p))}" target="_blank" rel="noopener">Open ticket</a></div>`);
 
   function passForms() { if (CAN_VOUCHER && PASS.voucher) voucherForm(); }
   function voucherForm() {
     const max = PASS.maxMembers;
-    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department. No payment is collected.</p>
+    $('mbVou').innerHTML = `<p class="section-sub">For a temple department. One QR code for the whole department. Event volunteers are free, regular volunteers pay.</p>
       <form class="panel mform" id="vForm" autocomplete="off" novalidate>
+        <div class="field"><label for="vType">Volunteer type</label><select id="vType">${Object.entries(VOL).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>
         <div class="two"><div class="field"><label for="vHod">Name of the HOD</label><input type="text" id="vHod" maxlength="80"></div>
         <div class="field"><label for="vDept">Department</label><input type="text" id="vDept" maxlength="60" list="depts"><datalist id="depts"></datalist></div></div>
         <div class="field"><label for="vCount">Number of tickets</label><div class="stepper"><button type="button" id="vMinus" aria-label="One person fewer">−</button><input type="number" id="vCount" min="1" max="${max}" value="1" inputmode="numeric"><button type="button" id="vPlus" aria-label="One more person">+</button></div></div>
+        <div id="vPay" class="vpay" hidden>
+          <div class="field"><label for="vAmt">Amount paid (₹)</label><input type="number" id="vAmt" inputmode="numeric" min="1" placeholder="Total for this booking"></div>
+          <div class="field"><label>Payment received by</label><div class="modes">${['Cash', 'UPI'].map((m, i) => `<label><input type="radio" name="vMode" value="${m}" ${i ? '' : 'checked'}>${m}</label>`).join('')}</div></div>
+          <figure class="upiqr" id="vQr" hidden><img src="/newyear/upi-qr.png" alt="UPI QR code to receive the payment" width="596" height="592"><figcaption><span>ISKCON · 8438416108@sbi</span></figcaption></figure>
+          <div class="field" id="vTxnField" hidden><label for="vTxn">UPI transaction ID <em>(required)</em></label><input type="text" id="vTxn" maxlength="40" autocomplete="off"></div>
+        </div>
         <button type="submit" class="btn" id="vSave">Confirm voucher booking</button>
         <p class="error" id="vErr" role="alert" style="margin:0"></p><div id="vDone"></div>
       </form>`;
@@ -1356,6 +1371,12 @@
     $('vPlus').addEventListener('click', () => setCount(count() + 1));
     $('vCount').addEventListener('change', () => setCount(count()));
     $('vCount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setCount(count()); } });
+    const paying = () => $('vType').value === 'regular';
+    const vMode = () => $('vForm').querySelector('input[name=vMode]:checked').value;
+    const payShow = () => { const upi = vMode() === 'UPI'; $('vPay').hidden = !paying(); $('vQr').hidden = !upi; $('vTxnField').hidden = !upi; };
+    $('vType').addEventListener('change', payShow);
+    $('vForm').querySelectorAll('input[name=vMode]').forEach((r) => r.addEventListener('change', payShow));
+    payShow();
     $('vForm').addEventListener('submit', (e) => {
       e.preventDefault(); $('vErr').textContent = ''; $('vDone').innerHTML = '';
       setCount(count());
@@ -1363,13 +1384,19 @@
       const name = $('vHod').value.trim(), department = $('vDept').value.trim();
       if (name.length < 2) return fail('Please enter the name of the HOD.', $('vHod'));
       if (department.length < 2) return fail('Please enter the department name.', $('vDept'));
+      const money = {};
+      if (paying()) {
+        money.amount = Number($('vAmt').value); money.mode = vMode(); money.note = $('vTxn').value.replace(/\s+/g, '');
+        if (!Number.isInteger(money.amount) || money.amount < 1) return fail('Please enter the amount paid.', $('vAmt'));
+        if (money.mode === 'UPI' && !/^(?=.*\d)[A-Za-z0-9]{8,35}$/.test(money.note)) return fail('Please enter the UPI transaction ID.', $('vTxn'));
+      }
       busy($('vSave'), async () => {
-        const data = await savePass({ action: 'create', type: 'voucher', name, department, count: count() }, $('vErr'));
+        const data = await savePass({ action: 'create', type: 'voucher', name, department, count: count(), volunteer: $('vType').value, ...money }, $('vErr'));
         if (!data) return;
         const p = data.pass;
         keepPass(p); fillDepartments();
         $('vDone').innerHTML = savedBox(p);
-        $('vHod').value = ''; $('vDept').value = ''; setCount(1);
+        $('vHod').value = ''; $('vDept').value = ''; $('vAmt').value = ''; $('vTxn').value = ''; $('vForm').querySelector('input[name=vMode]').checked = true; payShow(); setCount(1);
       });
     });
   }
@@ -1385,8 +1412,8 @@
   }
   // One line for each department. The names column is filled only for bookings made when names were collected.
   function exportPasses(type) {
-    const head = ['S.No', 'Department', 'HOD', 'Tickets', 'Reference', 'Entered', 'Added by', 'Added on (IST)', 'Names'];
-    const lines = [head].concat(shownPasses(type).map((p, i) => [i + 1, p.group, p.name, p.seats, p.reference, passEntered(p), p.booked_by || '', fmt(p.created_at), p.members.map((m) => m.name).join('; ')]));
+    const head = ['S.No', 'Department', 'HOD', 'Volunteer type', 'Tickets', 'Amount (Rs)', 'Paid by', 'UPI transaction ID', 'Reference', 'Entered', 'Added by', 'Added on (IST)', 'Names'];
+    const lines = [head].concat(shownPasses(type).map((p, i) => [i + 1, p.group, p.name, VOL[p.volunteer] || '', p.seats, p.amount || '', p.mode || '', p.txn || '', p.reference, passEntered(p), p.booked_by || '', fmt(p.created_at), p.members.map((m) => m.name).join('; ')]));
     saveCsv(type + '-bookings', lines.map((r) => r.map(cell).join(',')));
   }
 
