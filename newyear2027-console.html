@@ -891,12 +891,17 @@
           const sp = stat(CONV_ALL.filter((r) => kindOf(r.ticket || '') === 'Special')), dn = stat(FREE);
           Object.assign(x, { label: 'Special', bookings: sp.bookings + dn.bookings, ppl: sp.ppl + dn.ppl, amt: sp.amt, split: [['Special', 'paid', sp], ['Donor Passes', 'free', dn]] });
         }
+        // Standard went from ₹499 to ₹599: the dropdown shows how many were booked at each price.
+        if (k === 'Standard' && x.bookings) {
+          const std = CONV_ALL.filter((r) => kindOf(r.ticket || '') === k);
+          x.split = [['At ₹499', 'old price', stat(std.filter((r) => r.before_rise))], ['At ₹599', 'new price', stat(std.filter((r) => !r.before_rise))]];
+        }
         return x;
       }).filter((x) => x.bookings);
       const maxPpl = Math.max(1, ...rows.map((x) => x.ppl));
       const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${x.split ? `<span class="tk tk-special">${x.label}</span>` : ticketBadge(x.k)}${money ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
-        (x.split ? `<button type="button" class="kind-toggle" aria-expanded="false">See the split ${CHEV}</button><div class="kind-split" hidden>${x.split.map(([n, tag, v]) => `<div class="ks"><p><b>${n}</b> · ${tag}<small>${one(v.bookings, 'booking')}</small></p><em>${v.ppl} people${money && tag === 'paid' ? ' · ' + inr(v.amt) : ''}</em></div>`).join('')}</div>` : '') + `</div>`).join('')}</div>`;
+      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
+        (x.split ? `<button type="button" class="kind-toggle" aria-expanded="false">See the split ${CHEV}</button><div class="kind-split" hidden>${x.split.map(([n, tag, v]) => `<div class="ks"><p><b>${n}</b> · ${tag}<small>${one(v.bookings, 'booking')}</small></p><em>${x.k === 'Standard' ? one(v.ppl, 'ticket') : `${v.ppl} people`}${money && tag !== 'free' ? ' · ' + inr(v.amt) : ''}</em></div>`).join('')}</div>` : '') + `</div>`).join('')}</div>`;
     }
     if (!html && !HASDB) html = '<div class="info">No database is connected here, so there is no booking data to show.</div>';
     if (!html) html = '<div class="info">Your account is active, but no sections have been assigned to you yet. Please ask the super admin for access.</div>';

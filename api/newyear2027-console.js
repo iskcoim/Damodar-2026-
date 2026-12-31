@@ -46,6 +46,7 @@ async function syncRows(rows, save) {
 }
 
 // What each section is allowed to see. Anything not permitted is never sent to the browser.
+const { TICKETS } = require('./newyear2027');
 const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content', 'checked_in_at', 'checked_in_by', 'entered_count', 'logs'];
 const pick = (r, withAmount, extra = []) => {
   const o = {};
@@ -61,7 +62,8 @@ function shape(rows, perms) {
   const out = {};
   // repeat_ok: may be booked again at the repeat price (see lib/ny27-repeat).
   const used = Repeat.usedBy(rows);
-  if (has('conversions')) out.conversions = paid.map((r) => ({ ...pick(r, has('collected')), repeat_ok: Repeat.mayRepeat(r, used) }));
+  // before_rise: paid under ₹599 a person, so a Standard ticket booked at the old ₹499. Worked out here because not everyone is sent amounts.
+  if (has('conversions')) out.conversions = paid.map((r) => ({ ...pick(r, has('collected')), repeat_ok: Repeat.mayRepeat(r, used), before_rise: Number(r.amount) < TICKETS.nyd.price * (Number(r.seats) || 1) }));
   if (has('free_passes')) out.freePasses = free.map((r) => pick(r, false));
   if (has('collected')) out.collected = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
   if (has('leads')) {

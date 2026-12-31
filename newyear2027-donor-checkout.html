@@ -218,7 +218,7 @@
         post({ kind: 'lookup', phone: m }).catch(() => ({ names: [], emails: [] })),
       ]);
       S.mobile = m; S.found = !!ent.found; S.reserved = ent.seats || 0; S.claimed = ent.claimed || 0; S.remaining = ent.remaining || 0;
-      PRICE = S.found ? 799 : 499; S.take = S.remaining; S.extra = 0;
+      PRICE = S.found ? 799 : 599; S.take = S.remaining; S.extra = 0;
       S.known = {}; (who.names || []).forEach((n, i) => { if (who.emails && who.emails[i]) S.known[n] = who.emails[i]; });
       S.names = who.names || [];
       renderSeats();

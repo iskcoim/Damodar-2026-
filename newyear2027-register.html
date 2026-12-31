@@ -522,13 +522,13 @@
           <label class="ticket-opt t-standard">
             <input type="radio" name="ticket" value="nyd" checked>
             <div class="ticket-opt-label">
-              <div class="tp-head"><span class="tp-name">Standard</span><span class="tp-price">₹499</span></div>
+              <div class="tp-head"><span class="tp-name">Standard</span><span class="tp-price">₹599</span></div>
               
               <ul class="tp-points"><li><span class="lg">Full access to the event experience</span><span class="sh">Full event access</span></li><li><span class="lg">Dinner prasadam included</span><span class="sh">Dinner prasadam</span></li></ul>
               
             </div>
           </label>
-          <!-- Special pass (nyp, ₹799) is not offered: only the ₹499 pass is on sale -->
+          <!-- Special pass (nyp, ₹799) is not offered: only the ₹599 pass is on sale -->
           <!-- Event-Only pass (nyc, scheme 2-53) is a reserve option: add it back here when it opens -->
         </div>
         <div class="incl-strip" aria-label="Every pass includes">
@@ -548,7 +548,7 @@
           <button type="button" class="link-btn" id="changePass">Change</button>
         </div>
         <div class="b-incl" id="bIncl" hidden>
-          <p class="b-incl-title">Your ₹499 pass includes</p>
+          <p class="b-incl-title">Your ₹599 pass includes</p>
           <ul><li>🎶 Live bhajans</li><li>🔥 Campfire</li><li>🎯 Games</li><li>💃 Performances</li><li>🍛 15-item dinner</li><li>🎆 Countdown to 2027</li></ul>
         </div>
         <div class="form-card">
@@ -612,7 +612,7 @@
   <script>
     (function () {
       'use strict';
-      const PASSES = { nyd: { name: 'Standard', price: 499 } };
+      const PASSES = { nyd: { name: 'Standard', price: 599 } };
       const $ = (id) => document.getElementById(id);
       const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
       let seats = 1;
@@ -846,12 +846,12 @@
       });
 
       // Start on step 1, unless a pass card on the event page already chose the pass
-      // B variant (?v=b): only the ₹499 pass, so skip the pass step
-      // Only the ₹499 pass is on sale, so every visit goes straight to the details and payment step
+      // B variant (?v=b): only the ₹599 pass, so skip the pass step
+      // Only the ₹599 pass is on sale, so every visit goes straight to the details and payment step
       const direct = new URLSearchParams(location.search).get('v') === 'b' || /\/newyear2027\/book\/?$/.test(location.pathname);
       if (direct) {
         const bt = document.querySelector('.band-title'); if (bt) bt.textContent = 'New Year 2027 Celebrations';
-        const bs = document.querySelector('.band-sub'); if (bs) bs.textContent = 'Book your ₹499 pass · dinner included';
+        const bs = document.querySelector('.band-sub'); if (bs) bs.textContent = 'Book your ₹599 pass · dinner included';
       }
       {
         PASSES.nyd.name = 'New Year Pass';
