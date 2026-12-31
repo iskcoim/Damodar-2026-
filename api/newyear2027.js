@@ -301,7 +301,7 @@ module.exports = async function handler(req, res) {
         try { on = await eventOnlyNow(); } catch (err) { console.error('NY27 ticket state failed:', err.message); }
         res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
         res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30'); // no stale copy: the switch must show at once
-        return res.status(200).send(`window.NY27_EVENT_ONLY=${on};window.NY27_CLOSED=${R.BOOKINGS_CLOSED};`);
+        return res.status(200).send(`window.NY27_EVENT_ONLY=${on && !R.BOOKINGS_CLOSED};window.NY27_CLOSED=${R.BOOKINGS_CLOSED};`);
       }
       // Public seat counter for the landing page: only a total, no personal data
       if (q.seats !== undefined) {

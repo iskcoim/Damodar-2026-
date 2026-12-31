@@ -645,7 +645,7 @@
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Individual booking', voucher_bookings: 'Voucher booking', scan_tickets: 'Scan tickets', late_booking: 'Book after closing' };
 
-  let CLOSED = false, CLOSED_FOR_ME = false, HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
+  let CLOSED = false, CLOSED_FOR_ME = false, HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, VOUCH = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -859,7 +859,7 @@
     let html = '';
     if (COLLECTED !== undefined) {
       html += CONV
-        ? `<div class="hero two"><div><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div></div><div><div class="lbl">Participants</div><div class="val">${sum(CONV_ALL) + (FREE ? sum(FREE) : 0)}</div></div></div>`
+        ? `<div class="hero two"><div><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div></div><div><div class="lbl">Participants</div><div class="val">${sum(CONV_ALL) + (FREE ? sum(FREE) : 0) + (VOUCH ? VOUCH.people : 0)}</div></div></div>`
         : `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">from paid bookings</div></div>`;
     }
     const cards = [];
@@ -868,6 +868,7 @@
       cards.push(`<div class="stat v2"><div class="val">${MANROWS.length}</div><div class="lbl">Manual bookings</div><div class="sub">${sum(MANROWS)} ${sum(MANROWS) === 1 ? 'person' : 'people'} · paid in person (cash / UPI)</div></div>`);
     }
     if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Donor Passes</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
+    if (VOUCH && CONV) cards.push(`<div class="stat v2"><div class="val">${VOUCH.people}</div><div class="lbl">Voucher people</div><div class="sub">${VOUCH.bookings} department booking${VOUCH.bookings === 1 ? '' : 's'} · counted in participants</div></div>`);
     if (VIEWS && CONV) {
       // Conversion rate = people who paid online ÷ different people who visited. Only bookings made since visit counting began are used, so both sides cover the same period.
       const since = VIEWS.since ? new Date(VIEWS.since).getTime() : Infinity;
@@ -879,7 +880,7 @@
     }
     if (LEADS) cards.push(`<div class="stat a"><div class="val">${LEADS.length}</div><div class="lbl">Leads (unpaid)</div><div class="sub">did not complete payment</div></div>`);
     if (cards.length) html += `<div class="grid-stats">${cards.join('')}</div>`;
-    if (CONV && (CONV_ALL.length || (FREE && FREE.length))) {
+    if (CONV && (CONV_ALL.length || (FREE && FREE.length) || (VOUCH && VOUCH.people))) {
       const money = CONV_ALL.some(hasAmt);
       const stat = (l) => ({ bookings: l.length, ppl: sum(l), amt: l.reduce((s, r) => s + (Number(r.amount) || 0), 0) });
       // Special (paid) and Donor Passes (free) share one row; the dropdown shows how many came from each.
@@ -896,9 +897,10 @@
         }
         return x;
       }).filter((x) => x.bookings);
+      if (VOUCH && VOUCH.people) rows.push({ k: 'Voucher', label: 'Voucher', bookings: VOUCH.bookings, ppl: VOUCH.people, amt: 0 });
       const maxPpl = Math.max(1, ...rows.map((x) => x.ppl));
       const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
+      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money && x.k !== 'Voucher' ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
         (x.split ? `<button type="button" class="kind-toggle" aria-expanded="false">See the split ${CHEV}</button><div class="kind-split" hidden>${x.split.map(([n, tag, v]) => `<div class="ks"><p><b>${n}</b> · ${tag}<small>${one(v.bookings, 'booking')}</small></p><em>${x.k === 'Standard' ? one(v.ppl, 'ticket') : `${v.ppl} people`}${money && tag !== 'free' ? ' · ' + inr(v.amt) : ''}</em></div>`).join('')}</div>` : '') + `</div>`).join('')}</div>`;
     }
     if (!html && !HASDB) html = '<div class="info">No database is connected here, so there is no booking data to show.</div>';
@@ -1034,9 +1036,8 @@
     const tab = document.querySelector('[data-book=mbInd]'); if (tab) tab.click();
     if (startRepeat) startRepeat(r);
   });
-  // Event Only stays greyed out until 1,000 participants; from then it is the only ticket.
-  const ticketOption = (t) => t.closed ? `${t.title} — opens at ${Number(MCFG.eventOpensAt).toLocaleString('en-IN')} participants` : `${t.title}${t.key === 'nyc' && MCFG.eventOnly ? ' (without dinner)' : ''} — ${inr(t.price)}`;
-  const ticketOptions = () => MCFG.tickets.map((t) => `<option value="${esc(t.key)}" data-price="${t.price}"${t.closed ? ' disabled' : ''}>${esc(ticketOption(t))}</option>`).join('');
+  const ticketOption = (t) => `${t.title} — ${inr(t.price)}`;
+  const ticketOptions = () => MCFG.tickets.map((t) => `<option value="${esc(t.key)}" data-price="${t.price}">${esc(ticketOption(t))}</option>`).join('');
   // Booking is closed: staff without "Book after closing" see this instead of the form. Their past bookings stay visible.
   function closeForm(form) {
     form.style.display = 'none';
@@ -1235,9 +1236,9 @@
     } else {
       const r = await api('/api/newyear2027-manual').catch(() => null);
       if (r && r.ok) {
-        // The ticket choices may have changed since this screen was drawn (1,000 reached).
+        // The ticket choices may have changed since this screen was drawn.
         const changed = JSON.stringify(MCFG.tickets) !== JSON.stringify(r.data.tickets);
-        Object.assign(MCFG, { tickets: r.data.tickets, eventOnly: r.data.eventOnly });
+        Object.assign(MCFG, { tickets: r.data.tickets });
         const sel = $('mTicket');
         if (changed && !sel.querySelector('[data-repeat-price]')) {
           const was = sel.value; sel.innerHTML = ticketOptions();
@@ -1683,7 +1684,7 @@
     if (r.status === 401) { showAuth(); return; }
     if (!r.ok) { $('boot').innerHTML = '<span>' + esc(r.data.error || 'Could not load.') + '</span>'; return; }
     const d = r.data;
-    HASDB = d.hasDb !== false; USER = d.user; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
+    HASDB = d.hasDb !== false; USER = d.user; VOUCH = d.vouchers || null; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
     CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_VOUCHER = (USER.perms || []).includes('voucher_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
     WA_ON = Boolean(d.whatsappOn);
     FU_ON = Boolean(d.followupOn); CLOSED = Boolean(d.bookingsClosed);

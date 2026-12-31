@@ -14,7 +14,6 @@ const MODES = ['Cash', 'UPI'];
 const MANUAL_TICKETS = ['nyd', 'nyp', 'nyc']; // Standard, Special and Event Entry (event only)
 const priceOf = (key) => (key === 'nyc' ? R.EVENT_PRICE : TICKETS[key].price);
 const ALREADY = 'This mobile number has already used its one repeat booking.';
-const DONOR_FULL = 'Donor passes are closed: 1,000 participants have been reached.';
 const clean = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 const hasLink = (v) => /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i.test(v);
 const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v);
@@ -100,7 +99,6 @@ module.exports = async function handler(req, res) {
       const phone = String(req.query.donor).replace(/\D/g, '').slice(-10);
       if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number.' });
       await ensure(sql);
-      if ((await R.participants(sql)) >= R.EVENT_OPENS_AT) return res.status(403).json({ error: DONOR_FULL });
       const d = await donorLeft(phone);
       if (!d.left) return res.status(403).json({ error: noSeats(d) });
       return res.status(200).json(d);
@@ -120,10 +118,8 @@ module.exports = async function handler(req, res) {
       const eventOpen = count >= R.EVENT_OPENS_AT;
       return res.status(200).json({
         closedForMe: !R.mayBook(user),
-        // From 1,000 participants Event Only is the only ticket; before that it is shown greyed out.
-        eventOnly: eventOpen,
-        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key) && (!eventOpen || key === 'nyc')).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only' : t.title.replace(/^Welcome 2027 — /, ''), price: priceOf(key), ...(key === 'nyc' && !eventOpen ? { closed: true } : {}) })),
-        eventOpensAt: R.EVENT_OPENS_AT,
+        // Staff have no 1,000 limit: every manual ticket can be chosen at any time.
+        tickets: Object.entries(TICKETS).filter(([key]) => MANUAL_TICKETS.includes(key)).map(([key, t]) => ({ key, title: key === 'nyc' ? 'Event Only (without dinner)' : t.title.replace(/^Welcome 2027 — /, ''), price: priceOf(key) })),
         repeatPrice: R.REPEAT_PRICE,
         modes: MODES,
         bookings: rows.map((r) => ({ ...out(r), repeat_ok: eventOpen && R.mayBook(user) && R.mayRepeat(r, used) })),
@@ -137,13 +133,9 @@ module.exports = async function handler(req, res) {
 
     if (sql) await ensure(sql);
     const eventOpen = (sql ? await R.participants(sql) : memory.reduce((a, m) => a + (m.seats || 1), 0)) >= R.EVENT_OPENS_AT;
-    if (b.donorPass) {
-      if (eventOpen) return res.status(403).json({ error: DONOR_FULL });
-      return await donorPass(req, res, sql, user, b);
-    }
-    const wantsEvent = b.repeatOf !== undefined || b.ticket === 'nyc';
-    if (wantsEvent && !eventOpen) return res.status(403).json({ error: R.CLOSED });
-    if (!wantsEvent && eventOpen) return res.status(403).json({ error: `Only Event Only (₹${R.EVENT_PRICE}, without dinner) is available now.` });
+    if (b.donorPass) return await donorPass(req, res, sql, user, b);
+    // The ₹199 repeat offer still starts at 1,000 participants; ordinary manual tickets have no limit.
+    if (b.repeatOf !== undefined && !eventOpen) return res.status(403).json({ error: R.CLOSED });
 
     // Repeat booking: the name and number come from the earlier Event Only booking, never from the screen.
     let repeat = null;
