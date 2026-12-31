@@ -629,7 +629,15 @@
 
     /* One pass only (₹599): a single centred card */
     .s-tickets .ticket-grid { grid-template-columns: 1fr !important; max-width: 400px !important; margin-left: auto !important; margin-right: auto !important; }
-  </style>
+      /* Scarcity note that sits by the price and the booking buttons */
+    .few-seats { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 10px; font-weight: 800; font-size: 0.92rem; color: #FF9F5A; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+    .few-seats::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #FF4D3D; animation: fewDot 1.4s ease-in-out infinite; }
+    @keyframes fewDot { 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .few-seats::before { animation: none; } }
+    .sticky-cta-text .few-seats { justify-content: flex-start; gap: 5px; margin: 1px 0 0; color: #FF9F5A; font-size: 0.72rem; white-space: nowrap; }
+    .sticky-cta-text .few-seats::before { width: 6px; height: 6px; }
+    @media (max-width: 360px) { .sticky-cta-text .few-seats { white-space: normal; font-size: 0.66rem; } }
+</style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -698,7 +706,7 @@
         <div class="hero-cta">
           <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
         </div>
-        <p class="hero-from"><span class="lg">Registration starts at ₹599</span><span class="sh">Passes from <b>₹599</b> · Dinner included</span></p>
+        <p class="hero-from"><span class="lg">Registration starts at ₹599</span><span class="sh">Passes from <b>₹599</b> · Dinner included</span><span class="few-seats">Very few seats available</span></p>
       </div>
     </div>
   </section>
@@ -720,6 +728,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="few-seats">Very few seats available</p>
         <p class="sec-cta-line">Kirtan, talks, campfire, games and dinner. Save your seat for the evening.</p>
       </div>
     </div>
@@ -740,6 +749,7 @@
           <div class="ticket-emoji">🎟️</div>
           <div class="ticket-name">Standard</div>
           <div class="ticket-price-row"><span class="ticket-price">₹599</span></div>
+          <p class="few-seats" style="margin:-6px 0 14px">Very few seats available</p>
           <ul class="pass-points">
             <li class="yes">Full access to the event experience</li>
             <li class="yes">15-item dinner prasadam included</li>
@@ -754,6 +764,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="few-seats">Very few seats available</p>
         <p class="sec-cta-line">Just ₹599 per person, dinner included.</p>
       </div>
     </div>
@@ -774,6 +785,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="few-seats">Very few seats available</p>
         <p class="sec-cta-line">Be part of the kirtan under the stars this year.</p>
       </div>
     </div>
@@ -792,6 +804,7 @@
       </a>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="few-seats">Very few seats available</p>
         <p class="sec-cta-line">Last year was packed. Book early for 2027!</p>
       </div>
     </div>
@@ -811,6 +824,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="few-seats">Very few seats available</p>
         <p class="sec-cta-line">Celebrate the New Year at the temple with your family.</p>
       </div>
     </div>
@@ -846,7 +860,7 @@
             <div class="detail-icon">🎟️</div>
             <div>
               <div class="detail-label">Registration</div>
-              <div class="detail-val">Required for all aged 5 &amp; above<br>₹599 per person</div>
+              <div class="detail-val">Required for all aged 5 &amp; above<br>₹599 per person<br>Very few seats available</div>
             </div>
           </div>
           <div class="detail-item">
@@ -860,13 +874,14 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
-        <p class="sec-cta-line">Seats are limited. Registration starts at ₹599.</p>
+        <p class="few-seats">Very few seats available</p>
+        <p class="sec-cta-line">Registration starts at ₹599.</p>
       </div>
     </div>
   </section>
 
   <div class="sticky-cta" id="stickyCta" aria-hidden="true">
-    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>31 Dec · 7 PM · from ₹599</span></div>
+    <div class="sticky-cta-text"><strong>Welcome 2027 with Krishna</strong><span>31 Dec · 7 PM · from ₹599</span><span class="few-seats">Very few seats available</span></div>
     <a class="btn-gold" href="/newyear2027/register" tabindex="-1">Book Your Seat</a>
   </div>
 
@@ -886,6 +901,7 @@
       </div>
       <div class="sec-cta">
         <a class="btn-gold btn-register" href="/newyear2027/register">Book Your Seat Now</a>
+        <p class="few-seats">Very few seats available</p>
       </div>
     </div>
   </section>

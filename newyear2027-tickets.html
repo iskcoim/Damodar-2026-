@@ -258,9 +258,8 @@
       <div class="price"><b>₹599</b><span>per person</span><span class="din">15-item dinner included</span></div>
       <p class="feat">Live music · Campfire · Games · Midnight countdown</p>
       <p class="badges">Youths welcome · Families welcome · Under 5 free</p>
-      <p class="seatsline"><span id="seatLine">Limited seats only</span><small id="daysLeft"></small></p>
+      <p class="seatsline"><span id="seatLine">Very few seats available</span><small id="daysLeft"></small></p>
       <button class="hcta" id="heroCta" type="button">Book your seat now</button>
-      <p class="payline"><span class="blink">Limited seats only</span></p>
     </div>
 
     <h2 style="padding-top:18px">Moments from past celebrations</h2>
@@ -352,7 +351,7 @@
 </div>
 
 <div class="bar" id="bar"><div class="bar-in">
-  <div class="amt"><div><b id="barAmt">₹599</b><small id="barNote">per person</small></div><div class="urg"><span id="barUrg">Limited seats only</span></div></div>
+  <div class="amt"><div><b id="barAmt">₹599</b><small id="barNote">per person</small></div><div class="urg"><span id="barUrg">Very few seats available</span></div></div>
   <button class="cta" id="cta" type="button">Add ticket · ₹599</button>
 </div></div>
 
@@ -555,20 +554,10 @@
     }, { passive: true });
   })();
 
-  // Real seats left: TOTAL minus seats already PAID (the server counts only paid bookings). If the count cannot be read, no number is shown.
+  // Days to go. The page says "Very few seats available" instead of a seat count.
   (function () {
-    var TOTAL = 296, STEP = 100, MAX = 1000;   // seats open in batches: when 3 or fewer are left, 100 more open, never past MAX (ground capacity)
-    fetch('/api/newyear2027?seats=1').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || typeof d.booked !== 'number' || d.booked < 0) return;
-      while (TOTAL - d.booked <= 3 && TOTAL < MAX) TOTAL = Math.min(MAX, TOTAL + STEP);
-      var left = Math.max(0, TOTAL - d.booked);
-      var word = left === 1 ? 'ticket' : 'tickets';
-      // Booking is never switched off by the counter: it only changes the wording
-      if (!left) { $('seatLine').textContent = 'Filling fast'; $('barUrg').textContent = 'Filling fast'; return; }
-      $('seatLine').textContent = 'Only ' + left + ' ' + word + ' left';
-      $('barUrg').textContent = 'Only ' + left + ' ' + word + ' left';
-    }).catch(function () {});
-    var days = Math.ceil((new Date('2026-12-31T19:00:00+05:30') - Date.now()) / 86400000);
+    var day = function (t) { return Math.floor((t + 19800000) / 86400000); };
+    var days = day(Date.parse('2026-12-31T19:00:00+05:30')) - day(Date.now());
     if (days > 1) $('daysLeft').textContent = days + ' days to go';
     else if (days === 1) $('daysLeft').textContent = 'Tomorrow, 7 PM';
     else if (days === 0) $('daysLeft').textContent = 'Tonight, 7 PM';

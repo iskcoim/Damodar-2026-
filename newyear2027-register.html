@@ -449,7 +449,11 @@
     .b-incl-title { margin: 0 0 10px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #FFD36B; }
     .b-incl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
     .b-incl li { padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; color: #fff; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,211,107,0.3); }
-  </style>
+      .few-seats { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 10px 0 0; font-weight: 800; font-size: 0.9rem; color: #FF9F5A; }
+    .few-seats::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #FF4D3D; animation: fewDot 1.4s ease-in-out infinite; }
+    @keyframes fewDot { 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .few-seats::before { animation: none; } }
+</style>
   <!-- Meta Pixel (ISKCON dataset) -->
   <script>
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -596,6 +600,7 @@
           </div>
           <p class="form-err" id="regErr"></p>
           <button class="btn-primary" type="button" id="regSubmitBtn">Pay &amp; Register</button>
+          <p class="few-seats">Very few seats available</p>
           <div class="trust-row">
             <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
             Secure payment by Razorpay · receipt on WhatsApp
