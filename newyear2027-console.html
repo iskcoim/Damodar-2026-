@@ -499,7 +499,7 @@
     .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     @media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
-    .kpi span { display: block; font-size: .76rem; color: var(--muted); font-weight: 600; } .kpi b { display: block; font-size: 1.5rem; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; } .kpi small { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+    .kpi span { display: block; font-size: .76rem; color: var(--muted); font-weight: 600; } .kpi > b { display: block; font-size: 1.5rem; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; } .kpi small { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
     .cols { display: grid; gap: 0 16px; } @media (min-width: 900px) { .cols { grid-template-columns: 3fr 2fr; align-items: start; } }
     .cols > div { min-width: 0; }
     .tblwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; }
@@ -522,7 +522,7 @@
       .tbl.dept td:nth-child(3), .tbl.dept td:nth-child(4) { grid-column: 1 / -1; text-align: left; font-size: .76rem; color: var(--muted); }
       .tbl.dept tbody td:nth-child(2)::before { content: 'HOD: '; }
       .tbl.dept td:nth-child(3)::before { content: 'Regular: '; } .tbl.dept td:nth-child(4)::before { content: 'Event: '; }
-      .kpi b { font-size: 1.25rem; } .kpi { padding: 12px; }
+      .kpi > b { font-size: 1.25rem; } .kpi { padding: 12px; }
     }
   </style>
 </head>
