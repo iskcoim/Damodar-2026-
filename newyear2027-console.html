@@ -611,7 +611,7 @@
 
   <section id="conv" hidden>
     <h2 class="section-title" style="margin-top:4px">Online Payments</h2>
-    <p class="section-sub">Paid online bookings. Donor passes and manual individual payments have their own tabs.</p>
+    <p class="section-sub">Paid online bookings. Donor passes and offline payments have their own tabs.</p>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="qConv" placeholder="Search name, number, reference" aria-label="Search online payments"></div>
     <div class="list" id="tConv"></div>
   </section>
@@ -929,7 +929,7 @@
     const n = document.querySelector('.tab[data-tab=gate] .n'); if (n) n.textContent = GATE.length;
   }
   function buildSections() {
-    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Online Payments</h2><p class="section-sub">Paid online bookings. Donor passes and manual individual payments have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search online payments')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
+    $('conv').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Online Payments</h2><p class="section-sub">Paid online bookings. Donor passes and offline payments have their own tabs.</p></div><button type="button" class="dl" id="dlConv" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qConv', 'Search online payments')}<p class="entsum" id="entConv"></p><div class="list" id="tConv"></div>`;
     $('free').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Donor Passes</h2><p class="section-sub">Free donor seats, booked on the donor page or by staff. No payment was taken.</p></div><button type="button" class="dl" id="dlFree" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qFree', 'Search donor passes')}<p class="entsum" id="entFree"></p><div class="list" id="tFree"></div>`;
     $('leads').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Leads <span style="color:var(--muted);font-weight:400">· unpaid</span></h2><p class="section-sub">Started a booking but did not pay. One row per mobile number, latest attempt shown.</p></div><button type="button" class="dl" id="dlLeads" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qLeads', 'Search leads')}<div class="list" id="tLeads"></div>`;
     $('gate').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Entered Gate</h2><p class="section-sub">Only the bookings approved at the gate, newest first.</p></div><button type="button" class="dl" id="dlGate" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>${searchBox('qGate', 'Search entered bookings')}<p class="entsum" id="entGate"></p><div class="list gate" id="tGate"></div>`;
@@ -1159,7 +1159,7 @@
   const shownMan = () => { const q = ($('qMan') ? $('qMan').value : '').trim().toLowerCase(); return modeMan().filter((r) => match(r, q)); };
   function renderMan() {
     const rows = shownMan();
-    list($('tMan'), rows, modeMan().length ? 'No bookings match your search.' : manMode() ? `No ${manMode()} bookings yet.` : 'No manual individual payments yet.', (r) => `<span class="c-money"><span class="pill pill-paid">${inr(r.amount)} · ${esc(String(r.payment_mode || 'PAID').toUpperCase())}</span><small>by ${esc(r.booked_by || '—')}</small></span>`, manDetail, true);
+    list($('tMan'), rows, modeMan().length ? 'No bookings match your search.' : manMode() ? `No ${manMode()} bookings yet.` : 'No offline payments yet.', (r) => `<span class="c-money"><span class="pill pill-paid">${inr(r.amount)} · ${esc(String(r.payment_mode || 'PAID').toUpperCase())}</span><small>by ${esc(r.booked_by || '—')}</small></span>`, manDetail, true);
     entrySum('entMan', modeMan());
     const log = $('manLog');
     if (log) log.innerHTML = rows.map((r) => `<div class="acc-log"><time>${shortTime(r.created_at)}</time>${accLine({ type: 'booking', staff: r.booked_by || '—', ticket: String(r.ticket || '').replace(/^Welcome 2027 — /, ''), seats: people(r), customer: r.name, mode: r.payment_mode === 'UPI' ? 'UPI' : 'Cash', amount: Number(r.amount) || 0, reference: r.reference, note: r.payment_note || '' })}</div>`).join('') || '<div class="empty">Nothing yet.</div>';
@@ -1214,9 +1214,9 @@
         <button type="submit" class="btn" id="mSave">Confirm booking</button>
         <p class="error" id="mErr" role="alert" style="margin:0"></p><div id="mDone"></div>
       </form>`;
-    $('manpay').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Manual Individual Payments</h2><p class="section-sub">${USER.role === 'super' ? 'All manual individual bookings' : 'Your manual individual bookings'}, paid by cash or UPI.</p></div>
+    $('manpay').innerHTML = `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">Offline Payments</h2><p class="section-sub">${USER.role === 'super' ? 'All offline bookings' : 'Your offline bookings'}, paid by cash or UPI.</p></div>
         <button type="button" class="dl" id="dlMan" aria-label="Download CSV">${dlIcon}<span>Download CSV</span></button></div>
-      ${searchBox('qMan', 'Search manual individual payments')}<div class="modes filt" role="radiogroup" aria-label="Filter by payment">${['', 'Cash', 'UPI'].map((m) => `<label><input type="radio" name="manFilter" value="${m}" ${m ? '' : 'checked'}>${m || 'All'} <b id="manN${m}"></b></label>`).join('')}</div><p class="section-sub" id="manSum"></p><p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>${USER.role === 'super' ? '<h2 class="section-title">Log</h2><div class="panel" id="manLog"></div>' : ''}`;
+      ${searchBox('qMan', 'Search offline payments')}<div class="modes filt" role="radiogroup" aria-label="Filter by payment">${['', 'Cash', 'UPI'].map((m) => `<label><input type="radio" name="manFilter" value="${m}" ${m ? '' : 'checked'}>${m || 'All'} <b id="manN${m}"></b></label>`).join('')}</div><p class="section-sub" id="manSum"></p><p class="entsum" id="entMan"></p><div class="list" id="tMan"></div>${USER.role === 'super' ? '<h2 class="section-title">Log</h2><div class="panel" id="manLog"></div>' : ''}`;
     if (MCFG.closedForMe) closeForm($('mForm'));
     const seatsEl = $('mSeats');
     const price = () => Number($('mTicket').selectedOptions[0].dataset.price);
@@ -1620,8 +1620,8 @@
     const mix = (p) => `<span class="mix">${[['tk-standard', 'Standard', p.standard], ['tk-special', 'Special', p.special], ['tk-entry', 'Event Only', p.event]].map(([c, n, v]) => `<span class="tk ${c}${v ? '' : ' none'}">${n} <b>${v}</b></span>`).join('')}</span>`;
     const sold = (p) => `<span class="bk"><i>Cash tickets</i>${p.tickets}</span>`;
     const rows = a.people.map((p) => `<div class="acc-row" data-staff="${esc(p.id)}"><span class="nm">${esc(p.name)}${mix(p)}</span>${sold(p)}<span><i>Cash collected</i>${inr(p.cash)}</span><span><i>Given</i>${inr(p.given)}</span><span class="due${p.due > 0 ? '' : ' zero'}"><i>To give</i>${inr(p.due)}</span><span class="act">${p.due > 0 ? '<button type="button" class="tkbtn" data-receive>Received cash</button>' : p.cash ? '<span class="pill pill-paid">SETTLED</span>' : `<span class="pill pill-wait">NO CASH</span>`}</span></div>`).join('');
-    $('accounts').innerHTML = `${title}<p class="section-sub">Cash from manual individual bookings only. It stays with the person who collected it until it is given to the temple.</p>
-      <div class="hero acc-all"><div class="lbl">Cash collected · individual bookings</div><div class="val">${inr(t.cash)}</div><div class="sub">${one(t.bookings, 'cash booking')} · ${one(t.tickets, 'ticket')} · ${t.entered} entered</div>
+    $('accounts').innerHTML = `${title}<p class="section-sub">Cash from offline individual bookings only. It stays with the person who collected it until it is given to the temple.</p>
+      <div class="hero acc-all"><div class="lbl">Cash collected · offline bookings</div><div class="val">${inr(t.cash)}</div><div class="sub">${one(t.bookings, 'cash booking')} · ${one(t.tickets, 'ticket')} · ${t.entered} entered</div>
         <div class="acc-sum" style="grid-template-columns:repeat(2,1fr)"><div><span>Given</span><b>${inr(t.given)}</b></div><div><span>To give</span><b class="gold">${inr(t.due)}</b></div></div></div>
       ${mine(Math.max(0, (a.people.find((p) => p.id === 'super') || {}).due || 0))}
       <h2 class="section-title">By person</h2>
@@ -1851,7 +1851,7 @@
     if (CAN_MANUAL || CAN_VOUCHER) add('Finance', 'accounts', 'Cash Handover');
     if (CAN_MANUAL || CAN_VOUCHER) add('Bookings', 'manual', 'Manual Booking');
     if (CONV) add('Bookings', 'conv', 'Online Payments', CONV.length);
-    if (CAN_MANUAL) add('Bookings', 'manpay', 'Manual Individual', USER.role === 'super' && MANROWS ? MANROWS.length : undefined);
+    if (CAN_MANUAL) add('Bookings', 'manpay', 'Offline Payments', USER.role === 'super' && MANROWS ? MANROWS.length : undefined);
     if (CAN_VOUCHER) add('Bookings', 'vouchers', 'Voucher Bookings', passRows('voucher').length);
     if (FREE) add('Bookings', 'free', 'Donor Passes', FREE.length);
     if (LEADS) add('Bookings', 'leads', 'Leads', LEADS.length);
