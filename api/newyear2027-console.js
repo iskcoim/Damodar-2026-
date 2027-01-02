@@ -126,7 +126,7 @@ module.exports = async function handler(req, res) {
 
     // Voucher passes live in their own table; only the admitted ones are needed here, for Entered Gate.
     const passEntries = await Passes.gateRows(sql, user.perms);
-    // Money collected for voucher bookings has its own card; it is not part of Total collected.
+    // Voucher money is sent apart from `collected`; the console shows it on its own card and adds it into Total collected.
     const voucherMoney = user.perms.includes('collected') ? await Passes.collectedTotal(sql) : undefined;
     // Voucher people count as participants, so the dashboard needs their number.
     const vouchers = user.perms.includes('conversions') ? await Repeat.voucherCount(sql) : null;

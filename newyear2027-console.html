@@ -248,6 +248,18 @@
 
     /* Voucher list */
     .list.vou .lh, .list.vou .row { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, .6fr) minmax(0, 1fr) 22px; column-gap: 8px; }
+    .vbox { border: 1px solid; border-radius: 16px; padding: 12px; margin-bottom: 20px; }
+    .list.vou .c-amt { font-weight: 700; font-variant-numeric: tabular-nums; } .list.vou .lh .c-amt { font-weight: 600; }
+    .list.vou .vtotal { display: grid; grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, .6fr) minmax(0, 1fr) 22px; column-gap: 8px; align-items: center; padding: 16px 18px; background: rgba(214,152,28,.18); font-weight: 700; }
+    .vtotal b { font-size: 1.15rem; } .vtotal .c-amt { font-size: 1.2rem; color: #8A5A06; }
+    .vbox-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin: 2px 4px 12px; font-size: .82rem; }
+    .vbox-head h3 { margin: 0; font-size: 1.05rem; }
+    .vbox .list { background: rgba(255,255,255,.66); box-shadow: none; }
+    .vbox.regular { background: rgba(214,152,28,.14); border-color: rgba(214,152,28,.45); } .vbox.regular h3 { color: #8A5A06; } .vbox.regular .lh { background: rgba(214,152,28,.12); }
+    .vbox.event { background: rgba(91,47,194,.12); border-color: rgba(91,47,194,.38); } .vbox.event h3 { color: #4A23A6; } .vbox.event .lh { background: rgba(91,47,194,.10); }
+    .vbox.none { background: rgba(107,100,120,.10); border-color: rgba(107,100,120,.3); }
+    .vbox.regular :is(.list, .item, .row, .detail) { background: #FEF8EC; } .vbox.event :is(.list, .item, .row, .detail) { background: #F5F1FD; }
+    .vbox.regular .item:is(:hover, .open) :is(.row, .detail) { background: #FCF1DA; } .vbox.event .item:is(:hover, .open) :is(.row, .detail) { background: #EDE6FB; }
     .c-grp { font-size: .86rem; color: #57516A; overflow-wrap: anywhere; }
     .vdue { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; margin-bottom: 10px; border-radius: 14px; background: var(--gold-soft); color: #6B4A0A; font-size: .84rem; }
     .vdue b { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; font-variant-numeric: lining-nums; } .vdue small { width: 100%; font-size: .76rem; opacity: .8; }
@@ -273,7 +285,8 @@
     @media (max-width: 720px) {
       .list.vou .row { grid-template-columns: 26px minmax(0, 1fr) auto 22px; row-gap: 4px; }
       .list.vou .row { grid-template-areas: 'no name en chev' 'no grp mem chev'; }
-      .list.vou .c-en { justify-self: end; } .c-grp { grid-area: grp; }
+      .list.vou .c-en { justify-self: end; } .c-grp { grid-area: grp; } .list.vou .row .c-amt { grid-area: en; justify-self: end; }
+      .list.vou .vtotal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 14px; } .vtotal span:empty { display: none; }
     }
 
     /* Cash handover */
@@ -978,10 +991,10 @@
     const tr = (cells, labels) => `<tr>${cells.map((c, i) => `<td${labels ? ` data-l="${labels[i]}"` : ''}>${c}</td>`).join('')}</tr>`;
     const name = (k) => esc(k === 'Event-Only' ? 'Event Only' : k);
     const dHead = ['Department', 'HOD', 'Regular', 'Event', 'Amount'];
-    $('money').innerHTML = `<div class="kpis">${kpi('Total collected', COLLECTED, 'Online + manual · vouchers not included', 'main')}${kpi('Online payments', total(online), 'Paid on the website')}${kpi('Manual bookings', total(modes), `Cash ${inr(val(modes, 'Cash'))} · UPI ${inr(val(modes, 'UPI'))}`)}${kpi('Voucher amount', VOUCH_MONEY || 0, '<b class="notyet">Amount not collected</b><br>Regular Volunteers')}</div>
+    $('money').innerHTML = `<div class="kpis">${kpi('Total collected', COLLECTED + (VOUCH_MONEY || 0), 'Online + voucher + manual', 'main')}${kpi('Online payments', total(online), 'Paid on the website')}${kpi('Voucher amount', VOUCH_MONEY || 0, '<b class="notyet">Amount not collected</b><br>Regular Volunteers')}${kpi('Manual bookings', total(modes), `Cash ${inr(val(modes, 'Cash'))} · UPI ${inr(val(modes, 'UPI'))}`)}</div>
       <div class="cols"><div><h2 class="section-title">By ticket</h2>${table('money3', ['Ticket', 'Online', 'Manual', 'Total'],
-        kinds.map((k) => tr([name(k), inr(val(online, k)), inr(val(manual, k)), inr(val(online, k) + val(manual, k))])),
-        tr(['Total', inr(total(online)), inr(total(manual)), inr(total(online) + total(manual))]))}</div>
+        kinds.map((k) => tr([name(k), inr(val(online, k)), inr(val(manual, k)), inr(val(online, k) + val(manual, k))])).concat(VOUCH_MONEY ? [tr(['Voucher', '—', '—', inr(VOUCH_MONEY)])] : []),
+        tr(['Total', inr(total(online)), inr(total(manual)), inr(total(online) + total(manual) + (VOUCH_MONEY || 0))]))}</div>
       <div><h2 class="section-title">Manual bookings by payment</h2>${table('money2', ['Paid by', 'Amount'], payBy.map((k) => tr([esc(k), inr(val(modes, k))])), tr(['Total', inr(total(modes))]))}</div></div>
       <h2 class="section-title">Voucher bookings by department</h2><p class="section-sub">Regular Volunteers pay. Event Volunteers do not.</p>
       ${depts.length ? table('dept', dHead,
@@ -994,12 +1007,12 @@
     let html = '';
     if (COLLECTED !== undefined) {
       html += CONV
-        ? `<div class="hero two"><div><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">Online + manual bookings · vouchers not included</div></div><div><div class="lbl">Participants</div><div class="val">${sum(CONV_ALL) + (FREE ? sum(FREE) : 0) + (VOUCH ? VOUCH.people : 0)}</div></div></div>`
-        : `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">Online + manual bookings · vouchers not included</div></div>`;
+        ? `<div class="hero two"><div><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED + (VOUCH_MONEY || 0))}</div><div class="sub">Online + voucher + manual bookings</div></div><div><div class="lbl">Participants</div><div class="val">${sum(CONV_ALL) + (FREE ? sum(FREE) : 0) + (VOUCH ? VOUCH.people : 0)}</div></div></div>`
+        : `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED + (VOUCH_MONEY || 0))}</div><div class="sub">Online + voucher + manual bookings</div></div>`;
     }
     const cards = [];
     if (CONV) {
-      cards.push(`<div class="stat g"><div class="val">${sum(CONV_ALL)}</div><div class="lbl">Confirmed participants (members)</div><div class="sub">across ${CONV.length} paid bookings + ${MANROWS.length} manual booking${MANROWS.length === 1 ? '' : 's'}</div></div>`);
+      cards.push(`<div class="stat g"><div class="val">${sum(CONV)}</div><div class="lbl">Confirmed participants (members)</div><div class="sub">across ${CONV.length} paid online booking${CONV.length === 1 ? '' : 's'}</div></div>`);
       cards.push(`<div class="stat v2"><div class="val">${MANROWS.length}</div><div class="lbl">Manual bookings</div><div class="sub">${sum(MANROWS)} ${sum(MANROWS) === 1 ? 'person' : 'people'} · paid in person (cash / UPI)</div></div>`);
     }
     if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Donor Passes</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
@@ -1033,10 +1046,10 @@
         }
         return x;
       }).filter((x) => x.bookings);
-      if (VOUCH && VOUCH.people) rows.push({ k: 'Voucher', label: 'Voucher', bookings: VOUCH.bookings, ppl: VOUCH.people, amt: 0 });
+      if (VOUCH && VOUCH.people) rows.push({ k: 'Voucher', label: 'Voucher', bookings: VOUCH.bookings, ppl: VOUCH.people, amt: VOUCH_MONEY || 0 });
       const maxPpl = Math.max(1, ...rows.map((x) => x.ppl));
       const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money && x.k !== 'Voucher' ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
+      html += `<h2 class="section-title">Confirmed by ticket</h2><div class="panel">${rows.map((x) => `<div class="kind"><div class="kind-top">${ticketBadge(x.k)}${money && (x.k !== 'Voucher' || VOUCH_MONEY !== undefined) ? `<span class="kind-amt">${inr(x.amt)}</span>` : ''}</div><div class="kind-sub">${one(x.bookings, 'booking')} · <b>${x.ppl}</b> people</div><div class="kind-bar"><i style="width:${Math.round(x.ppl / maxPpl * 100)}%"></i></div>` +
         (x.split ? `<button type="button" class="kind-toggle" aria-expanded="false">See the split ${CHEV}</button><div class="kind-split" hidden>${x.split.map(([n, tag, v]) => `<div class="ks"><p><b>${n}</b> · ${tag}<small>${one(v.bookings, 'booking')}</small></p><em>${x.k === 'Standard' ? one(v.ppl, 'ticket') : `${v.ppl} people`}${money && tag !== 'free' ? ' · ' + inr(v.amt) : ''}</em></div>`).join('')}</div>` : '') + `</div>`).join('')}</div>`;
     }
     if (!html && !HASDB) html = '<div class="info">No database is connected here, so there is no booking data to show.</div>';
@@ -1439,11 +1452,20 @@
     const k = PKIND[type], el = $(k.list); if (!el) return;
     const rows = shownPasses(type), all = passRows(type);
     const open = new Set([...el.querySelectorAll('.item.open')].map((i) => i.dataset.ref));
-    el.innerHTML = `<div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>People</span><span>Entry</span><span></span></div>` +
-      (rows.length ? rows.map((p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span><span class="c-en">${passEntry(p)}</span><span class="c-chev">${CHEV}</span></div>` +
-        `<div class="detail"${open.has(p.reference) ? '' : ' hidden'}><dl class="grid">${passDetail(p)}</dl></div></div>`).join('')
-        : `<div class="empty">${all.length ? 'No bookings match your search.' : 'No voucher bookings yet.'}</div>`);
-    const ppl = all.reduce((s, p) => s + p.seats, 0), inside = all.reduce((s, p) => s + passEntered(p), 0);
+    const seats = (l) => l.reduce((s, p) => s + p.seats, 0);
+    const due = (l) => l.reduce((s, p) => s + (Number(p.collected) || 0), 0);
+    const line = (p, i) => `<div class="item${open.has(p.reference) ? ' open' : ''}" data-ref="${esc(p.reference)}"><div class="row" tabindex="0" role="button" aria-expanded="${open.has(p.reference)}"><span class="c-no">${i + 1}</span><span class="c-name">${esc(p.group)}</span><span class="c-grp">${esc(p.name)}</span><span class="c-mem"><b>${p.seats}</b><em class="m-lbl"> ${p.seats === 1 ? 'person' : 'people'}</em></span>${p.volunteer === 'regular' ? `<span class="c-amt">${p.collected ? inr(p.collected) : '—'}</span>` : `<span class="c-en">${passEntry(p)}</span>`}<span class="c-chev">${CHEV}</span></div>` +
+      `<div class="detail"${open.has(p.reference) ? '' : ' hidden'}><dl class="grid">${passDetail(p)}</dl></div></div>`;
+    // Regular and Event Volunteers each get their own box. Older bookings with no type marked get a third one.
+    const box = (kind, title) => {
+      const l = rows.filter((p) => (VOL[p.volunteer] ? p.volunteer : 'none') === kind);
+      return l.length ? `<div class="vbox ${kind}"><div class="vbox-head"><h3>${title}</h3><span><b>${l.length}</b> booking${l.length === 1 ? '' : 's'} · <b>${seats(l)}</b> ${seats(l) === 1 ? 'person' : 'people'}</span></div>` +
+        `<div class="list vou"><div class="lh"><span>S.No</span><span>Department</span><span>HOD</span><span>People</span>${kind === 'regular' ? '<span class="c-amt">Amount</span>' : '<span>Entry</span>'}<span></span></div>${l.map(line).join('')}` +
+        (kind === 'regular' ? `<div class="vtotal"><span></span><span class="vt-label">Total to collect</span><span></span><span><b>${seats(l)}</b> ${seats(l) === 1 ? 'person' : 'people'}</span><span class="c-amt">${inr(due(l))}</span><span></span></div>` : '') + `</div></div>` : '';
+    };
+    el.innerHTML = rows.length ? box('regular', 'Regular Volunteers') + box('event', 'Event Volunteers') + box('none', 'Not marked')
+      : `<div class="list"><div class="empty">${all.length ? 'No bookings match your search.' : 'No voucher bookings yet.'}</div></div>`;
+    const ppl = seats(all), inside = all.reduce((s, p) => s + passEntered(p), 0);
     $('sumVou').innerHTML = all.length ? `<b>${all.length}</b> department booking${all.length === 1 ? '' : 's'} · <b>${ppl}</b> people · ${inside} entered` : '';
     const badge = document.querySelector(`.tab[data-tab=${k.tab}] .n`); if (badge) badge.textContent = all.length;
   }
@@ -1564,7 +1586,7 @@
   }
   function passSections() {
     const head = (type, title, sub, qid, label) => `<div class="head-row"><div><h2 class="section-title" style="margin-top:4px">${title}</h2><p class="section-sub">${sub}</p></div><button type="button" class="dl" id="dl${qid}" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>` +
-      `<div class="search">${SEARCH}<input type="search" id="q${qid}" placeholder="${label}" aria-label="${label}"></div><p class="entsum" id="sum${qid}"></p><div class="list ${qid.toLowerCase()}" id="t${qid}"><div class="empty">Loading…</div></div>`;
+      `<div class="search">${SEARCH}<input type="search" id="q${qid}" placeholder="${label}" aria-label="${label}"></div><p class="entsum" id="sum${qid}"></p><div id="t${qid}"><div class="list"><div class="empty">Loading…</div></div></div>`;
     $('vouchers').innerHTML = head('voucher', 'Voucher Bookings', 'Department passes. One QR code for each department.', 'Vou', 'Search department or name');
     Object.keys(PKIND).forEach((type) => {
       const id = PKIND[type].q.slice(1);
