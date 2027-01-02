@@ -108,16 +108,15 @@ module.exports = async function handler(req, res) {
 
     // Voucher passes live in their own table; only the admitted ones are needed here, for Entered Gate.
     const passEntries = await Passes.gateRows(sql, user.perms);
-    // Money collected for voucher bookings counts in Total collected.
-    const voucherMoney = user.perms.includes('collected') ? await Passes.collectedTotal(sql) : 0;
-    const withVouchers = (o) => { if (o.collected !== undefined) o.collected += voucherMoney; return o; };
+    // Money collected for voucher bookings has its own card; it is not part of Total collected.
+    const voucherMoney = user.perms.includes('collected') ? await Passes.collectedTotal(sql) : undefined;
     // Voucher people count as participants, so the dashboard needs their number.
     const vouchers = user.perms.includes('conversions') ? await Repeat.voucherCount(sql) : null;
     // The "Book repeat" button shows only once Event Only is open.
     const eventOpen = Repeat.mayBook(user) && rows.length > 0 && (await Repeat.participants(sql)) >= Repeat.EVENT_OPENS_AT;
 
     // light=1: the booking tables asking every few seconds who has entered. Only reads the database.
-    if (req.query && req.query.light !== undefined) return res.status(200).json({ ...withVouchers(shape(await withLogs(rows), user.perms, eventOpen)), passEntries, vouchers });
+    if (req.query && req.query.light !== undefined) return res.status(200).json({ ...shape(await withLogs(rows), user.perms, eventOpen), passEntries, vouchers, voucherMoney });
 
     let note, updated = 0;
     if (!process.env.KCM_PAYMENT_GATEWAY_SECRET) {
@@ -135,10 +134,10 @@ module.exports = async function handler(req, res) {
       ({ rows, updated } = await syncRows(rows, save));
     }
     await retryFailed(req); // WhatsApp messages that did not go the first time
-    const out = withVouchers(shape(await withLogs(rows), user.perms, eventOpen));
+    const out = shape(await withLogs(rows), user.perms, eventOpen);
     // Total views = different people who opened the booking pages (one person = 1, however often they return).
     if (user.perms.includes('conversions')) out.views = await visits.stats();
-    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), bookingsClosed: Repeat.BOOKINGS_CLOSED, passEntries, vouchers, ...out });
+    return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), bookingsClosed: Repeat.BOOKINGS_CLOSED, passEntries, vouchers, voucherMoney, ...out });
   } catch (err) {
     console.error('ny27-console error:', err.message);
     return res.status(500).json({ error: 'Could not load records.' });

@@ -653,7 +653,7 @@
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Individual booking', voucher_bookings: 'Voucher booking', scan_tickets: 'Scan tickets', late_booking: 'Book after closing' };
 
-  let CLOSED = false, CLOSED_FOR_ME = false, HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, VOUCH = null, COLLECTED, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
+  let CLOSED = false, CLOSED_FOR_ME = false, HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, VOUCH = null, COLLECTED, VOUCH_MONEY, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -877,6 +877,7 @@
     }
     if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Donor Passes</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
     if (VOUCH && CONV) cards.push(`<div class="stat v2"><div class="val">${VOUCH.people}</div><div class="lbl">Voucher people</div><div class="sub">${VOUCH.bookings} department booking${VOUCH.bookings === 1 ? '' : 's'} · counted in participants</div></div>`);
+    if (VOUCH_MONEY !== undefined) cards.push(`<div class="stat o"><div class="val">${inr(VOUCH_MONEY)}</div><div class="lbl">Voucher amount</div><div class="sub">Regular Volunteers</div></div>`);
     if (VIEWS && CONV) {
       // Conversion rate = people who paid online ÷ different people who visited. Only bookings made since visit counting began are used, so both sides cover the same period.
       const since = VIEWS.since ? new Date(VIEWS.since).getTime() : Infinity;
@@ -1745,7 +1746,7 @@
     if (r.status === 401) { showAuth(); return; }
     if (!r.ok) { $('boot').innerHTML = '<span>' + esc(r.data.error || 'Could not load.') + '</span>'; return; }
     const d = r.data;
-    HASDB = d.hasDb !== false; USER = d.user; VOUCH = d.vouchers || null; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
+    HASDB = d.hasDb !== false; USER = d.user; VOUCH = d.vouchers || null; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; VOUCH_MONEY = d.voucherMoney; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
     CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_VOUCHER = (USER.perms || []).includes('voucher_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
     WA_ON = Boolean(d.whatsappOn);
     FU_ON = Boolean(d.followupOn); CLOSED = Boolean(d.bookingsClosed);
