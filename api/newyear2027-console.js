@@ -45,6 +45,21 @@ async function syncRows(rows, save) {
   return { rows: rows.map((r) => (changed.has(r.reference) ? { ...r, ...changed.get(r.reference) } : r)), updated: changed.size };
 }
 
+// Ticket name to kind, the same grouping the console page uses.
+const ticketKind = (t) => (/elite/i.test(t) ? 'Elite' : /reserved/i.test(t) ? 'Reserved Seat' : /premium|special/i.test(t) ? 'Special' : /standard|dinner/i.test(t) ? 'Standard' : 'Event-Only');
+
+// Total collected split by how it came in: online payments by ticket, manual bookings by ticket and by cash or UPI.
+function accountsOf(paid) {
+  const online = {}, manual = {}, manualTickets = {};
+  const add = (side, key, r) => { side[key] = (side[key] || 0) + (Number(r.amount) || 0); };
+  paid.forEach((r) => {
+    if (r.page_source !== 'manual') return add(online, ticketKind(r.ticket || ''), r);
+    add(manualTickets, ticketKind(r.ticket || ''), r);
+    add(manual, r.payment_mode || 'Other', r);
+  });
+  return { online, manual, manualTickets };
+}
+
 // What each section is allowed to see. Anything not permitted is never sent to the browser.
 const { TICKETS } = require('./newyear2027');
 const PUBLIC = ['name', 'phone', 'email', 'ticket', 'seats', 'participants', 'reference', 'status', 'receipt_id', 'created_at', 'page_source', 'utm_source', 'utm_term', 'utm_content', 'checked_in_at', 'checked_in_by', 'entered_count', 'logs'];
@@ -65,7 +80,10 @@ function shape(rows, perms, eventOpen) {
   // before_rise: paid under ₹599 a person, so a Standard ticket booked at the old ₹499. Worked out here because not everyone is sent amounts.
   if (has('conversions')) out.conversions = paid.map((r) => ({ ...pick(r, has('collected')), repeat_ok: eventOpen && Repeat.mayRepeat(r, used), before_rise: Number(r.amount) < TICKETS.nyd.price * (Number(r.seats) || 1) }));
   if (has('free_passes')) out.freePasses = free.map((r) => ({ ...pick(r, false), booked_by: r.booked_by_id ? A.staffName(r.booked_by_id, r.booked_by) : null }));
-  if (has('collected')) out.collected = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  if (has('collected')) {
+    out.collected = paid.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    out.accounts = accountsOf(paid);
+  }
   if (has('leads')) {
     const done = new Set([...paid, ...free].map((r) => String(r.phone)));
     const by = new Map();
@@ -135,6 +153,7 @@ module.exports = async function handler(req, res) {
     }
     await retryFailed(req); // WhatsApp messages that did not go the first time
     const out = shape(await withLogs(rows), user.perms, eventOpen);
+    if (out.accounts) out.accounts.departments = await Passes.departmentTotals(sql);
     // Total views = different people who opened the booking pages (one person = 1, however often they return).
     if (user.perms.includes('conversions')) out.views = await visits.stats();
     return res.status(200).json({ user, hasDb: true, synced: updated, syncSkipped: note, whatsappOn: whatsappEnabled(), followupOn: followupEnabled(), bookingsClosed: Repeat.BOOKINGS_CLOSED, passEntries, vouchers, voucherMoney, ...out });

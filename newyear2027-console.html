@@ -653,7 +653,7 @@
   const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const PERM_LABEL = { conversions: 'Online payments', free_passes: 'Donor passes', leads: 'Leads', collected: 'Collected amount', manual_bookings: 'Individual booking', voucher_bookings: 'Voucher booking', scan_tickets: 'Scan tickets', late_booking: 'Book after closing' };
 
-  let CLOSED = false, CLOSED_FOR_ME = false, HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, VOUCH = null, COLLECTED, VOUCH_MONEY, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
+  let CLOSED = false, CLOSED_FOR_ME = false, HASDB = true, USER = null, CONV = null, CONV_ALL = null, MANROWS = null, FREE = null, LEADS = null, VOUCH = null, COLLECTED, VOUCH_MONEY, ACCOUNTS = null, CONVERTED = 0, VIEWS = null, TAB = (/^#([a-z]+)$/.exec(location.hash) || [])[1] || 'dash', HASDASH = true, CAN_MANUAL = false, CAN_VOUCHER = false, CAN_SCAN = false, PASSIN = [], WA_ON = false, FU_ON = false, GATE = [], MAN = null, MCFG = null;
 
   async function busy(btn, fn) {
     if (!btn || btn.classList.contains('loading')) return;
@@ -867,8 +867,8 @@
     let html = '';
     if (COLLECTED !== undefined) {
       html += CONV
-        ? `<div class="hero two"><div><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div></div><div><div class="lbl">Participants</div><div class="val">${sum(CONV_ALL) + (FREE ? sum(FREE) : 0) + (VOUCH ? VOUCH.people : 0)}</div></div></div>`
-        : `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">from paid bookings</div></div>`;
+        ? `<div class="hero two"><div><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">Online + manual bookings · vouchers not included</div></div><div><div class="lbl">Participants</div><div class="val">${sum(CONV_ALL) + (FREE ? sum(FREE) : 0) + (VOUCH ? VOUCH.people : 0)}</div></div></div>`
+        : `<div class="hero"><div class="lbl">Total collected</div><div class="val">${inr(COLLECTED)}</div><div class="sub">Online + manual bookings · vouchers not included</div></div>`;
     }
     const cards = [];
     if (CONV) {
@@ -889,6 +889,23 @@
     }
     if (LEADS) cards.push(`<div class="stat a"><div class="val">${LEADS.length}</div><div class="lbl">Leads (unpaid)</div><div class="sub">did not complete payment</div></div>`);
     if (cards.length) html += `<div class="grid-stats">${cards.join('')}</div>`;
+    if (ACCOUNTS) {
+      // Every way money comes in. Voucher money is listed on its own and is never added to Total collected.
+      const pairs = (values, always) => always.concat(Object.keys(values).filter((k) => !always.includes(k) && values[k])).map((k) => [k === 'Event-Only' ? 'Event Only' : k, values[k] || 0]);
+      const box = (rows) => `<div class="kind-split">${rows.map(([k, v]) => `<div class="ks"><p>${esc(k)}</p><em>${inr(v)}</em></div>`).join('')}</div>`;
+      const head = (title, total) => `<div class="kind-top"><b>${title}</b><span class="kind-amt">${inr(total)}</span></div>`;
+      const add = (rows) => rows.reduce((s, r) => s + r[1], 0);
+      const TICKET_ROWS = ['Standard', 'Special', 'Event-Only'];
+      const online = pairs(ACCOUNTS.online, TICKET_ROWS), manualBy = pairs(ACCOUNTS.manualTickets || {}, TICKET_ROWS), modes = pairs(ACCOUNTS.manual, ['Cash', 'UPI']);
+      const depts = (ACCOUNTS.departments || []).map((d) => {
+        const who = [d.regular && `${d.regular} regular`, d.event && `${d.event} event`, d.unmarked && `${d.unmarked} not marked`].filter(Boolean).join(' · ');
+        return `<div class="ks"><p><b>${esc(d.department)}</b><small>HOD: ${esc(d.hods.join(', '))}</small><small>People: ${who}</small></p><em>${inr(d.amount)}</em></div>`;
+      }).join('');
+      html += `<h2 class="section-title">Accounts</h2><div class="panel">` +
+        `<div class="kind">${head('Online payments', add(online))}${box(online)}</div>` +
+        `<div class="kind">${head('Manual bookings', add(modes))}<div class="kind-sub">By ticket</div>${box(manualBy)}<div class="kind-sub">By payment</div>${box(modes)}</div>` +
+        `<div class="kind">${head('Voucher bookings', VOUCH_MONEY || 0)}<div class="kind-sub">By department · Regular Volunteers pay, Event Volunteers do not</div>${depts ? `<div class="kind-split">${depts}</div>` : ''}</div></div>`;
+    }
     if (CONV && (CONV_ALL.length || (FREE && FREE.length) || (VOUCH && VOUCH.people))) {
       const money = CONV_ALL.some(hasAmt);
       const stat = (l) => ({ bookings: l.length, ppl: sum(l), amt: l.reduce((s, r) => s + (Number(r.amount) || 0), 0) });
@@ -1746,7 +1763,7 @@
     if (r.status === 401) { showAuth(); return; }
     if (!r.ok) { $('boot').innerHTML = '<span>' + esc(r.data.error || 'Could not load.') + '</span>'; return; }
     const d = r.data;
-    HASDB = d.hasDb !== false; USER = d.user; VOUCH = d.vouchers || null; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; VOUCH_MONEY = d.voucherMoney; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
+    HASDB = d.hasDb !== false; USER = d.user; VOUCH = d.vouchers || null; CONV_ALL = d.conversions || null; CONV = CONV_ALL && CONV_ALL.filter((r) => r.page_source !== 'manual'); MANROWS = CONV_ALL && CONV_ALL.filter((r) => r.page_source === 'manual'); FREE = d.freePasses || null; LEADS = d.leads || null; COLLECTED = d.collected; VOUCH_MONEY = d.voucherMoney; ACCOUNTS = d.accounts || null; CONVERTED = d.convertedPeople || 0; VIEWS = d.views || null;
     CAN_MANUAL = (USER.perms || []).includes('manual_bookings'); CAN_VOUCHER = (USER.perms || []).includes('voucher_bookings'); CAN_SCAN = (USER.perms || []).includes('scan_tickets');
     WA_ON = Boolean(d.whatsappOn);
     FU_ON = Boolean(d.followupOn); CLOSED = Boolean(d.bookingsClosed);
