@@ -428,14 +428,117 @@
     .skel i { display: block; height: 88px; border-radius: 18px; background: linear-gradient(90deg, #EFEBE3 0%, #F8F6F1 50%, #EFEBE3 100%); background-size: 600px 100%; animation: shimmer 1.2s linear infinite; }
     .skel i:first-child { height: 140px; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .spinner, button.loading::after, .skel i { animation-duration: 2.4s !important; } }
+
+    /* Console layout: left menu and top bar, in the temple purple */
+    :root { --line: #E9E6F0; --bg: #F7F6FA; --purple: #5B2FC2; --purple-dark: #4A23A6; --serif: var(--sans); --shadow: 0 1px 2px rgba(26,22,37,.05); --side: 248px; }
+    .side { position: fixed; inset: 0 auto 0 0; z-index: 40; width: var(--side); display: flex; flex-direction: column; background: linear-gradient(180deg, #2C1A5E, var(--night) 70%); color: #DDD7EE; transform: translateX(-100%); transition: transform .2s ease; padding-top: env(safe-area-inset-top); }
+    body.menu-open .side { transform: none; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    .scrim { position: fixed; inset: 0; z-index: 35; background: rgba(17,24,39,.45); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 18px 18px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .brand .logo { width: 34px; height: 34px; border-radius: 9px; background: #D9B45A; color: #241700; display: grid; place-items: center; font-weight: 700; }
+    .brand b { display: block; color: #fff; font-size: .92rem; line-height: 1.25; } .brand small { font-size: .72rem; color: #D9B45A; }
+    .side .tabs { flex: 1; display: block; max-width: none; margin: 0; padding: 6px 10px 14px; overflow-y: auto; }
+    .navhead { font-size: .66rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #9A8FC0; padding: 14px 10px 6px; }
+    .side .tab { width: 100%; min-height: 38px; padding: 8px 10px; border-radius: 8px; gap: 11px; color: #DDD7EE; font-size: .86rem; font-weight: 500; text-align: left; }
+    .side .tab::after { content: none; }
+    .side .tab svg { width: 17px; height: 17px; flex: none; color: #B3A8D6; }
+    .side .tab .lb { flex: 1; min-width: 0; }
+    .side .tab:hover { background: rgba(255,255,255,.06); color: #fff; }
+    .side .tab.on { background: var(--purple); color: #fff; font-weight: 600; } .side .tab.on svg { color: #fff; }
+    .side .tab .n { background: rgba(255,255,255,.1); color: #DDD7EE; } .side .tab.on .n { background: rgba(255,255,255,.22); color: #fff; }
+    .side .who { justify-content: space-between; padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.08); color: #B3A8D6; }
+    .side .who small { display: block; font-size: .68rem; } .side .who b { font-size: .84rem; }
+    .side .who button { border-radius: 8px; border-color: rgba(255,255,255,.18); }
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; background: #fff; border-bottom: 1px solid var(--line); }
+    .menubtn { flex: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; } .menubtn svg { width: 20px; height: 20px; }
+    #tabsBar[hidden] ~ .app .menubtn { display: none; }
+    .bar-title { flex: 1; min-width: 0; }
+    .topbar h1 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-title p { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .hdbtns { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; }
+    .topbar .hdbtns .scancta { flex: none; width: auto; max-width: none; margin: 0; padding: 0 14px; height: 40px; gap: 8px; border-radius: 8px; background: var(--purple); color: #fff; box-shadow: none; }
+    .topbar .scancta::after, .topbar .scancta .go, .topbar .scancta .tx small, .topbar .scancta .ic i { display: none; }
+    .topbar .scancta:hover { transform: none; box-shadow: none; background: var(--purple-dark); }
+    .topbar .scancta .ic { width: auto; height: auto; background: none; color: #fff; } .topbar .scancta .ic svg { width: 18px; height: 18px; }
+    .topbar .scancta .tx b { font-size: .84rem; font-weight: 600; white-space: nowrap; }
+    .topbar .hdmanual { flex: none; height: 40px; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #D9CFF2; background: #fff; color: var(--purple); font-size: .84rem; }
+    .topbar .hdmanual:hover { background: #F9FAFB; } .topbar .hdmanual svg { width: 18px; height: 18px; color: var(--purple); }
+    .topbar .hdbtns button:focus-visible, .menubtn:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+    @media (max-width: 600px) { .topbar { gap: 8px; padding-left: 12px; padding-right: 12px; } .bar-title p { display: none; } .topbar .hdmanual span { display: none; } .topbar .hdmanual { width: 40px; padding: 0; } .topbar .hdbtns .scancta { padding: 0 11px; } .topbar .scancta .tx b { font-size: 0; } .topbar .scancta .tx b::after { content: 'Scan'; font-size: .84rem; } }
+    main { max-width: 1160px; padding: 20px 16px calc(env(safe-area-inset-bottom) + 56px); }
+    #mForm, #scStart { scroll-margin-top: 80px; }
+    @media (min-width: 1025px) {
+      .side { transform: none; } .scrim, .menubtn { display: none !important; }
+      #tabsBar:not([hidden]) ~ .app { margin-left: var(--side); }
+      .topbar { padding-left: 28px; padding-right: 28px; } main { padding: 24px 28px 56px; }
+      .grid-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .section-title { font-size: .95rem; font-weight: 650; margin: 24px 0 10px; } .section-sub { font-size: .82rem; }
+    .hero { border-radius: 14px; } .hero .val { font-weight: 650; font-size: clamp(1.7rem, 6vw, 2.3rem); } .hero.two .val { font-size: clamp(1.6rem, 6vw, 2.3rem); }
+    .stat, .list, .panel, .superbox { border-radius: 12px; box-shadow: var(--shadow); }
+    .stat .val { font-weight: 650; font-size: 1.6rem; }
+    .kind-bar i { background: linear-gradient(90deg, var(--purple), #8B63E6); }
+    .btn, .b-primary { background: var(--purple); } .btn:hover, .b-primary:hover:not(:disabled) { background: var(--purple-dark); } .sres .btn.go { background: var(--green); }
+    .kind-split, .lh, .row:hover, .row:focus-visible, .item.open .row, .detail { background: #FAF9FD; }
+    .row { background: #fff; } .search input { border-radius: 8px; box-shadow: none; }
+    input[type="password"], input[type="search"], .mform input, .mform select, .vedit select, .vedit input { border-radius: 8px !important; }
+    input:focus, .mform input:focus, .mform select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(91,47,194,.15); }
+    .btn, .tkbtn, .dl, .seg, .seg button, .s-actions button, .login, .note, .chip { border-radius: 8px; }
+    .seg, .seg.bk { background: #F3F4F6; }
+    .tab .n, .pill-wait { background: #F3F4F6; }
+    .skel i { border-radius: 12px; }
+
+    /* The top bar already names the page, so the repeated heading inside it is hidden */
+    :is(#conv, #free, #leads, #gate, #manpay, #vouchers) > .head-row:first-child h2, :is(#manual, #scan, #accounts) > h2.section-title:first-child { display: none; }
+    :is(#conv, #free, #leads, #gate, #manpay, #vouchers) > .head-row:first-child { align-items: center; }
+
+    /* Accounts */
+    .notyet { color: #B45309; font-weight: 650; }
+    .kpi.main { background: linear-gradient(135deg, var(--night), #2C1A5E) !important; border-color: transparent !important; color: #fff; }
+    .kpi.main span { color: #D9B45A !important; } .kpi.main small { color: rgba(255,255,255,.65) !important; }
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
+    .kpi span { display: block; font-size: .76rem; color: var(--muted); font-weight: 600; } .kpi b { display: block; font-size: 1.5rem; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; } .kpi small { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+    .cols { display: grid; gap: 0 16px; } @media (min-width: 900px) { .cols { grid-template-columns: 3fr 2fr; align-items: start; } }
+    .cols > div { min-width: 0; }
+    .tblwrap { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+    .tbl th { text-align: left; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: #4A23A6; font-weight: 600; background: #F3F0FB; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .tbl td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .tbl tfoot td { font-weight: 700; border-bottom: 0; background: #F9FAFB; }
+    .tbl.money3 th:nth-child(n+2), .tbl.money3 td:nth-child(n+2), .tbl.money2 th:nth-child(2), .tbl.money2 td:nth-child(2), .tbl.dept th:nth-child(n+3), .tbl.dept td:nth-child(n+3) { text-align: right; white-space: nowrap; }
+    .tbl.money3 th, .tbl.money3 td { padding-left: 10px; padding-right: 10px; }
+    .tbl td small { display: block; color: var(--muted); font-size: .72rem; }
+    @media (max-width: 640px) {
+      .tbl.money3 { font-size: .8rem; }
+      .tbl.dept thead { display: none; }
+      .tbl.dept, .tbl.dept tbody, .tbl.dept tfoot { display: block; }
+      .tbl.dept tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+      .tbl.dept tfoot tr { border-bottom: 0; background: #F9FAFB; }
+      .tbl.dept td { padding: 0; border: 0; background: none; }
+      .tbl.dept td:nth-child(1) { grid-column: 1; grid-row: 1; } .tbl.dept td:nth-child(5) { grid-column: 2; grid-row: 1; font-weight: 700; }
+      .tbl.dept td:nth-child(2) { grid-column: 1 / -1; color: var(--muted); font-size: .76rem; text-align: left; }
+      .tbl.dept td:nth-child(3), .tbl.dept td:nth-child(4) { grid-column: 1 / -1; text-align: left; font-size: .76rem; color: var(--muted); }
+      .tbl.dept tbody td:nth-child(2)::before { content: 'HOD: '; }
+      .tbl.dept td:nth-child(3)::before { content: 'Regular: '; } .tbl.dept td:nth-child(4)::before { content: 'Event: '; }
+      .kpi b { font-size: 1.25rem; } .kpi { padding: 12px; }
+    }
   </style>
 </head>
 <body>
-<header class="top"><div class="top-in">
-  <div class="top-row"><p class="eyebrow">ISKCON Coimbatore · Staff</p>
-    <div class="who" id="who" hidden><span><b id="whoName"></b></span><button type="button" id="logout">Sign out</button></div></div>
-  <h1>Welcome 2027 with Krishna</h1>
-  <p class="meta">Console · 31 December 2026 · Kovai Chandra Open Ground</p>
+<aside class="side" id="tabsBar" hidden>
+  <div class="brand"><span class="logo" aria-hidden="true">K</span><div><b>Welcome 2027</b><small>ISKCON Coimbatore</small></div></div>
+  <nav class="tabs" aria-label="Sections">
+  </nav>
+  <div class="who" id="who" hidden><div><small>Signed in as</small><b id="whoName"></b></div><button type="button" id="logout">Sign out</button></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="app">
+<header class="topbar">
+  <button type="button" class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="bar-title"><h1 id="pageTitle">Welcome 2027 with Krishna</h1><p>31 December 2026 · Kovai Chandra Open Ground</p></div>
   <div class="hdbtns">
   <button type="button" id="hdScan" class="scancta" hidden>
     <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3h3"/></svg><i></i></span>
@@ -447,12 +550,7 @@
     <span>Manual booking</span>
   </button>
   </div>
-</div></header>
-
-<div class="tabbar" id="tabsBar" hidden>
-  <nav class="tabs" aria-label="Sections">
-  </nav>
-</div>
+</header>
 
 <main>
   <div class="boot" id="boot"><div class="spinner" role="status" aria-label="Loading"></div><span id="bootText">Loading…</span></div>
@@ -493,6 +591,7 @@
   <section id="manual" hidden></section>
   <section id="manpay" hidden></section>
   <section id="vouchers" hidden></section>
+  <section id="money" hidden></section>
   <section id="accounts" hidden></section>
   <section id="scan" hidden></section>
     <section id="gate" hidden></section>
@@ -518,6 +617,7 @@
     <div class="list" id="tLeads"></div>
   </section>
 </main>
+</div>
 
 <script>
 (function () {
@@ -673,7 +773,7 @@
     closeBandShow();
     USER = null; MCFG = null; MAN = null; ACC = null; PASS = null; VEDIT = null; $('manual').innerHTML = ''; $('manpay').innerHTML = ''; $('accounts').innerHTML = ''; $('vouchers').innerHTML = ''; stopCamera(); $('scan').innerHTML = '';
     $('boot').hidden = true; $('who').hidden = true; $('tabsBar').hidden = true; $('syncNote').hidden = true;
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'vouchers', 'accounts', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
+    ['dash', 'money', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'vouchers', 'accounts', 'scan', 'gate'].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
     $('loginWrap').hidden = false; $('thanks').hidden = true; $('authForms').hidden = false;
     $('liError').textContent = msg || '';
   }
@@ -707,7 +807,7 @@
   });
   $('hdScan').addEventListener('click', () => { show('scan'); window.scrollTo(0, 0); if (!SC.stream) startCamera(); else reviveCamera(); });
   $('hdManual').addEventListener('click', () => { show('manual'); window.scrollTo(0, 0); });
-  $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); TAB = 'dash'; history.replaceState(null, '', location.pathname + location.search); $('hdScan').hidden = $('hdManual').hidden = true; showAuth(); setMode(false); }));
+  $('logout').addEventListener('click', (e) => busy(e.currentTarget, async () => { await api('/api/newyear2027-auth', { action: 'logout' }).catch(() => {}); TAB = 'dash'; history.replaceState(null, '', location.pathname + location.search); $('hdScan').hidden = $('hdManual').hidden = true; menu(false); $('pageTitle').textContent = 'Welcome 2027 with Krishna'; showAuth(); setMode(false); }));
 
   /* ---------- list rendering ---------- */
   function dl(dt, dd) { return `<div><dt>${dt}</dt><dd>${dd}</dd></div>`; }
@@ -862,6 +962,33 @@
   function renderFree() { const q = $('qFree').value.trim().toLowerCase(); list($('tFree'), FREE.filter((r) => match(r, q)), 'No donor passes found.', () => '<span class="pill pill-free">DONOR PASS</span>', convDetail, true, 'ticket'); entrySum('entFree', FREE); }
   function renderLeads() { const q = $('qLeads').value.trim().toLowerCase(); list($('tLeads'), LEADS.filter((o) => match(o.latest, q)), 'No unpaid leads.', () => '<span class="pill pill-unpaid">NOT PAID</span>', leadDetail, false, 'followup'); }
 
+  // Accounts: every way money comes in. Voucher money is listed on its own and is never added to Total collected.
+  function renderMoney() {
+    if (!ACCOUNTS) { $('money').innerHTML = ''; return; }
+    const val = (o, k) => (o && o[k]) || 0;
+    const total = (o) => Object.values(o || {}).reduce((t, v) => t + v, 0);
+    const online = ACCOUNTS.online, manual = ACCOUNTS.manualTickets || {}, modes = ACCOUNTS.manual || {};
+    const always = ['Standard', 'Special', 'Event-Only'];
+    const kinds = always.concat([...new Set([...Object.keys(online), ...Object.keys(manual)])].filter((k) => !always.includes(k) && (val(online, k) || val(manual, k))));
+    const payBy = ['Cash', 'UPI'].concat(Object.keys(modes).filter((k) => k !== 'Cash' && k !== 'UPI' && modes[k]));
+    const depts = ACCOUNTS.departments || [];
+    const ppl = (k) => depts.reduce((t, d) => t + d[k], 0);
+    const kpi = (label, v, note, cls = '') => `<div class="kpi ${cls}"><span>${label}</span><b>${inr(v)}</b><small>${note}</small></div>`;
+    const table = (cls, head, rows, foot) => `<div class="tblwrap"><table class="tbl ${cls}"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody><tfoot>${foot}</tfoot></table></div>`;
+    const tr = (cells, labels) => `<tr>${cells.map((c, i) => `<td${labels ? ` data-l="${labels[i]}"` : ''}>${c}</td>`).join('')}</tr>`;
+    const name = (k) => esc(k === 'Event-Only' ? 'Event Only' : k);
+    const dHead = ['Department', 'HOD', 'Regular', 'Event', 'Amount'];
+    $('money').innerHTML = `<div class="kpis">${kpi('Total collected', COLLECTED, 'Online + manual · vouchers not included', 'main')}${kpi('Online payments', total(online), 'Paid on the website')}${kpi('Manual bookings', total(modes), `Cash ${inr(val(modes, 'Cash'))} · UPI ${inr(val(modes, 'UPI'))}`)}${kpi('Voucher amount', VOUCH_MONEY || 0, '<b class="notyet">Amount not collected</b><br>Regular Volunteers')}</div>
+      <div class="cols"><div><h2 class="section-title">By ticket</h2>${table('money3', ['Ticket', 'Online', 'Manual', 'Total'],
+        kinds.map((k) => tr([name(k), inr(val(online, k)), inr(val(manual, k)), inr(val(online, k) + val(manual, k))])),
+        tr(['Total', inr(total(online)), inr(total(manual)), inr(total(online) + total(manual))]))}</div>
+      <div><h2 class="section-title">Manual bookings by payment</h2>${table('money2', ['Paid by', 'Amount'], payBy.map((k) => tr([esc(k), inr(val(modes, k))])), tr(['Total', inr(total(modes))]))}</div></div>
+      <h2 class="section-title">Voucher bookings by department</h2><p class="section-sub">Regular Volunteers pay. Event Volunteers do not.</p>
+      ${depts.length ? table('dept', dHead,
+        depts.map((d) => tr([`<b>${esc(d.department)}</b>${d.unmarked ? `<small>${d.unmarked} not marked</small>` : ''}`, esc(d.hods.join(', ')), d.regular, d.event, inr(d.amount)], dHead)),
+        tr(['Total', `${depts.length} departments`, ppl('regular'), ppl('event'), inr(VOUCH_MONEY || 0)], dHead)) : '<div class="info">No voucher bookings yet.</div>'}`;
+  }
+
   function renderDash() {
     const sum = (l) => l.reduce((s, r) => s + people(r), 0);
     let html = '';
@@ -877,7 +1004,7 @@
     }
     if (FREE) cards.push(`<div class="stat v"><div class="val">${sum(FREE)}</div><div class="lbl">Donor Passes</div><div class="sub">${FREE.length} reserved-seat bookings · donor page</div></div>`);
     if (VOUCH && CONV) cards.push(`<div class="stat v2"><div class="val">${VOUCH.people}</div><div class="lbl">Voucher people</div><div class="sub">${VOUCH.bookings} department booking${VOUCH.bookings === 1 ? '' : 's'} · counted in participants</div></div>`);
-    if (VOUCH_MONEY !== undefined) cards.push(`<div class="stat o"><div class="val">${inr(VOUCH_MONEY)}</div><div class="lbl">Voucher amount</div><div class="sub">Regular Volunteers</div></div>`);
+    if (VOUCH_MONEY !== undefined) cards.push(`<div class="stat o"><div class="val">${inr(VOUCH_MONEY)}</div><div class="lbl">Voucher amount</div><div class="sub"><b class="notyet">Amount not collected</b><br>Regular Volunteers</div></div>`);
     if (VIEWS && CONV) {
       // Conversion rate = people who paid online ÷ different people who visited. Only bookings made since visit counting began are used, so both sides cover the same period.
       const since = VIEWS.since ? new Date(VIEWS.since).getTime() : Infinity;
@@ -889,23 +1016,6 @@
     }
     if (LEADS) cards.push(`<div class="stat a"><div class="val">${LEADS.length}</div><div class="lbl">Leads (unpaid)</div><div class="sub">did not complete payment</div></div>`);
     if (cards.length) html += `<div class="grid-stats">${cards.join('')}</div>`;
-    if (ACCOUNTS) {
-      // Every way money comes in. Voucher money is listed on its own and is never added to Total collected.
-      const pairs = (values, always) => always.concat(Object.keys(values).filter((k) => !always.includes(k) && values[k])).map((k) => [k === 'Event-Only' ? 'Event Only' : k, values[k] || 0]);
-      const box = (rows) => `<div class="kind-split">${rows.map(([k, v]) => `<div class="ks"><p>${esc(k)}</p><em>${inr(v)}</em></div>`).join('')}</div>`;
-      const head = (title, total) => `<div class="kind-top"><b>${title}</b><span class="kind-amt">${inr(total)}</span></div>`;
-      const add = (rows) => rows.reduce((s, r) => s + r[1], 0);
-      const TICKET_ROWS = ['Standard', 'Special', 'Event-Only'];
-      const online = pairs(ACCOUNTS.online, TICKET_ROWS), manualBy = pairs(ACCOUNTS.manualTickets || {}, TICKET_ROWS), modes = pairs(ACCOUNTS.manual, ['Cash', 'UPI']);
-      const depts = (ACCOUNTS.departments || []).map((d) => {
-        const who = [d.regular && `${d.regular} regular`, d.event && `${d.event} event`, d.unmarked && `${d.unmarked} not marked`].filter(Boolean).join(' · ');
-        return `<div class="ks"><p><b>${esc(d.department)}</b><small>HOD: ${esc(d.hods.join(', '))}</small><small>People: ${who}</small></p><em>${inr(d.amount)}</em></div>`;
-      }).join('');
-      html += `<h2 class="section-title">Accounts</h2><div class="panel">` +
-        `<div class="kind">${head('Online payments', add(online))}${box(online)}</div>` +
-        `<div class="kind">${head('Manual bookings', add(modes))}<div class="kind-sub">By ticket</div>${box(manualBy)}<div class="kind-sub">By payment</div>${box(modes)}</div>` +
-        `<div class="kind">${head('Voucher bookings', VOUCH_MONEY || 0)}<div class="kind-sub">By department · Regular Volunteers pay, Event Volunteers do not</div>${depts ? `<div class="kind-split">${depts}</div>` : ''}</div></div>`;
-    }
     if (CONV && (CONV_ALL.length || (FREE && FREE.length) || (VOUCH && VOUCH.people))) {
       const money = CONV_ALL.some(hasAmt);
       const stat = (l) => ({ bookings: l.length, ppl: sum(l), amt: l.reduce((s, r) => s + (Number(r.amount) || 0), 0) });
@@ -1485,22 +1595,22 @@
       return;
     }
     const t = a.totals, one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-    const mix = (p) => `<span class="mix">${[['tk-standard', 'Standard', p.standard], ['tk-special', 'Special', p.special], ['tk-entry', 'Event Only', p.event], ['tk-voucher', 'Voucher', p.voucher]].map(([c, n, v]) => `<span class="tk ${c}${v ? '' : ' none'}">${n} <b>${v}</b></span>`).join('')}</span>`;
-    const sold = (p) => `<span class="bk"><i>Tickets sold</i>${p.tickets}</span>`;
-    const rows = a.people.map((p) => `<div class="acc-row" data-staff="${esc(p.id)}"><span class="nm">${esc(p.name)}${mix(p)}</span>${sold(p)}<span><i>Cash collected</i>${inr(p.cash)}</span><span><i>Given</i>${inr(p.given)}</span><span class="due${p.due > 0 ? '' : ' zero'}"><i>To give</i>${inr(p.due)}</span><span class="act">${p.due > 0 ? '<button type="button" class="tkbtn" data-receive>Received cash</button>' : p.cash ? '<span class="pill pill-paid">SETTLED</span>' : `<span class="pill pill-wait">${p.upi ? 'UPI ONLY' : 'NO BOOKINGS'}</span>`}</span></div>`).join('');
-    $('accounts').innerHTML = `${title}<p class="section-sub">Money from manual and voucher bookings. Cash stays with the person who collected it until it is given to the temple.</p>
-      <div class="hero acc-all"><div class="lbl">Overall manual and voucher bookings</div><div class="val">${inr(t.cash + t.upi)}</div><div class="sub">${one(t.bookings, 'booking')} · ${one(t.tickets, 'ticket')} · ${t.entered} entered · UPI ${inr(t.upi)}</div>
-        <div class="acc-sum"><div><span>Cash collected</span><b>${inr(t.cash)}</b></div><div><span>Given</span><b>${inr(t.given)}</b></div><div><span>To give</span><b class="gold">${inr(t.due)}</b></div></div></div>
+    const mix = (p) => `<span class="mix">${[['tk-standard', 'Standard', p.standard], ['tk-special', 'Special', p.special], ['tk-entry', 'Event Only', p.event]].map(([c, n, v]) => `<span class="tk ${c}${v ? '' : ' none'}">${n} <b>${v}</b></span>`).join('')}</span>`;
+    const sold = (p) => `<span class="bk"><i>Cash tickets</i>${p.tickets}</span>`;
+    const rows = a.people.map((p) => `<div class="acc-row" data-staff="${esc(p.id)}"><span class="nm">${esc(p.name)}${mix(p)}</span>${sold(p)}<span><i>Cash collected</i>${inr(p.cash)}</span><span><i>Given</i>${inr(p.given)}</span><span class="due${p.due > 0 ? '' : ' zero'}"><i>To give</i>${inr(p.due)}</span><span class="act">${p.due > 0 ? '<button type="button" class="tkbtn" data-receive>Received cash</button>' : p.cash ? '<span class="pill pill-paid">SETTLED</span>' : `<span class="pill pill-wait">NO CASH</span>`}</span></div>`).join('');
+    $('accounts').innerHTML = `${title}<p class="section-sub">Cash from manual individual bookings only. It stays with the person who collected it until it is given to the temple.</p>
+      <div class="hero acc-all"><div class="lbl">Cash collected · individual bookings</div><div class="val">${inr(t.cash)}</div><div class="sub">${one(t.bookings, 'cash booking')} · ${one(t.tickets, 'ticket')} · ${t.entered} entered</div>
+        <div class="acc-sum" style="grid-template-columns:repeat(2,1fr)"><div><span>Given</span><b>${inr(t.given)}</b></div><div><span>To give</span><b class="gold">${inr(t.due)}</b></div></div></div>
       ${mine(Math.max(0, (a.people.find((p) => p.id === 'super') || {}).due || 0))}
       <h2 class="section-title">By person</h2>
-      <div class="list">${a.people.length ? `<div class="acc-row head"><span>Name</span><span>Tickets sold</span><span>Cash collected</span><span>Given</span><span>To give</span><span></span></div>${rows}${a.people.length > 1 ? `<div class="acc-row total"><span class="nm">Total${mix(t)}</span>${sold(t)}<span><i>Cash collected</i>${inr(t.cash)}</span><span><i>Given</i>${inr(t.given)}</span><span><i>To give</i>${inr(t.due)}</span><span></span></div>` : ''}` : '<div class="empty">Nobody has booking access yet.</div>'}</div>
+      <div class="list">${a.people.length ? `<div class="acc-row head"><span>Name</span><span>Cash tickets</span><span>Cash collected</span><span>Given</span><span>To give</span><span></span></div>${rows}${a.people.length > 1 ? `<div class="acc-row total"><span class="nm">Total${mix(t)}</span>${sold(t)}<span><i>Cash collected</i>${inr(t.cash)}</span><span><i>Given</i>${inr(t.given)}</span><span><i>To give</i>${inr(t.due)}</span><span></span></div>` : ''}` : '<div class="empty">Nobody has booking access yet.</div>'}</div>
       <div class="head-row" style="margin-top:28px"><h2 class="section-title" style="margin:0">Cash received</h2><button type="button" class="dl" id="dlAcc" aria-label="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download CSV</span></button></div>
       <div class="panel" style="margin-top:12px">${a.log.filter((l) => l.type === 'received').map((l) => `<div class="acc-log${l.cancelledAt ? ' off' : ''}"><time>${shortTime(l.at)}</time>${accLine(l)}</div>`).join('') || '<div class="empty">No cash received yet.</div>'}</div>`;
     $('dlAcc').addEventListener('click', exportAccounts);
   }
   function exportAccounts() {
     const lines = [['Date (IST)', 'Entry', 'Person', 'Customer', 'Ticket', 'People', 'Paid by', 'Amount (INR)', 'Reference', 'Note', 'Recorded by', 'Cancelled']].concat(ACC.log.map((l) => l.type !== 'received'
-      ? [fmt(l.at), l.type === 'voucher' ? 'Voucher payment' : 'Booking', l.staff, l.customer, l.ticket, l.seats, l.mode, l.amount, l.reference, l.note, '', l.cancelledAt ? 'Yes' : '']
+      ? [fmt(l.at), 'Booking', l.staff, l.customer, l.ticket, l.seats, l.mode, l.amount, l.reference, l.note, '', l.cancelledAt ? 'Yes' : '']
       : [fmt(l.at), 'Cash received', l.staff, '', '', '', '', l.amount, '', l.note, l.by, l.cancelledAt ? 'Yes' : '']));
     saveCsv('cash-handover', lines.map((r) => r.map(cell).join(',')));
   }
@@ -1707,28 +1817,60 @@
   /* ---------- tabs ---------- */
   function buildTabs() {
     const t = [];
-    if (CAN_SCAN && USER.role !== 'super') t.push(['scan', 'Scan Tickets']);
-    if (HASDASH) t.push(['dash', 'Dashboard']);
-    if (CAN_SCAN && USER.role === 'super') t.push(['scan', 'Scan Tickets']);
-    if (CONV) t.push(['conv', 'Online Payments', CONV.length]);
-    if (CAN_MANUAL) t.push(['manpay', 'Manual Individual Payments', USER.role === 'super' && MANROWS ? MANROWS.length : undefined]);
-    if (CAN_VOUCHER) t.push(['vouchers', 'Voucher Bookings', passRows('voucher').length]);
-    if (FREE) t.push(['free', 'Donor Passes', FREE.length]);
-    if (LEADS) t.push(['leads', 'Leads', LEADS.length]);
-    if (CONV || FREE || CAN_VOUCHER) t.push(['gate', 'Entered Gate', GATE.length]);
-    if (CAN_MANUAL || CAN_VOUCHER) t.push(['manual', 'Manual Booking']);
-    if (CAN_MANUAL || CAN_VOUCHER) t.push(['accounts', 'Cash Handover']);
-    if (USER.role === 'super') t.push(['staff', 'Staff', 0]);
-    document.querySelector('.tabs').innerHTML = t.map(([k, label, n]) => `<button type="button" class="tab" data-tab="${k}">${label}${n === undefined ? '' : ` <span class="n">${n}</span>`}</button>`).join('');
-    document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+    const gateStaff = CAN_SCAN && USER.role !== 'super';
+    const add = (group, key, label, n) => t.push({ group, key, label, n });
+    const gate = () => {
+      if (CAN_SCAN) add('Gate', 'scan', 'Scan Tickets');
+      if (CONV || FREE || CAN_VOUCHER) add('Gate', 'gate', 'Entered Gate', GATE.length);
+    };
+    if (gateStaff) gate(); // gate staff find the scanner first
+    if (HASDASH) add('Overview', 'dash', 'Dashboard');
+    if (ACCOUNTS) add('Finance', 'money', 'Accounts');
+    if (CAN_MANUAL || CAN_VOUCHER) add('Finance', 'accounts', 'Cash Handover');
+    if (CAN_MANUAL || CAN_VOUCHER) add('Bookings', 'manual', 'Manual Booking');
+    if (CONV) add('Bookings', 'conv', 'Online Payments', CONV.length);
+    if (CAN_MANUAL) add('Bookings', 'manpay', 'Manual Individual', USER.role === 'super' && MANROWS ? MANROWS.length : undefined);
+    if (CAN_VOUCHER) add('Bookings', 'vouchers', 'Voucher Bookings', passRows('voucher').length);
+    if (FREE) add('Bookings', 'free', 'Donor Passes', FREE.length);
+    if (LEADS) add('Bookings', 'leads', 'Leads', LEADS.length);
+    if (!gateStaff) gate();
+    if (USER.role === 'super') add('Admin', 'staff', 'Staff', 0);
+    let last = '';
+    document.querySelector('.tabs').innerHTML = t.map(({ group, key, label, n }) => {
+      const head = group !== last ? `<p class="navhead">${group}</p>` : '';
+      last = group;
+      return `${head}<button type="button" class="tab" data-tab="${key}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[key]}</svg><span class="lb">${label}</span>${n === undefined ? '' : `<span class="n">${n}</span>`}</button>`;
+    }).join('');
+    document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { menu(false); show(b.dataset.tab); }));
   }
+  const ICON = {
+    dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    money: '<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+    accounts: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+    manual: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    conv: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/>',
+    manpay: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    vouchers: '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v14"/>',
+    free: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S9 3 7 5s2 3 5 3c3 0 7-1 5-3s-5 3-5 3"/>',
+    leads: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
+    gate: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4"/>',
+    staff: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5M16 5a3.5 3.5 0 0 1 0 6.5M18 15c2 .6 3.2 2.3 3.5 5"/>',
+  };
+  function menu(open) {
+    document.body.classList.toggle('menu-open', open);
+    $('scrim').hidden = !open; $('menuBtn').setAttribute('aria-expanded', open);
+  }
+  $('menuBtn').addEventListener('click', () => menu(!document.body.classList.contains('menu-open')));
+  $('scrim').addEventListener('click', () => menu(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
   function show(tab) {
     if (!document.querySelector(`.tab[data-tab=${tab}]`)) tab = document.querySelector('.tab').dataset.tab;
     TAB = tab;
     history.replaceState(null, '', '#' + tab); // keep the same section open after a refresh
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    document.querySelector('.tab.on').scrollIntoView({ block: 'nearest', inline: 'nearest' }); // on a phone the chosen tab can be off screen
-    ['dash', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'vouchers', 'accounts', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
+    $('pageTitle').textContent = document.querySelector('.tab.on .lb').textContent;
+    ['dash', 'money', 'conv', 'free', 'leads', 'staff', 'manual', 'manpay', 'vouchers', 'accounts', 'scan', 'gate'].forEach((id) => { $(id).hidden = id !== tab; });
     if (tab !== 'scan') { stopCamera(); closeBandShow(); }
     $('hdScan').hidden = !CAN_SCAN || tab === 'scan';
     $('hdManual').hidden = !(CAN_MANUAL || CAN_VOUCHER) || tab === 'manual';
@@ -1774,7 +1916,7 @@
     $('syncNote').hidden = !d.syncSkipped; $('syncNote').textContent = d.syncSkipped || '';
     $('whoName').textContent = USER.name; $('who').hidden = false;
     GATE = admitted([].concat(CONV_ALL || [], FREE || [], d.passEntries || []));
-    PASS = null; buildSections(); bookShell(); passSections(); buildTabs(); renderDash(); renderGate();
+    PASS = null; buildSections(); bookShell(); passSections(); buildTabs(); renderDash(); renderMoney(); renderGate();
     if (CONV) renderConv(); if (FREE) renderFree(); if (LEADS) renderLeads();
     $('boot').hidden = true; $('tabsBar').hidden = false; show(TAB);
     loadPasses(); // for the counts on the two tabs
